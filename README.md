@@ -2,12 +2,19 @@
 
 A ready-to-install **Format 2** native vehicle mod for **Dirt Town** (Public Steam Build), built from an open-source CC0 1.0 wheeled backhoe loader 3D model.
 
+## Features
+
+- **4-Wheel Drive (4WD):** Both front (steered) and rear axles are driven through `road_drive`.
+- **Front Loader:** Articulated lift arm and front bucket on two hydraulic hinge joints.
+- **Rear Backhoe Digger:** 4-axis rear digger (swing yaw, boom pitch, stick pitch, bucket curl) on hydraulic rams.
+- **Hydraulic Stabilizer Legs:** Independent left and right vertical telescoping outriggers (`stabilizer_l`, `stabilizer_r`) on slider joints with 0.50 m downward travel.
+
 ## What's Included
 
 - `cc0_backhoe_mod/` — Ready-to-install Dirt Town native mod folder:
-  - `mod.toml` — Format 2 mod manifest
-  - `backhoe_loader.toml` — Machine spec (chassis, 2 axles with road drive, 6 rigid bodies, 5 joints, 6 hydraulic rams)
-  - `backhoe_loader.mesh` — DIGM v2 packed 3D mesh (10 articulated parts, 18,746 triangles, baked vertex colors, scaled to real-world metres)
+  - `mod.toml` — Format 2 mod manifest (v2)
+  - `backhoe_loader.toml` — Machine spec (4WD 2-axle road drive, 8 rigid bodies, 7 joints, 8 hydraulic rams)
+  - `backhoe_loader.mesh` — DIGM v2 packed 3D mesh (12 articulated parts, 18,746 triangles, baked vertex colors, scaled to real-world metres)
   - `cc0_backhoe.jpg` — 640×480 station thumbnail
 - `source_obj/` — Segmented Wavefront OBJ + MTL for optional Blender or pivot tweaks
 - `scripts/build_mod.py` — Segmentation, vertex-color baking, DIGM mesh packing, and thumbnail rendering script
