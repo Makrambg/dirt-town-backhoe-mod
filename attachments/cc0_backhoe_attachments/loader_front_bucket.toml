@@ -1,0 +1,25 @@
+name = "Front Loader Bucket"
+
+[model]
+file = "front_bucket_att.mesh"
+
+[[body]]
+name = "shell"
+mass = 450.0
+part = "body"
+
+[hooks]
+pos = [0.0, 0.0, 0.0]
+
+[bucket]
+load_half_width = 1.22
+floor_y = -0.68
+back_z = 0.05
+lip_z = 0.82
+guard_back = 0.08
+guard_front = 0.74
+strike_lip = 0.84
+
+[[recovery]]
+body = "shell"
+pos = [0.0, 0.25, 0.20]
