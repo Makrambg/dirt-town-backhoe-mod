@@ -1,55 +1,97 @@
-name = "CC0 Backhoe Loader (4-in-1 + Rear Coupler)"
+name = "CC0 Backhoe Loader (4-in-1 + Rear S70)"
 
 [model]
 file = "backhoe_loader.mesh"
+rig = "backhoe_rig.toml"
 
 # Rigid bodies (root body omits origin per format 2 rules)
 [[body]]
 name = "chassis"
-mass = 6200.0
 part = "body"
+mass = 6200
+hull = true
+shape = [
+  { box = [0.68, 0.55, 1.55], at = [0.0, 1.05, -0.10] },
+  { box = [0.65, 0.65, 0.72], at = [0.0, 2.08, -0.45] },
+]
 
 [[body]]
 name = "loader_arm"
-mass = 650.0
-part = "loader_arm"
 origin = [0.0, 1.65, 1.08]
+part = "loader_arm"
+mass = 650
+shape = [
+  { box = [0.75, 0.25, 0.58], at = [0.0, 1.15, 1.58], ground = false },
+]
 
+# 4-in-1 clamshell rear dozer blade (cuts soil when jaw opens)
 [[body]]
 name = "front_blade"
-mass = 270.0
-part = "front_blade"
 origin = [0.0, 0.58, 2.12]
+part = "front_blade"
+mass = 270
+cut = { sharpness = 0.02, face = { width = 2.50, height = 0.85, thickness = 0.12, at = [0.0, 0.35, 2.25] } }
+shape = [
+  { box = [1.25, 0.44, 0.10], at = [0.0, 0.34, 2.25], grains = true },
+]
 
+# 4-in-1 clamshell hinged front jaw (opens upward ~85 deg for dozer mode)
 [[body]]
 name = "front_jaw"
-mass = 210.0
-part = "front_jaw"
 origin = [0.0, 0.78, 2.38]
+part = "front_jaw"
+mass = 210
+cut = { sharpness = 0.02 }
+shape = [
+  { box = [1.25, 0.10, 0.32], at = [0.0, -0.02, 2.64], grains = true },
+  { box = [1.25, 0.36, 0.08], at = [0.0, 0.35, 2.46], grains = true },
+]
 
 [[body]]
 name = "backhoe_boom"
-mass = 520.0
-part = "backhoe_boom"
 origin = [0.0, 0.92, -1.58]
+part = "backhoe_boom"
+mass = 520
+bears = true
+shape = [
+  { box = [0.18, 1.05, 0.22], at = [0.0, 1.90, -1.85] },
+]
 
 [[body]]
 name = "backhoe_stick"
-mass = 340.0
-part = "backhoe_stick"
 origin = [0.0, 2.86, -2.12]
+part = "backhoe_stick"
+mass = 340
+bears = true
+shape = [
+  { box = [0.16, 0.75, 0.18], at = [0.0, 2.08, -2.35] },
+]
+
+# S70 quick coupler body (states no shape per format 2 [coupler] rules)
+[[body]]
+name = "coupler"
+origin = [0.0, 1.32, -2.55]
+mass = 120
 
 [[body]]
 name = "stabilizer_l"
-mass = 180.0
-part = "stabilizer_l"
 origin = [0.55, 1.15, -1.70]
+part = "stabilizer_l"
+mass = 180
+bears = true
+shape = [
+  { box = [0.14, 0.56, 0.14], at = [0.50, 0.96, -1.72] },
+]
 
 [[body]]
 name = "stabilizer_r"
-mass = 180.0
-part = "stabilizer_r"
 origin = [-0.55, 1.15, -1.70]
+part = "stabilizer_r"
+mass = 180
+bears = true
+shape = [
+  { box = [0.14, 0.56, 0.14], at = [-0.50, 0.96, -1.72] },
+]
 
 # Articulated joints (topological order from root chassis)
 [[joint]]
@@ -57,41 +99,40 @@ name = "loader_lift"
 kind = "hinge"
 parent = "chassis"
 child = "loader_arm"
-pivot = [0.0, 1.65, 1.08]
+at = [0.0, 1.65, 1.08]
 axis = [1.0, 0.0, 0.0]
-min = -0.35
-max = 0.85
+min_deg = -25
+max_deg = 50
 
 [[joint]]
 name = "loader_tilt"
 kind = "hinge"
 parent = "loader_arm"
 child = "front_blade"
-pivot = [0.0, 0.58, 2.12]
+at = [0.0, 0.58, 2.12]
 axis = [1.0, 0.0, 0.0]
-min = -0.95
-max = 0.85
+min_deg = -55
+max_deg = 50
 
-# 4-in-1 clamshell hinge: opens front jaw upward to expose rear dozer blade
 [[joint]]
 name = "clamshell_j"
 kind = "hinge"
 parent = "front_blade"
 child = "front_jaw"
-pivot = [0.0, 0.78, 2.38]
+at = [0.0, 0.78, 2.38]
 axis = [1.0, 0.0, 0.0]
-min = -1.48
-max = 0.0
+min_deg = -85
+max_deg = 0
 
 [[joint]]
 name = "backhoe_swing"
 kind = "gimbal"
 parent = "chassis"
 child = "backhoe_boom"
-pivot = [0.0, 0.92, -1.58]
+at = [0.0, 0.92, -1.58]
 axes = [
-  { name = "yaw", axis = [0.0, 1.0, 0.0], min = -1.45, max = 1.45 },
-  { name = "pitch", axis = [1.0, 0.0, 0.0], min = -0.85, max = 0.75 },
+  { name = "yaw", axis = [0.0, 1.0, 0.0], min_deg = -85, max_deg = 85 },
+  { name = "pitch", axis = [1.0, 0.0, 0.0], min_deg = -50, max_deg = 45 },
 ]
 
 [[joint]]
@@ -99,17 +140,27 @@ name = "backhoe_stick_j"
 kind = "hinge"
 parent = "backhoe_boom"
 child = "backhoe_stick"
-pivot = [0.0, 2.86, -2.12]
+at = [0.0, 2.86, -2.12]
 axis = [1.0, 0.0, 0.0]
-min = -1.20
-max = 0.95
+min_deg = -70
+max_deg = 55
+
+[[joint]]
+name = "backhoe_coupler_j"
+kind = "hinge"
+parent = "backhoe_stick"
+child = "coupler"
+at = [0.0, 1.32, -2.55]
+axis = [1.0, 0.0, 0.0]
+min_deg = -80
+max_deg = 70
 
 [[joint]]
 name = "stabilizer_l_j"
 kind = "slider"
 parent = "chassis"
 child = "stabilizer_l"
-pivot = [0.55, 1.15, -1.70]
+at = [0.55, 1.15, -1.70]
 axis = [0.0, 1.0, 0.0]
 min = -0.50
 max = 0.0
@@ -119,59 +170,85 @@ name = "stabilizer_r_j"
 kind = "slider"
 parent = "chassis"
 child = "stabilizer_r"
-pivot = [-0.55, 1.15, -1.70]
+at = [-0.55, 1.15, -1.70]
 axis = [0.0, 1.0, 0.0]
 min = -0.50
 max = 0.0
 
-# Rear quick-coupler bracket for detachable digging bucket, jackhammer, etc.
-[bracket]
-body = "backhoe_stick"
-pos = [0.0, 1.32, -2.55]
+# Rear S70 quick coupler (takes stock excavator buckets + [s_pins] mod buckets)
+[coupler]
+body = "coupler"
+ram = "ram_coupler"
+lock = "lock.value"
+meets = ["backhoe_boom", "chassis"]
+start = "excavator_bucket"
 
 # Operator seat & diesel engine (road_drive omits power and governor)
 [[seat]]
 name = "cab"
 body = "chassis"
-pos = [0.0, 1.68, -0.32]
+eye = [0.0, 2.05, -0.30]
+fov_deg = 80
+chase_set = "work"
 
 [[engine]]
 name = "diesel"
-idle_rpm = 850.0
-max_rpm = 2400.0
+seat = "cab"
+start_s = 0.6
+idle_rpm = 850
+rated_rpm = 2400
 
 # 4WD wheeled chassis
 [wheels]
 radius = 0.60
 width = 0.42
+mass = 180
+suspension_min = 0.0
+suspension_max = 0.15
+suspension_freq = 2.2
+suspension_damping = 0.6
+rim_radius = 0.30
+friction = 1.0
+shear_gain = 1.0
+rolling_resistance = 0.03
+compact_depth = 0.4
 
 [[axle]]
 name = "front_axle"
 body = "chassis"
-mount = "strut"
-y = 0.562
 z = 1.150
+y = 0.562
 track = 1.53
-radius = 0.56
-steer = 0.55
-drive = true
+mount = "strut"
 
 [[axle]]
 name = "rear_axle"
 body = "chassis"
-mount = "strut"
-y = 0.639
 z = -0.629
+y = 0.639
 track = 1.53
-radius = 0.65
-drive = true
+mount = "strut"
 
 [[road_drive]]
 name = "drive"
 engine = "diesel"
 axles = ["front_axle", "rear_axle"]
-throttle = "ctl_drive.y"
-steer = "ctl_drive.x"
+throttle = "throttle.value"
+brake = "brake.value"
+park = "park.value"
+steer = "steer.value"
+four_wheel_drive = true
+limited_slip = 1.4
+steer_max_deg = 35
+steer_rate = 2.0
+brake_torque = 8000
+max_speed = 12.0
+engine_torque = 650
+gear_ratios = [5.0, 2.8, 1.5]
+reverse_ratios = [-5.0]
+differential_ratio = 8.0
+shift_up_frac = 0.90
+engine_inertia = 0.8
 
 # Hydraulics & operator controls
 [[pump]]
@@ -179,71 +256,181 @@ name = "hydraulics"
 engine = "diesel"
 
 [[control]]
-name = "ctl_drive"
+name = "throttle"
+label = "Throttle"
+kind = "axis"
+ends = ["reverse", "forward"]
+key = "W / S"
 
 [[control]]
-name = "ctl_loader"
+name = "steer"
+label = "Steer"
+kind = "axis"
+ends = ["right", "left"]
+key = "A / D"
 
 [[control]]
-name = "ctl_clamshell"
+name = "brake"
+label = "Brake"
+kind = "hold"
+key = "Space"
 
 [[control]]
-name = "ctl_boom"
+name = "park"
+label = "Parking brake"
+kind = "press"
+key = "P"
 
 [[control]]
-name = "ctl_dig"
+name = "loader_lift_ctl"
+label = "Loader lift"
+kind = "axis"
+ends = ["lower", "raise"]
+key = "Up / Down"
 
 [[control]]
-name = "ctl_stabilizers"
+name = "loader_tilt_ctl"
+label = "Loader tilt"
+kind = "axis"
+ends = ["dump", "curl"]
+key = "Right / Left"
+
+[[control]]
+name = "clamshell_ctl"
+label = "4-in-1 clamshell"
+kind = "axis"
+ends = ["open", "close"]
+key = "R / F"
+
+[[control]]
+name = "boom_swing_ctl"
+label = "Backhoe swing"
+kind = "axis"
+ends = ["right", "left"]
+key = "Keypad 4 / Keypad 6"
+
+[[control]]
+name = "boom_pitch_ctl"
+label = "Backhoe boom"
+kind = "axis"
+ends = ["lower", "raise"]
+key = "Keypad 8 / Keypad 2"
+
+[[control]]
+name = "stick_ctl"
+label = "Backhoe stick"
+kind = "axis"
+ends = ["in", "out"]
+key = "Keypad 7 / Keypad 1"
+
+[[control]]
+name = "bucket_ctl"
+label = "Backhoe bucket"
+kind = "axis"
+ends = ["dump", "curl"]
+key = "Keypad 9 / Keypad 3"
+
+[[control]]
+name = "stab_l_ctl"
+label = "Left stabilizer"
+kind = "axis"
+ends = ["down", "up"]
+key = "Home / End"
+
+[[control]]
+name = "stab_r_ctl"
+label = "Right stabilizer"
+kind = "axis"
+ends = ["down", "up"]
+key = "PageUp / PageDown"
+
+[[control]]
+name = "lock"
+label = "Attachment lock"
+kind = "press"
+key = "Y"
 
 [[ram]]
 name = "ram_loader_lift"
 joint = "loader_lift"
 pump = "hydraulics"
-ask = "ctl_loader.y"
+ask = "loader_lift_ctl.value"
+rate_deg = 32
+relief = 95000
 
 [[ram]]
 name = "ram_loader_tilt"
 joint = "loader_tilt"
 pump = "hydraulics"
-ask = "ctl_loader.x"
+ask = "loader_tilt_ctl.value"
+rate_deg = 45
+relief = 75000
 
 [[ram]]
 name = "ram_clamshell"
 joint = "clamshell_j"
 pump = "hydraulics"
-ask = "ctl_clamshell.y"
+ask = "clamshell_ctl.value"
+rate_deg = 55
+relief = 55000
 
 [[ram]]
 name = "ram_backhoe_swing"
 joint = "backhoe_swing.yaw"
 pump = "hydraulics"
-ask = "ctl_boom.x"
+ask = "boom_swing_ctl.value"
+rate_deg = 40
+relief = 45000
+hung_reach = 2.5
 
 [[ram]]
 name = "ram_backhoe_boom"
 joint = "backhoe_swing.pitch"
 pump = "hydraulics"
-ask = "ctl_boom.y"
+ask = "boom_pitch_ctl.value"
+rate_deg = 32
+relief = 95000
+hung_reach = 2.5
 
 [[ram]]
 name = "ram_backhoe_stick"
 joint = "backhoe_stick_j"
 pump = "hydraulics"
-ask = "ctl_dig.y"
+ask = "stick_ctl.value"
+rate_deg = 38
+relief = 75000
+hung_reach = 1.6
+
+[[ram]]
+name = "ram_coupler"
+joint = "backhoe_coupler_j"
+pump = "hydraulics"
+ask = "bucket_ctl.value"
+rate_deg = 55
+relief = 60000
 
 [[ram]]
 name = "ram_stabilizer_l"
 joint = "stabilizer_l_j"
 pump = "hydraulics"
-ask = "ctl_stabilizers.y"
+ask = "stab_l_ctl.value"
+rate = 0.35
+relief = 120000
 
 [[ram]]
 name = "ram_stabilizer_r"
 joint = "stabilizer_r_j"
 pump = "hydraulics"
-ask = "ctl_stabilizers.x"
+ask = "stab_r_ctl.value"
+rate = 0.35
+relief = 120000
 
 [[recovery]]
 body = "chassis"
-pos = [0.0, 0.85, 1.45]
+side = "front"
+at = [0.0, 0.85, 1.45]
+
+[[recovery]]
+body = "chassis"
+side = "rear"
+at = [0.0, 0.75, -1.65]
