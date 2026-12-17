@@ -1,4 +1,4 @@
-name = "CC0 Backhoe Loader"
+name = "CC0 Backhoe Loader (4-in-1 + Rear Coupler)"
 
 [model]
 file = "backhoe_loader.mesh"
@@ -16,10 +16,16 @@ part = "loader_arm"
 origin = [0.0, 1.65, 1.08]
 
 [[body]]
-name = "front_bucket"
-mass = 450.0
-part = "front_bucket"
+name = "front_blade"
+mass = 270.0
+part = "front_blade"
 origin = [0.0, 0.58, 2.12]
+
+[[body]]
+name = "front_jaw"
+mass = 210.0
+part = "front_jaw"
+origin = [0.0, 0.78, 2.38]
 
 [[body]]
 name = "backhoe_boom"
@@ -32,12 +38,6 @@ name = "backhoe_stick"
 mass = 340.0
 part = "backhoe_stick"
 origin = [0.0, 2.86, -2.12]
-
-[[body]]
-name = "backhoe_bucket"
-mass = 220.0
-part = "backhoe_bucket"
-origin = [0.0, 1.32, -2.55]
 
 [[body]]
 name = "stabilizer_l"
@@ -66,11 +66,22 @@ max = 0.85
 name = "loader_tilt"
 kind = "hinge"
 parent = "loader_arm"
-child = "front_bucket"
+child = "front_blade"
 pivot = [0.0, 0.58, 2.12]
 axis = [1.0, 0.0, 0.0]
 min = -0.95
 max = 0.85
+
+# 4-in-1 clamshell hinge: opens front jaw upward to expose rear dozer blade
+[[joint]]
+name = "clamshell_j"
+kind = "hinge"
+parent = "front_blade"
+child = "front_jaw"
+pivot = [0.0, 0.78, 2.38]
+axis = [1.0, 0.0, 0.0]
+min = -1.48
+max = 0.0
 
 [[joint]]
 name = "backhoe_swing"
@@ -94,16 +105,6 @@ min = -1.20
 max = 0.95
 
 [[joint]]
-name = "backhoe_bucket_j"
-kind = "hinge"
-parent = "backhoe_stick"
-child = "backhoe_bucket"
-pivot = [0.0, 1.32, -2.55]
-axis = [1.0, 0.0, 0.0]
-min = -1.35
-max = 1.15
-
-[[joint]]
 name = "stabilizer_l_j"
 kind = "slider"
 parent = "chassis"
@@ -123,6 +124,11 @@ axis = [0.0, 1.0, 0.0]
 min = -0.50
 max = 0.0
 
+# Rear quick-coupler bracket for detachable digging bucket, jackhammer, etc.
+[bracket]
+body = "backhoe_stick"
+pos = [0.0, 1.32, -2.55]
+
 # Operator seat & diesel engine (road_drive omits power and governor)
 [[seat]]
 name = "cab"
@@ -134,7 +140,7 @@ name = "diesel"
 idle_rpm = 850.0
 max_rpm = 2400.0
 
-# Wheeled chassis (4WD: both front and rear axles driven on strut mounts + road_drive)
+# 4WD wheeled chassis
 [wheels]
 radius = 0.60
 width = 0.42
@@ -179,6 +185,9 @@ name = "ctl_drive"
 name = "ctl_loader"
 
 [[control]]
+name = "ctl_clamshell"
+
+[[control]]
 name = "ctl_boom"
 
 [[control]]
@@ -200,6 +209,12 @@ pump = "hydraulics"
 ask = "ctl_loader.x"
 
 [[ram]]
+name = "ram_clamshell"
+joint = "clamshell_j"
+pump = "hydraulics"
+ask = "ctl_clamshell.y"
+
+[[ram]]
 name = "ram_backhoe_swing"
 joint = "backhoe_swing.yaw"
 pump = "hydraulics"
@@ -216,12 +231,6 @@ name = "ram_backhoe_stick"
 joint = "backhoe_stick_j"
 pump = "hydraulics"
 ask = "ctl_dig.y"
-
-[[ram]]
-name = "ram_backhoe_bucket"
-joint = "backhoe_bucket_j"
-pump = "hydraulics"
-ask = "ctl_dig.x"
 
 [[ram]]
 name = "ram_stabilizer_l"
