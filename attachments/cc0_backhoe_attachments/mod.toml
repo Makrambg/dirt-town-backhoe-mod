@@ -1,0 +1,25 @@
+format = 2
+id = "cc0_backhoe_attachments"
+name = "CC0 Backhoe Attachments Pack"
+author = "Community CC0"
+version = 1
+
+[[requires]]
+id = "cc0_backhoe_mod"
+min_version = 3
+
+[[item]]
+id = "backhoe_dig_bucket"
+file = "backhoe_dig_bucket.toml"
+
+[[item]]
+id = "loader_front_bucket"
+file = "loader_front_bucket.toml"
+
+[[item]]
+id = "pallet_forks_att"
+file = "pallet_forks_att.toml"
+
+[[item]]
+id = "hydraulic_breaker_att"
+file = "hydraulic_breaker_att.toml"
