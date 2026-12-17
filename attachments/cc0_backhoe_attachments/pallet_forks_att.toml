@@ -5,12 +5,23 @@ file = "pallet_forks_att.mesh"
 
 [[body]]
 name = "carriage"
-mass = 290.0
 part = "body"
+mass = 290
+shape = [
+  { box = [0.75, 0.48, 0.08], at = [0.0, 0.28, 0.06] },
+  { box = [0.07, 0.04, 0.64], at = [0.42, -0.35, 0.75] },
+  { box = [0.07, 0.04, 0.64], at = [-0.42, -0.35, 0.75] },
+]
 
 [hooks]
-pos = [0.0, 0.0, 0.0]
+offset = [0.0, 0.0, 0.15]
+bar = [0.0, 0.27, 0.03]
+ear_x = 0.41
+seat_radius = 0.06
 
 [[recovery]]
 body = "carriage"
-pos = [0.0, 0.35, 0.10]
+side = "front"
+at = [0.0, 0.35, 0.10]
+name = "hook"
+drawn = false
