@@ -1,0 +1,9 @@
+format = 2
+id = "cc0_backhoe_mod"
+name = "CC0 Backhoe Loader"
+author = "Community CC0"
+version = 1
+
+[[item]]
+id = "cc0_backhoe"
+file = "backhoe_loader.toml"
