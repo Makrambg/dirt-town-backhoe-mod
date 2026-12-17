@@ -68,14 +68,18 @@ def classify(cx, cy, cz):
     if cz < -2.08 and (cy < 2.95) and (cz < -2.12 - 0.14 * (2.85 - cy)):
         return "backhoe_stick"
     # 6. Rear backhoe boom
-    if cz < -1.52 and cy > 0.85 and abs(cx) < 0.55:
+    if cz < -1.52 and cy > 0.85 and abs(cx) < 0.35:
         return "backhoe_boom"
+    # 7. Left & right vertical hydraulic stabilizer legs
+    if -1.86 < cz < -1.54 and cy < 1.56 and abs(cx) > 0.35:
+        return "stabilizer_l" if cx > 0 else "stabilizer_r"
     return "body"
 
 tris = [(idx[i], idx[i+1], idx[i+2]) for i in range(0, len(idx), 3)]
 by_part = OrderedDict((k, []) for k in [
     "body", "wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr",
-    "loader_arm", "front_bucket", "backhoe_boom", "backhoe_stick", "backhoe_bucket"
+    "loader_arm", "front_bucket", "backhoe_boom", "backhoe_stick", "backhoe_bucket",
+    "stabilizer_l", "stabilizer_r"
 ])
 
 for a, b, c in tris:
@@ -105,6 +109,8 @@ pivots = {
     "backhoe_boom":   (0.0, 0.92, -1.58),
     "backhoe_stick":  (0.0, 2.86, -2.12),
     "backhoe_bucket": (0.0, 1.32, -2.55),
+    "stabilizer_l":   ( 0.55, 1.15, -1.70),
+    "stabilizer_r":   (-0.55, 1.15, -1.70),
 }
 
 # Render color-coded parts preview
@@ -119,6 +125,8 @@ PART_COLORS = {
     "backhoe_boom":   (45, 155, 220),
     "backhoe_stick":  (65, 195, 95),
     "backhoe_bucket": (175, 65, 210),
+    "stabilizer_l":   (20, 180, 175),
+    "stabilizer_r":   (15, 150, 155),
 }
 W, H = 900, 500
 buf = bytearray([240] * (W * H * 3))
