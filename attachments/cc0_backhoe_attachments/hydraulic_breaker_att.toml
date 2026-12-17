@@ -1,0 +1,16 @@
+name = "Hydraulic Rock Breaker"
+
+[model]
+file = "hydraulic_breaker_att.mesh"
+
+[[body]]
+name = "housing"
+mass = 380.0
+part = "body"
+
+[hooks]
+pos = [0.0, 0.0, 0.0]
+
+[[recovery]]
+body = "housing"
+pos = [0.0, 0.15, 0.0]
