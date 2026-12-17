@@ -5,21 +5,38 @@ file = "backhoe_bucket_att.mesh"
 
 [[body]]
 name = "shell"
-mass = 220.0
 part = "body"
+mass = 220
+cut = { sharpness = 0.02 }
+shape = [
+  { box = [0.42, 0.04, 0.28], at = [0.0, -0.46, 0.14], grains = true, mouth = true },
+  { box = [0.42, 0.24, 0.04], at = [0.0, -0.22, -0.10], grains = true },
+  { box = [0.04, 0.24, 0.28], at = [0.42, -0.22, 0.14], grains = true },
+  { box = [0.04, 0.24, 0.28], at = [-0.42, -0.22, 0.14], grains = true },
+]
 
-[hooks]
-pos = [0.0, 0.0, 0.0]
+[s_pins]
+pins = [
+  [0.0, 0.0, -0.339],
+  [0.0, 0.0, 0.339],
+]
 
 [bucket]
+half_width = 0.38
+depth = 0.56
+wall_height = 0.48
+heap = 0.22
 load_half_width = 0.38
-floor_y = -0.45
-back_z = -0.10
-lip_z = -0.42
-guard_back = -0.05
-guard_front = -0.36
-strike_lip = -0.45
+floor_y = -0.42
+back_z = -0.06
+lip_z = 0.42
+guard_back = [-0.06, 0.02]
+guard_front = [0.10, 0.02]
+strike_lip = [0.42, -0.42]
 
 [[recovery]]
 body = "shell"
-pos = [0.0, 0.15, 0.0]
+side = "front"
+at = [0.0, 0.12, 0.0]
+name = "hook"
+drawn = false
