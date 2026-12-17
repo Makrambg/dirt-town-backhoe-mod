@@ -39,6 +39,18 @@ mass = 220.0
 part = "backhoe_bucket"
 origin = [0.0, 1.32, -2.55]
 
+[[body]]
+name = "stabilizer_l"
+mass = 180.0
+part = "stabilizer_l"
+origin = [0.55, 1.15, -1.70]
+
+[[body]]
+name = "stabilizer_r"
+mass = 180.0
+part = "stabilizer_r"
+origin = [-0.55, 1.15, -1.70]
+
 # Articulated joints (topological order from root chassis)
 [[joint]]
 name = "loader_lift"
@@ -91,6 +103,26 @@ axis = [1.0, 0.0, 0.0]
 min = -1.35
 max = 1.15
 
+[[joint]]
+name = "stabilizer_l_j"
+kind = "slider"
+parent = "chassis"
+child = "stabilizer_l"
+pivot = [0.55, 1.15, -1.70]
+axis = [0.0, 1.0, 0.0]
+min = -0.50
+max = 0.0
+
+[[joint]]
+name = "stabilizer_r_j"
+kind = "slider"
+parent = "chassis"
+child = "stabilizer_r"
+pivot = [-0.55, 1.15, -1.70]
+axis = [0.0, 1.0, 0.0]
+min = -0.50
+max = 0.0
+
 # Operator seat & diesel engine (road_drive omits power and governor)
 [[seat]]
 name = "cab"
@@ -102,7 +134,7 @@ name = "diesel"
 idle_rpm = 850.0
 max_rpm = 2400.0
 
-# Wheeled chassis (2 axles on strut mounts + road_drive)
+# Wheeled chassis (4WD: both front and rear axles driven on strut mounts + road_drive)
 [wheels]
 radius = 0.60
 width = 0.42
@@ -116,6 +148,7 @@ z = 1.150
 track = 1.53
 radius = 0.56
 steer = 0.55
+drive = true
 
 [[axle]]
 name = "rear_axle"
@@ -150,6 +183,9 @@ name = "ctl_boom"
 
 [[control]]
 name = "ctl_dig"
+
+[[control]]
+name = "ctl_stabilizers"
 
 [[ram]]
 name = "ram_loader_lift"
@@ -186,6 +222,18 @@ name = "ram_backhoe_bucket"
 joint = "backhoe_bucket_j"
 pump = "hydraulics"
 ask = "ctl_dig.x"
+
+[[ram]]
+name = "ram_stabilizer_l"
+joint = "stabilizer_l_j"
+pump = "hydraulics"
+ask = "ctl_stabilizers.y"
+
+[[ram]]
+name = "ram_stabilizer_r"
+joint = "stabilizer_r_j"
+pump = "hydraulics"
+ask = "ctl_stabilizers.x"
 
 [[recovery]]
 body = "chassis"
