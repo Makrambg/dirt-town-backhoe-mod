@@ -1,0 +1,71 @@
+[[road_wheel]]
+part = "wheel_fr"
+wheel = 0
+
+[[road_wheel]]
+part = "wheel_fl"
+wheel = 1
+
+[[road_wheel]]
+part = "wheel_rr"
+wheel = 2
+
+[[road_wheel]]
+part = "wheel_rl"
+wheel = 3
+
+[[rocker_link]]
+rocker = "level_rocker"
+link = "level_link"
+carrier = "body"
+lug = [1.427, 0.52]
+length = 0.74237794
+
+[[rocker_link]]
+rocker = "front_rocker"
+link = "front_link"
+carrier = "bracket"
+lug = [0.289, 0.109]
+length = 0.53413481
+
+[[rocker_link]]
+rocker = "rear_rocker"
+link = "rear_link"
+carrier = "backhoe_bucket"
+lug = [-0.188, 0.252]
+length = 0.38342274
+
+[[pinned_ram]]
+barrel = "lift_l_barrel"
+rod = "lift_l_shaft"
+across = "x"
+
+[[pinned_ram]]
+barrel = "lift_r_barrel"
+rod = "lift_r_shaft"
+across = "x"
+
+[[pinned_ram]]
+barrel = "curl_l_barrel"
+rod = "curl_l_shaft"
+across = "x"
+
+[[pinned_ram]]
+barrel = "curl_r_barrel"
+rod = "curl_r_shaft"
+across = "x"
+
+[[pinned_ram]]
+barrel = "boom_barrel"
+rod = "boom_shaft"
+across = "x"
+
+[[pinned_ram]]
+barrel = "dipper_barrel"
+rod = "dipper_shaft"
+across = "x"
+
+[[pinned_ram]]
+barrel = "rear_curl_barrel"
+rod = "rear_curl_shaft"
+across = "x"

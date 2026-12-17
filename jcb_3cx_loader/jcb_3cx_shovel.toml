@@ -1,0 +1,42 @@
+name = "3CX Standard Shovel"
+
+[model]
+file = "jcb_3cx_shovel.mesh"
+
+[[body]]
+name = "shell"
+part = "body"
+mass = 425
+cut = { sharpness = 0.02 }
+shape = [
+  { box = [1.12, 0.03, 0.37], at = [0.0, -0.168, 0.469], grains = true, mouth = true },
+  { box = [1.12, 0.29, 0.045], at = [0.0, 0.141, 0.124], grains = true },
+  { box = [0.038, 0.29, 0.37], at = [1.10, 0.141, 0.469], grains = true },
+  { box = [0.038, 0.29, 0.37], at = [-1.10, 0.141, 0.469], grains = true },
+]
+
+[hooks]
+offset = [0.0, 0.0, 0.0]
+bar = [0, 0.289, 0.109]
+ear_x = 0.46
+seat_radius = 0.058
+
+[bucket]
+half_width = 1.07
+depth = 0.74
+wall_height = 0.58
+heap = 0.29
+load_half_width = 1.06
+floor_y = -0.138
+back_z = 0.169
+lip_z = 0.839
+guard_back = [0.169, 0.431]
+guard_front = [0.294, 0.426]
+strike_lip = [0.839, -0.138]
+
+[[recovery]]
+body = "shell"
+side = "front"
+at = [0.0, 0.266, 0.204]
+name = "hook"
+drawn = false

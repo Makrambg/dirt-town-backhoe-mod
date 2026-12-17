@@ -1,0 +1,16 @@
+3CX Backhoe Loader for Dirt Town, version 3
+
+Original 3D model: JCB Backhoe Loader 3CX Tractor by Kyle Burton (chimeracreations)
+Source: https://sketchfab.com/3d-models/jcb-backhoe-loader-3cx-tractor-5b2d02e1c1c14deba0f9c8d75fff54b6
+License for the original model and its adapted mesh: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Adaptation: separated moving parts, fit pivots and collision bodies, converted the
+source textures to vertex colors and game material slots, rigged the wheels and
+cylinders, and converted the front shovel into a native Dirt Town bucket.
+
+Version 2 restores the solid lift arms, separates the swing post, realigns the
+hinges and hydraulic pins, and adds moving bellcranks and bucket linkages.
+Static hoses that crossed these joints have been omitted.
+
+Version 3 pins the barrel and rod meshes directly to their moving parents.

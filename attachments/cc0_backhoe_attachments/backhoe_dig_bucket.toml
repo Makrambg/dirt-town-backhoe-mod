@@ -9,6 +9,7 @@ part = "body"
 mass = 220
 cut = { sharpness = 0.02 }
 shape = [
+  { box = [0.443, 0.028, 0.052], at = [0.0, -0.433, 0.42], grains = true, mouth = true },
   { box = [0.42, 0.04, 0.28], at = [0.0, -0.46, 0.14], grains = true, mouth = true },
   { box = [0.42, 0.24, 0.04], at = [0.0, -0.22, -0.10], grains = true },
   { box = [0.04, 0.24, 0.28], at = [0.42, -0.22, 0.14], grains = true },

@@ -3,6 +3,7 @@ name = "CC0 Backhoe Loader (4-in-1 + Rear S70)"
 [model]
 file = "backhoe_loader.mesh"
 rig = "backhoe_rig.toml"
+color = [0.94, 0.62, 0.09]
 
 # Rigid bodies (root body omits origin per format 2 rules)
 [[body]]
@@ -43,8 +44,10 @@ part = "front_jaw"
 mass = 210
 cut = { sharpness = 0.02 }
 shape = [
-  { box = [1.25, 0.10, 0.32], at = [0.0, -0.02, 2.64], grains = true },
-  { box = [1.25, 0.36, 0.08], at = [0.0, 0.35, 2.46], grains = true },
+  { box = [1.25, 0.057, 0.32], at = [0.0, 0.012, 2.66], grains = true, mouth = true },
+  { box = [1.265, 0.032, 0.055], at = [0.0, -0.013, 2.979], grains = true, mouth = true },
+  { box = [0.04, 0.31, 0.32], at = [1.21, 0.32, 2.66], grains = true },
+  { box = [0.04, 0.31, 0.32], at = [-1.21, 0.32, 2.66], grains = true },
 ]
 
 [[body]]
@@ -100,9 +103,10 @@ kind = "hinge"
 parent = "chassis"
 child = "loader_arm"
 at = [0.0, 1.65, 1.08]
-axis = [1.0, 0.0, 0.0]
-min_deg = -25
-max_deg = 50
+axis = [-1.0, 0.0, 0.0]
+min_deg = -30
+max_deg = 25
+start_deg = 8
 
 [[joint]]
 name = "loader_tilt"
@@ -187,7 +191,7 @@ start = "excavator_bucket"
 [[seat]]
 name = "cab"
 body = "chassis"
-eye = [0.0, 2.05, -0.30]
+eye = [0.0, 2.22, -0.39]
 fov_deg = 80
 chase_set = "work"
 
@@ -292,7 +296,7 @@ key = "Up / Down"
 name = "loader_tilt_ctl"
 label = "Loader tilt"
 kind = "axis"
-ends = ["dump", "curl"]
+ends = ["curl", "dump"]
 key = "Right / Left"
 
 [[control]]
@@ -300,7 +304,7 @@ name = "clamshell_ctl"
 label = "4-in-1 clamshell"
 kind = "axis"
 ends = ["open", "close"]
-key = "R / F"
+key = "F / R"
 
 [[control]]
 name = "boom_swing_ctl"

@@ -2,11 +2,11 @@ format = 2
 id = "cc0_backhoe_attachments"
 name = "CC0 Backhoe Attachments Pack"
 author = "Community CC0"
-version = 2
+version = 3
 
 [[requires]]
 id = "cc0_backhoe_mod"
-min_version = 4
+min_version = 5
 
 [[item]]
 id = "backhoe_dig_bucket"
