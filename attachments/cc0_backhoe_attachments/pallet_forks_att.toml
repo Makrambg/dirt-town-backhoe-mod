@@ -1,0 +1,16 @@
+name = "Backhoe Pallet Forks"
+
+[model]
+file = "pallet_forks_att.mesh"
+
+[[body]]
+name = "carriage"
+mass = 290.0
+part = "body"
+
+[hooks]
+pos = [0.0, 0.0, 0.0]
+
+[[recovery]]
+body = "carriage"
+pos = [0.0, 0.35, 0.10]
