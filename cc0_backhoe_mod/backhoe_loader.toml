@@ -1,0 +1,192 @@
+name = "CC0 Backhoe Loader"
+
+[model]
+file = "backhoe_loader.mesh"
+
+# Rigid bodies (root body omits origin per format 2 rules)
+[[body]]
+name = "chassis"
+mass = 6200.0
+part = "body"
+
+[[body]]
+name = "loader_arm"
+mass = 650.0
+part = "loader_arm"
+origin = [0.0, 1.65, 1.08]
+
+[[body]]
+name = "front_bucket"
+mass = 450.0
+part = "front_bucket"
+origin = [0.0, 0.58, 2.12]
+
+[[body]]
+name = "backhoe_boom"
+mass = 520.0
+part = "backhoe_boom"
+origin = [0.0, 0.92, -1.58]
+
+[[body]]
+name = "backhoe_stick"
+mass = 340.0
+part = "backhoe_stick"
+origin = [0.0, 2.86, -2.12]
+
+[[body]]
+name = "backhoe_bucket"
+mass = 220.0
+part = "backhoe_bucket"
+origin = [0.0, 1.32, -2.55]
+
+# Articulated joints (topological order from root chassis)
+[[joint]]
+name = "loader_lift"
+kind = "hinge"
+parent = "chassis"
+child = "loader_arm"
+pivot = [0.0, 1.65, 1.08]
+axis = [1.0, 0.0, 0.0]
+min = -0.35
+max = 0.85
+
+[[joint]]
+name = "loader_tilt"
+kind = "hinge"
+parent = "loader_arm"
+child = "front_bucket"
+pivot = [0.0, 0.58, 2.12]
+axis = [1.0, 0.0, 0.0]
+min = -0.95
+max = 0.85
+
+[[joint]]
+name = "backhoe_swing"
+kind = "gimbal"
+parent = "chassis"
+child = "backhoe_boom"
+pivot = [0.0, 0.92, -1.58]
+axes = [
+  { name = "yaw", axis = [0.0, 1.0, 0.0], min = -1.45, max = 1.45 },
+  { name = "pitch", axis = [1.0, 0.0, 0.0], min = -0.85, max = 0.75 },
+]
+
+[[joint]]
+name = "backhoe_stick_j"
+kind = "hinge"
+parent = "backhoe_boom"
+child = "backhoe_stick"
+pivot = [0.0, 2.86, -2.12]
+axis = [1.0, 0.0, 0.0]
+min = -1.20
+max = 0.95
+
+[[joint]]
+name = "backhoe_bucket_j"
+kind = "hinge"
+parent = "backhoe_stick"
+child = "backhoe_bucket"
+pivot = [0.0, 1.32, -2.55]
+axis = [1.0, 0.0, 0.0]
+min = -1.35
+max = 1.15
+
+# Operator seat & diesel engine (road_drive omits power and governor)
+[[seat]]
+name = "cab"
+body = "chassis"
+pos = [0.0, 1.68, -0.32]
+
+[[engine]]
+name = "diesel"
+idle_rpm = 850.0
+max_rpm = 2400.0
+
+# Wheeled chassis (2 axles on strut mounts + road_drive)
+[wheels]
+radius = 0.60
+width = 0.42
+
+[[axle]]
+name = "front_axle"
+body = "chassis"
+mount = "strut"
+y = 0.562
+z = 1.150
+track = 1.53
+radius = 0.56
+steer = 0.55
+
+[[axle]]
+name = "rear_axle"
+body = "chassis"
+mount = "strut"
+y = 0.639
+z = -0.629
+track = 1.53
+radius = 0.65
+drive = true
+
+[[road_drive]]
+name = "drive"
+engine = "diesel"
+axles = ["front_axle", "rear_axle"]
+throttle = "ctl_drive.y"
+steer = "ctl_drive.x"
+
+# Hydraulics & operator controls
+[[pump]]
+name = "hydraulics"
+engine = "diesel"
+
+[[control]]
+name = "ctl_drive"
+
+[[control]]
+name = "ctl_loader"
+
+[[control]]
+name = "ctl_boom"
+
+[[control]]
+name = "ctl_dig"
+
+[[ram]]
+name = "ram_loader_lift"
+joint = "loader_lift"
+pump = "hydraulics"
+ask = "ctl_loader.y"
+
+[[ram]]
+name = "ram_loader_tilt"
+joint = "loader_tilt"
+pump = "hydraulics"
+ask = "ctl_loader.x"
+
+[[ram]]
+name = "ram_backhoe_swing"
+joint = "backhoe_swing.yaw"
+pump = "hydraulics"
+ask = "ctl_boom.x"
+
+[[ram]]
+name = "ram_backhoe_boom"
+joint = "backhoe_swing.pitch"
+pump = "hydraulics"
+ask = "ctl_boom.y"
+
+[[ram]]
+name = "ram_backhoe_stick"
+joint = "backhoe_stick_j"
+pump = "hydraulics"
+ask = "ctl_dig.y"
+
+[[ram]]
+name = "ram_backhoe_bucket"
+joint = "backhoe_bucket_j"
+pump = "hydraulics"
+ask = "ctl_dig.x"
+
+[[recovery]]
+body = "chassis"
+pos = [0.0, 0.85, 1.45]
