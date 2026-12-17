@@ -2,8 +2,12 @@ format = 2
 id = "cc0_backhoe_mod"
 name = "CC0 Backhoe Loader"
 author = "Community CC0"
-version = 2
+version = 3
 
 [[item]]
 id = "cc0_backhoe"
 file = "backhoe_loader.toml"
+
+[[item]]
+id = "cc0_backhoe_qc"
+file = "backhoe_loader_qc.toml"
