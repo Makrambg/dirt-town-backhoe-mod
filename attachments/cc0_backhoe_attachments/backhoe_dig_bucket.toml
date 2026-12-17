@@ -1,0 +1,25 @@
+name = "Backhoe Digging Bucket"
+
+[model]
+file = "backhoe_bucket_att.mesh"
+
+[[body]]
+name = "shell"
+mass = 220.0
+part = "body"
+
+[hooks]
+pos = [0.0, 0.0, 0.0]
+
+[bucket]
+load_half_width = 0.38
+floor_y = -0.45
+back_z = -0.10
+lip_z = -0.42
+guard_back = -0.05
+guard_front = -0.36
+strike_lip = -0.45
+
+[[recovery]]
+body = "shell"
+pos = [0.0, 0.15, 0.0]
