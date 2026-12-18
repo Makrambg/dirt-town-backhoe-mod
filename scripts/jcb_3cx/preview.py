@@ -91,6 +91,8 @@ def update(frames):
         rotation=Matrix.Rotation(yaw,3,'Y') @ Matrix.Rotation(pitch,3,'X')
         x,y,z=rotation.col
         if key in other_eye:
+            if across[key]=='y':
+                x=y
             z=(locations[other_eye[key]]-position).normalized()
             y=z.cross(x).normalized()
             x=y.cross(z).normalized()
@@ -124,15 +126,17 @@ scene.render.resolution_x=1500
 scene.render.resolution_y=720
 scene.render.resolution_percentage=100
 data=json.loads(file.read_text())
-other_eye={}
+other_eye={};across={}
 for row in data['rams']:
     barrel,rod=row['barrel'],row['rod']
     other_eye[barrel],other_eye[rod]=rod,barrel
+    across[barrel]=across[rod]=row['across']
 views={
     'carry': ((1,-15,2.7),(0,0,1.7),8.35),
     'dump': ((0,-15,2.45),(-1.12,0,1.56),9.9),
-    'reach': ((-5,-14,5),(-1.33,0,1.36),10.75),
+    'reach': ((-5,-14,5),(-1.96,0,1.36),12.25),
     'swing': ((-8,-10,5),(-.65,.5,1.42),10.45),
+    'base': ((-6,0,.24),(-1.90,0,.58),1.95),
 }
 draw(stage/'jcb_3cx.mesh')
 draw(stage/'jcb_3cx_shovel.mesh',True)
@@ -155,9 +159,9 @@ if 'motion' in data:
     scene.render.ffmpeg.codec='H264'
     scene.render.ffmpeg.constant_rate_factor='HIGH'
     scene.render.filepath=str(output.resolve()/'3cx-motion.mp4')
-    ob.data.ortho_scale=11.6
-    ob.location=(-1.46,-18,3.8)
-    point(ob,(-1.46,0,1.66))
+    ob.data.ortho_scale=12.65
+    ob.location=(-2,-18,3.8)
+    point(ob,(-2,0,1.66))
 
     def apply_frame(scene):
         update(data['motion'][scene.frame_current-1])

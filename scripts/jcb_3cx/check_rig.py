@@ -3,11 +3,12 @@ from cmath import phase, rect
 from math import acos, copysign, cos, dist, radians, sin
 from pathlib import Path
 import json
+import re
 import struct
 import sys
 import tomllib
 
-from rig_geometry import PIVOTS, PARENTS, GROUPS, CYLINDERS
+from rig_geometry import BUCKET_ZERO, EXTENSION, PIVOTS, PARENTS, GROUPS, CYLINDERS, LINKS
 
 ROOT = Path(__file__).resolve().parents[2]
 MOD = ROOT / 'jcb_3cx_loader'
@@ -48,19 +49,39 @@ rig = read(item['model']['rig'])
 shovel = read('jcb_3cx_shovel.toml')
 parents, offsets, rest, drawn = mesh(item['model']['file'])
 joints = {j['name']:j for j in item['joint']}
+level_axis, tilt_axis = joints['loader_tilt']['axes']
 bodies = {b['name']:b for b in item['body']}
 parts = {b['name']:b['part'] for b in item['body']}
 lengths = {name+'_barrel':length for name,_,_,_,_,length,_ in CYLINDERS}
+_,_,_,pivot,free,lug = next(row for row in LINKS if row[0]=='rear')
+rear = dict(rocker='rear_rocker',link='rear_link',carrier='backhoe_bucket',
+            lug=[v-o for v,o in zip(lug[1:],PIVOTS['backhoe_bucket'][1:])],length=dist(lug,free))
+linkages = [*rig['rocker_link'],rear]
 
 
 def check_tree():
+    by_child = {j['child']:j for j in joints.values()}
+    for plane in item['plane']:
+        child = plane['child']
+        while child!=plane['parent']:
+            joint = by_child[child]
+            assert joint['kind']=='hinge' and joint['axis']==plane['normal']
+            child = joint['parent']
+    for body in bodies.values():
+        if body.get('bears'):
+            assert not {'solver','damping','cut'} & body.keys()
     assert mesh(shovel['model']['file'])[3] == {'body'}
     assert set(parts.values()) <= drawn
     for name,p in PIVOTS.items():
         assert dist(p,rest[name]) < 1e-6 and parents[name] == PARENTS.get(name)
     assert {127,128} <= GROUPS['loader_arm']
     assert not any(72 in ids for ids in GROUPS.values())
-    assert {r['joint'] for r in item['ram']} == set(joints)
+    ram_joints = set(joints) - {'tooth_mount', 'loader_tilt'}
+    assert {r['joint'] for r in item['ram']} == ram_joints | {'loader_tilt.curl'}
+    assert joints['loader_tilt']['kind'] == 'gimbal'
+    assert level_axis['set'] and level_axis['reads'] == 'loader_lift'
+    assert level_axis['axis'] == [-value for value in joints['loader_lift']['axis']]
+    assert tilt_axis['name'] == 'curl' and tilt_axis['axis'] == [1, 0, 0]
     for j in joints.values():
         b = bodies[j['child']]
         assert parents[b['part']] == parts[j['parent']]
@@ -70,17 +91,23 @@ def check_tree():
             assert j['min_deg'] <= j['start_deg'] <= j['max_deg']
     bar = [a+b for a,b in zip(rest['bracket'],shovel['hooks']['bar'])]
     assert dist(bar,item['bracket']['bar']) < 1e-6
-    for row in rig['rocker_link']:
+    assert len({r['rocker'] for r in linkages}) == len(linkages) == 3
+    for row in linkages:
         rocker, link, carrier = (row[k] for k in ('rocker','link','carrier'))
         assert {rocker,link,carrier} <= drawn
         assert parents[link] == rocker
         assert parents[rocker] == parents[carrier] or parents[parents[rocker]] == carrier
+    for key in ('rear_rocker','rear_link'):
+        assert parents[key+'_axis']==key and offsets[key+'_axis']==(1,0,0)
+    assert parents['rear_curl_barrel']==parents['backhoe_bucket']==parents['rear_rocker']=='dipper_slide'
+    assert abs(sum(v*v for v in joints['dipper_extension']['axis'])-1)<1e-6
+    assert joints['dipper_extension']['max']==EXTENSION
     assert {r['wheel'] for r in rig['road_wheel']} == set(range(4))
     assert all(r['part'] in drawn for r in rig['road_wheel'])
     assert len(rig['pinned_ram']) == len(CYLINDERS)
     for row,(name,parent,child,base,end,_,_) in zip(rig['pinned_ram'],CYLINDERS):
         barrel,rod = row['barrel'],row['rod']
-        assert row['across']=='x' and {barrel,rod} <= drawn
+        assert row['across']==('y' if child=='swing_post' else 'x') and {barrel,rod} <= drawn
         assert (barrel,rod) == (name+'_barrel',name+'_shaft')
         assert parents[barrel]==parent and parents[rod]==child
         assert dist(rest[barrel],base)<1e-6 and dist(rest[rod],end)<1e-6
@@ -119,20 +146,30 @@ def rotate(point, yaw, pitch):
 
 
 def pose(**angles):
-    turn, swing = {}, {}
+    turn, swing, slide = {}, {}, {}
     for key,j in joints.items():
         if j['kind'] == 'hinge':
             value = radians(angles.get(key,j['start_deg']))
             part = parts[j['child']]
             turn[part], swing[part] = value*j['axis'][0], value*j['axis'][1]
-    for row in rig['rocker_link']:
+        elif j['kind']=='slider':
+            slide[parts[j['child']]] = [angles.get(key,0)*v for v in j['axis']]
+        elif key == 'loader_tilt':
+            lift = joints[level_axis['reads']]
+            level = radians(angles.get(level_axis['reads'], lift['start_deg'])) * level_axis['axis'][0]
+            tilt = radians(angles.get(key, tilt_axis.get('start_deg', 0))) * tilt_axis['axis'][0]
+            turn[parts[j['child']]] = level + tilt
+    # The rocker measurements are relative to the original folded GLB.
+    linkage_turn = dict(turn,backhoe_bucket=turn['backhoe_bucket']+radians(BUCKET_ZERO))
+    for row in linkages:
         rocker,link = row['rocker'],row['link']
-        turn[rocker],absolute = solve(row,turn)
+        turn[rocker],absolute = solve(row,linkage_turn)
         turn[link] = absolute - turn[rocker]
     frames = {None: ((0,0,0),0,0)}
     for part,parent in parents.items():
         origin, yaw, pitch = frames[parent]
-        position = tuple(a+b for a,b in zip(origin,rotate(offsets[part],yaw,pitch)))
+        local = [a+b for a,b in zip(offsets[part],slide.get(part,(0,0,0)))]
+        position = tuple(a+b for a,b in zip(origin,rotate(local,yaw,pitch)))
         frames[part] = position, yaw+swing.get(part,0), pitch+turn.get(part,0)
     del frames[None]
     return frames
@@ -140,13 +177,19 @@ def pose(**angles):
 
 def samples():
     for key,j in joints.items():
+        if j['kind']=='slider':
+            for cm in range(round(100*j['min']),round(100*j['max'])+1):
+                yield {key:cm/100}
         if j['kind'] != 'hinge':
+            continue
+        if key == 'tooth_mount':
+            yield {key:j['min_deg']}
+            yield {key:j['max_deg']}
             continue
         low = item['bracket']['release']['min_deg'] if key=='loader_lift' else j['min_deg']
         for angle in range(low,j['max_deg']+1):
             if key == 'loader_lift':
-                tilt = joints['loader_tilt']
-                for t in range(tilt['min_deg'],tilt['max_deg']+1):
+                for t in range(tilt_axis['min_deg'],tilt_axis['max_deg']+1):
                     yield {key:angle,'loader_tilt':t}
             else:
                 yield {key:angle}
@@ -154,10 +197,13 @@ def samples():
 
 def check_motion():
     check_tree()
+    check_rear()
     ranges = {name:[] for name in lengths}
     cases = 0
     for angles in samples():
         frames = pose(**angles)
+        if 'loader_lift' in angles:
+            assert abs(frames['bracket'][2] - radians(angles['loader_tilt'])) < 1e-6
         for row in rig['pinned_ram']:
             span = dist(frames[row['barrel']][0], frames[row['rod']][0])
             # The fixed-length rod must stay inside the barrel without
@@ -166,23 +212,73 @@ def check_motion():
             assert length+.025 < span < 2*length-.025, (row,angles,span)
             ranges[row['barrel']].append(span)
         cases += 1
+    print('Front shovel angle holds through lift, including rollback, dump and empty release.')
     print(cases,'poses including release. Pin distances in metres:')
     for name, spans in ranges.items():
         print(name,round(min(spans),3),round(max(spans),3))
 
 
+def check_rear():
+    # Compare the render script's projected pin with the independent
+    # angle-based reference solution. Also vary all ancestor joints.
+    script = (MOD/item['scripts']['render']).read_text()
+    def vector(name):
+        pair = re.search(rf'local {name}y, {name}z = ([-.\d]+), ([-.\d]+)',script)
+        return complex(*map(float,pair.groups()))
+    a,b,l = map(vector,'abl')
+    d = b+l-a
+    assert abs(a-complex(*offsets['rear_link'][1:])) < 1e-6
+    joint = joints['backhoe_bucket_j']
+    lo,hi = joint['min_deg'],joint['max_deg']
+    assert hi-lo==185 and f', {lo}, {hi}) + {BUCKET_ZERO}' in script
+    last_span = 2
+    for rotation in range(lo,hi+1):
+        curl = rotation+BUCKET_ZERO
+        delta = b+l*rect(1,radians(curl))
+        along = (abs(a)**2+abs(delta)**2-abs(d)**2)/(2*abs(delta)**2)
+        across = (abs(a/delta)**2-along**2)**.5
+        pin = delta*complex(along,across)
+        rocker,link = solve(rear,{'backhoe_bucket':radians(curl)})
+        assert abs(phase(pin/a)-rocker) < 1e-6
+        assert abs(phase((delta-pin)/d)-link) < 1e-6
+        for swing in (-85,0,85):
+            args = dict(backhoe_swing=swing,backhoe_pitch=-55,backhoe_stick_j=128,backhoe_bucket_j=rotation)
+            folded = pose(**args)
+            def span(f):
+                return dist(f['rear_curl_barrel'][0],f['rear_curl_shaft'][0])
+            for extension in (0,EXTENSION/2,EXTENSION):
+                f = pose(dipper_extension=extension,**args)
+                center,yaw,pitch = f['backhoe_bucket']
+                target = [u+v for u,v in zip(center,rotate((0,*rear['lug']),yaw,pitch+radians(BUCKET_ZERO)))]
+                assert abs(dist(target,f['rear_link'][0])-abs(d)) < 1e-6
+                assert abs(span(f)-span(folded))<1e-6
+                for part in ('backhoe_bucket','rear_rocker','rear_link','rear_curl_barrel','bucket_teeth'):
+                    assert abs(dist(f[part][0],folded[part][0])-extension)<1e-6
+        assert span(folded)<last_span
+        last_span=span(folded)
+    for angle in range(86):
+        f = pose(backhoe_swing=angle)
+        left,right = [dist(f['swing_'+side+'_barrel'][0],f['swing_'+side+'_shaft'][0]) for side in 'lr']
+        if angle:
+            assert left > last_left and right < last_right
+        last_left,last_right = left,right
+    print('Rear linkage closure and opposing swing cylinder strokes passed')
+
+
 def motion():
     # 24 fps. Interpolate joint strokes, then solve the links again per frame.
-    controls = [key for key,j in joints.items() if j['kind']=='hinge']
+    controls = ['loader_lift','loader_tilt','backhoe_swing','backhoe_pitch',
+                'backhoe_stick_j','dipper_extension','backhoe_bucket_j']
     keys = [
-        (0, (2,2,0,0,10,0)),
-        (76, (58,47,0,-18,54,38)),
-        (118, (58,105,0,-34,99,94)),
-        (150, (58,105,0,-54,108,105)),
-        (200, (45,39,0,-42,70,42)),
-        (246, (15,8,36,-21,68,31)),
-        (294, (6,6,0,-15,56,35)),
-        (344, (2,2,0,0,10,0)),
+        (0, (2,2,0,0,10,0,-10)),
+        (78, (25,24,0,-28,76,0,42)),
+        (138, (25,24,0,-55,128,0,75)),
+        (230, (25,24,0,-55,128,EXTENSION,75)),
+        (294, (25,24,0,-55,128,EXTENSION,175)),
+        (406, (25,24,0,-55,128,EXTENSION,-10)),
+        (480, (25,24,32,-40,98,.55,36)),
+        (556, (16,12,0,-18,54,0,12)),
+        (608, (2,2,0,0,10,0,-10)),
     ]
     for (f0,a),(f1,b) in zip(keys,keys[1:]):
         for frame in range(f0,f1):
@@ -196,10 +292,11 @@ if __name__ == '__main__':
     if len(sys.argv)>1:
         views = {
             'carry':pose(),
-            'dump':pose(loader_lift=58,loader_tilt=102,backhoe_pitch=-43,
+            'dump':pose(loader_lift=58,loader_tilt=tilt_axis['max_deg'],backhoe_pitch=-43,
                         backhoe_stick_j=68,backhoe_bucket_j=74),
             'reach':pose(loader_lift=4,loader_tilt=4,backhoe_pitch=-55,
-                         backhoe_stick_j=117,backhoe_bucket_j=75),
+                         backhoe_stick_j=128,backhoe_bucket_j=55,dipper_extension=EXTENSION),
+            'base':pose(backhoe_pitch=-35,backhoe_stick_j=70),
             'swing':pose(loader_lift=34,loader_tilt=18,backhoe_swing=-48,
                          backhoe_pitch=-39,backhoe_stick_j=78,backhoe_bucket_j=65),
         }

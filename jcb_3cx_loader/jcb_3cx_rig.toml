@@ -28,13 +28,6 @@ carrier = "bracket"
 lug = [0.289, 0.109]
 length = 0.53413481
 
-[[rocker_link]]
-rocker = "rear_rocker"
-link = "rear_link"
-carrier = "backhoe_bucket"
-lug = [-0.188, 0.252]
-length = 0.38342274
-
 [[pinned_ram]]
 barrel = "lift_l_barrel"
 rod = "lift_l_shaft"
@@ -69,3 +62,13 @@ across = "x"
 barrel = "rear_curl_barrel"
 rod = "rear_curl_shaft"
 across = "x"
+
+[[pinned_ram]]
+barrel = "swing_l_barrel"
+rod = "swing_l_shaft"
+across = "y"
+
+[[pinned_ram]]
+barrel = "swing_r_barrel"
+rod = "swing_r_shaft"
+across = "y"

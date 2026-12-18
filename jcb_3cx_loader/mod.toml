@@ -2,7 +2,7 @@ format = 2
 id = "jcb_3cx_loader"
 name = "3CX Backhoe Loader"
 author = "Based on a model by Kyle Burton"
-version = 3
+version = 9
 
 [[item]]
 id = "jcb_3cx_loader"

@@ -19,8 +19,8 @@ sys.path.insert(0,str(packer))
 from build_loader_graphics import BAKED, DARK, GLASS, STEEL, Part, add, pack
 
 
-from rig_geometry import (BAR, BOOM_BASE, COMPONENTS, CYLINDERS, LEVEL_PIN,
-                          PARENTS, PIVOTS, add_linkages)
+from rig_geometry import (BAR, BOOM_BASE, BOOM_EYE, BOOM_WEB, COMPONENTS, CYLINDERS, LEVEL_PIN,
+                          PARENTS, PIVOTS, REAR_BASE, SWING_RAMS, add_linkages, bucket_frame)
 
 WHEELS = {
     'wheel_fr': ((-.942,.55,1.240),(.49,1.24),.474,.525),
@@ -52,6 +52,22 @@ def component_part(index, lo, hi):
 
 def transform_point(point, name, component):
     p=tuple(v*.01 for v in point)
+    if name in ('backhoe_bucket','bucket_teeth'):
+        return bucket_frame(p)
+    if component == 346 and p[1]<1.2:
+        # Taper the bottom of the dipper into the pivot boss. The square
+        # end of the static model intersects the bucket in the dump stroke.
+        _,y,z=PIVOTS['backhoe_bucket']
+        return (p[0],y+.36*(p[1]-y),z+.36*(p[2]-z))
+    if component == 346:
+        # Clearance at the closed head and along the inside guide face.
+        return (p[0],p[1]-.041,p[2]-.021)
+    if component in (76,150,151,387,511):
+        # Narrow the pin and its retainers to pass between the wear pads.
+        return add(REAR_BASE,(.73*p[0],p[1]-2.777,p[2]+3.022))
+    if component == 37:
+        x,y,z=p
+        return (x,y,BOOM_WEB.get((round(y*1000),round(z*1000)),z))
     if component in (127,128):
         # Relieve the square ends of the arms inside the shovel ears so
         # their bottom corners clear the back plate at full dump.
@@ -77,8 +93,25 @@ def add_cylinders(parts):
         rod.tube(end,add(end,(0,0,length)),radius*.50,STEEL)
         rod.tube(add(end,(-radius,0,0)),add(end,(radius,0,0)),radius*.88,DARK)
         parts.extend((barrel,rod))
-        rows.append(f'[[pinned_ram]]\nbarrel = "{barrel.name}"\nrod = "{rod.name}"\nacross = "x"')
+        across='y' if child=='swing_post' else 'x'
+        rows.append(f'[[pinned_ram]]\nbarrel = "{barrel.name}"\nrod = "{rod.name}"\nacross = "{across}"')
     return rows
+
+
+def swing_mounts(frame,post):
+    # The two barrels run under the fixed bottom plate. Their vertical
+    # rod pins ride on a double-sided crank below the rotating kingpost.
+    post.box((0,.456,-2.052),(.062,.04,.055),DARK)
+    for _,_,_,base,end,_,_ in SWING_RAMS:
+        frame.box(add(base,(0,.084,0)),(.05,.047,.052),DARK)
+        for at,part in ((base,frame),(end,post)):
+            part.tube(add(at,(0,-.065,0)),add(at,(0,.065,0)),.019,STEEL)
+            for h in (-.045,.045):
+                eye=add(at,(0,h,0))
+                part.tube(add(eye,(0,-.009,0)),add(eye,(0,.009,0)),.041,DARK)
+        for h in (-.045,.045):
+            post.box(add(end,(-end[0]/2,h,0)),(abs(end[0])/2,.009,.041),DARK)
+        frame.box(add(base,(0,-.007,.048)),(.035,.047,.012),DARK)
 
 
 def main():
@@ -113,11 +146,19 @@ def main():
         count[(part,material)]+=len(faces)
         for face in faces:
             triangle=[]
+            if i == 37 and any((round(vertices[j][1]*10),round(vertices[j][2]*10)) in BOOM_WEB for j in face):
+                # The recessed web and inner cheeks now have different normals.
+                coords=[transform_point(vertices[j],part,i) for j in face]
+                color=tuple(round(255*sum(rgba[j][k] for j in face)/3) for k in range(3))
+                target.triangle(BAKED,coords,(*color,255))
+                continue
             for index in face:
                 pos=transform_point(vertices[index],part,i)
                 if part=='front_bucket':
                     pos=tuple(v-o for v,o in zip(pos,PIVOTS['bracket']))
                 n=normals[index]
+                if part in ('backhoe_bucket','bucket_teeth'):
+                    n=bucket_frame(n,(0,0,0))
                 length=sqrt(sum(v*v for v in n))
                 n=tuple(v/length for v in n) if length>.001 else (0,1,0)
                 rgb=(255,255,255) if is_window else tuple(max(0,min(255,round(v*255))) for v in rgba[index][:3])
@@ -135,14 +176,26 @@ def main():
     for x in (-.35,.35):
         carrier.beam(add(at,(x,0,0)),add(BAR,(x,0,0)),.035,.058,DARK)
     post=parts['swing_post']
+    swing_mounts(parts['body'],post)
     post.tube(add(BOOM_BASE,(-.10,0,0)),add(BOOM_BASE,(.10,0,0)),.046,STEEL)
     post.box(add(BOOM_BASE,(0,0,.045)),(.07,.08,.07),DARK)
+    boom=parts['backhoe_boom']
+    at=PIVOTS['backhoe_bucket']
+    slide=parts['dipper_slide']
+    slide.tube(add(at,(-.072,0,0)),add(at,(.072,0,0)),.049,DARK)
+    boom.tube(add(BOOM_EYE,(-.138,0,0)),add(BOOM_EYE,(.138,0,0)),.033,STEEL)
     for side in (-1,1):
+        boom.tube(add(BOOM_EYE,(side*.095,0,0)),add(BOOM_EYE,(side*.125,0,0)),.057,DARK)
         parts['loader_arm'].tube(add(LEVEL_PIN,(side*.38,0,0)),
                                  add(LEVEL_PIN,(side*.55,0,0)),.032,STEEL)
-        # Bridge the original clearance between the rear ram eye and stick.
+        # The ram saddle travels down the open back of the fixed channel.
+        x=side*.057
+        slide.beam(add(REAR_BASE,(x,0,0)),(x,2.45,-2.997),.011,.038,DARK)
         x=side*.067
-        parts['backhoe_stick'].beam((x,2.777,-3.022),(x,2.74,-2.85),.014,.042,DARK)
+        slide.beam((x,1.23,-3.216),(x,2.68,-2.893),.008,.055,STEEL)
+        # Fixed wear pads flank the slide without blocking the saddle.
+        x=side*.093
+        parts['backhoe_stick'].beam((x,1.80,-3.088),(x,1.89,-3.068),.013,.09,DARK)
     vehicle=list(parts.values())
     rig=[f'[[road_wheel]]\npart = "wheel_{wheel}"\nwheel = {i}' for i,wheel in enumerate(('fr','fl','rr','rl'))]
     rig.extend(link_rows)
