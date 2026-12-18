@@ -1,6 +1,7 @@
 name = "3CX Backhoe Loader"
 
 [scripts]
+step = "loader_level.luau"
 render = "bucket_render.luau"
 
 [model]

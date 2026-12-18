@@ -34,8 +34,9 @@ def shape(*boxes):
 
 
 base=base.replace('name = "CC0 Backhoe Loader (Front Quick-Coupler)"','name = "3CX Backhoe Loader"')
-base=base.replace('[model]','[scripts]\nrender = "bucket_render.luau"\n\n[model]',1)
+base=base.replace('[model]','[scripts]\nstep = "loader_level.luau"\nrender = "bucket_render.luau"\n\n[model]',1)
 (stage/'bucket_render.luau').write_bytes(Path(__file__).with_name('bucket_render.luau').read_bytes())
+(stage/'loader_level.luau').write_bytes(Path(__file__).with_name('loader_level.luau').read_bytes())
 base=base.replace('backhoe_loader_qc.mesh','jcb_3cx.mesh').replace('backhoe_rig_qc.toml','jcb_3cx_rig.toml')
 base=re.sub(r'(?ms)^\[\[control\]\]\nname = "slew"\n.*?(?=^\[\[control\]\])','',base,count=1)
 base=re.sub(r'(?m)^slew = "slew.value"\n','',base,count=1)
@@ -280,7 +281,7 @@ block('control','bucket_ctl',{'ends':'["curl", "dump"]','key':'"Keypad 3 / Keypa
 (stage/'jcb_3cx.toml').write_text(base,encoding='utf-8')
 
 manifest=(stage/'mod.toml').read_text(encoding='utf-8')
-manifest=re.sub(r'(?m)^version = [0-9]+','version = 9',manifest)
+manifest=re.sub(r'(?m)^version = [0-9]+','version = 10',manifest)
 if 'id = "jcb_3cx_shovel"' not in manifest:
     manifest+='\n[[item]]\nid = "jcb_3cx_shovel"\nfile = "jcb_3cx_shovel.toml"\n'
 (stage/'mod.toml').write_text(manifest,encoding='utf-8')

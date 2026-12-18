@@ -1,4 +1,4 @@
-3CX Backhoe Loader for Dirt Town, version 9
+3CX Backhoe Loader for Dirt Town, version 10
 
 Original 3D model: JCB Backhoe Loader 3CX Tractor by Kyle Burton (chimeracreations)
 Source: https://sketchfab.com/3d-models/jcb-backhoe-loader-3cx-tractor-5b2d02e1c1c14deba0f9c8d75fff54b6
@@ -38,3 +38,6 @@ working rams.
 
 Version 9 adds front shovel self-leveling, refits the lower chassis
 collision and limits the rear bucket's cutting surfaces to short tips.
+
+Version 10 adds the simulation step required to drive the front leveling
+axis.

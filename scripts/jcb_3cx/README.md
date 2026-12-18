@@ -1,6 +1,10 @@
-# 3CX Backhoe Loader v9
+# 3CX Backhoe Loader v10
 
-The carrier and 3CX Standard Shovel share one mod folder and keep their existing IDs. The game selects the stock large bucket by default. Choose the 3CX Standard Shovel at the station to match the preview. Install the entire folder, including `bucket_render.luau`. The loader tilt joint changed in v9. Before reloading an existing save, park on level ground with the shovel empty and both tools clear. Check the first reload on a copy of the save because the front tool pose may reset.
+The carrier and 3CX Standard Shovel share one mod folder and keep their existing IDs. The game selects the stock large bucket by default. Choose the 3CX Standard Shovel at the station to match the preview. Install the entire folder, including `loader_level.luau` and `bucket_render.luau`. The loader tilt joint changed in v9. Before reloading a v8 save, park on level ground with the shovel empty and both tools clear. Check the first reload on a copy of the save because the front tool pose may reset.
+
+## Changes in v10
+
+- The simulation step now drives the loader's leveling axis from the lift ram command on every tick. Dirt Town requires this callback for an axis declared with `set = true`.
 
 ## Changes in v9
 
@@ -46,7 +50,7 @@ python scripts/jcb_3cx/fit_config.py . jcb_3cx_loader
 python scripts/jcb_3cx/check_rig.py work/poses.json --movie
 python scripts/jcb_3cx/check_physics.py
 & $blender -b --factory-startup --python-exit-code 1 -P scripts/jcb_3cx/preview.py -- jcb_3cx_loader work/poses.json work
-python -m zipfile -c dist/jcb-3cx-v9-dirttown.zip jcb_3cx_loader
+python -m zipfile -c dist/jcb-3cx-v10-dirttown.zip jcb_3cx_loader
 ```
 
 The rig test reads the exported parts, checks joint centres and attachment alignment, and checks pinned ram overlap and linkage closure at one-degree intervals, including all lift and tilt combinations. The physics checks compare contact heights, check ram clearance and estimate front axle load on level ground with the boom folded. The estimates use the body masses and first-gear torque, omitting wheel mass, suspension dynamics, slip and drivetrain losses. The Blender preview uses the exported poses and packed meshes. Live ground contact and handling need a game check.

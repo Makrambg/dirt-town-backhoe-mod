@@ -79,6 +79,7 @@ def check_tree():
     ram_joints = set(joints) - {'tooth_mount', 'loader_tilt'}
     assert {r['joint'] for r in item['ram']} == ram_joints | {'loader_tilt.curl'}
     assert joints['loader_tilt']['kind'] == 'gimbal'
+    assert (MOD / item['scripts']['step']).read_text(encoding='utf-8').strip()
     assert level_axis['set'] and level_axis['reads'] == 'loader_lift'
     assert level_axis['axis'] == [-value for value in joints['loader_lift']['axis']]
     assert tilt_axis['name'] == 'curl' and tilt_axis['axis'] == [1, 0, 0]

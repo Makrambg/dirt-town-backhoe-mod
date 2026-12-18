@@ -2,9 +2,20 @@
 
 ## Current project
 
-The workspace contains the 3CX Backhoe Loader v9 and its matching shovel. The [3CX runbook](scripts/jcb_3cx/README.md) records the release behavior and the rebuild and game-check procedures.
+The workspace contains the 3CX Backhoe Loader v10 and its matching shovel. The [3CX runbook](scripts/jcb_3cx/README.md) records the release behavior and the rebuild and game-check procedures.
 
 ## Active
+
+### 3CX v10 leveling script load fix
+
+- **Goal** — Resolve the native v9 load refusal and keep front shovel self-leveling.
+- **Scope** — 3CX simulation step, generator, and generated package on staging3 build `6b14b4017d86` (Steam `27489676`). The canonical checkout is `F:/repos/dirt-town-backhoe-mod`.
+- **Acceptance** — The step script is referenced and packaged, the existing rig and physics checks pass, and the game log records the mod loading.
+- **Status** — Fixed the v9 refusal by packaging the required simulation step. The callback drives `loader_tilt.level` from the lift ram command. All nine installed files matched the canonical package by hash.
+- **Offline** — The rig sweep passed 7,242 poses, and the physics checks passed.
+- **Live load** — Reloaded in Dirt Town's Mods menu. The log recorded `mod: loaded 'jcb_3cx_loader' 10` and listed the loader at the station. Drive and shovel behavior still need the [game check](scripts/jcb_3cx/README.md#game-check).
+
+## Previous
 
 ### 3CX v9 shovel leveling and ground contact
 
@@ -15,8 +26,6 @@ The workspace contains the 3CX Backhoe Loader v9 and its matching shovel. The [3
 - **Offline** — `python scripts/jcb_3cx/check_rig.py` passed 7,242 poses. `python scripts/jcb_3cx/check_physics.py` passed the travel envelope, tool contact and axle-load checks. The cutting tips project at most 52 mm ahead of bearing geometry in the static model. Comparison with installed v8 confirmed the same IDs and mesh assets.
 - **Installed** — Local v9 installed on December 18, 2026. All eight installed files matched the workspace package by hash. Verified v8 backup in `work/install-backups/jcb_3cx_loader-v8/`.
 - **Live check pending** — Follow the [game check](scripts/jcb_3cx/README.md#game-check) for loaded front lift and dumping, travel over the same dirt crest, a steep rear bite followed by pull and curl, and v8 save reload on a disposable copy. The front tilt hinge changed to a gimbal.
-
-## Previous
 
 ### 3CX ground resistance
 
