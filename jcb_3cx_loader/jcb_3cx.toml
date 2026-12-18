@@ -1,0 +1,554 @@
+name = "3CX Backhoe Loader"
+
+[scripts]
+step = "loader_level.luau"
+render = "bucket_render.luau"
+
+[model]
+file = "jcb_3cx.mesh"
+rig = "jcb_3cx_rig.toml"
+color = [0.94, 0.62, 0.09]
+
+# Rigid bodies (root body omits origin per format 2 rules)
+[[body]]
+name = "chassis"
+inertia_box = [0.84, 0.65, 1.68]
+center_of_mass = [0.0, 0.68, 0.38]
+part = "body"
+mass = 6200
+hull = true
+shape = [
+  { box = [0.64, 0.22, 1.65], at = [0.0, 0.97, -0.10] },
+  { box = [0.43, 0.16, 1.38], at = [0.0, 0.61, -0.08] },
+  { box = [0.31, 0.16, 0.16], at = [0.0, 0.58, -1.60] },
+  { box = [0.36, 0.15, 0.27], at = [0.0, 0.64, 1.46] },
+  { box = [0.69, 0.67, 0.75], at = [0.0, 1.96, -0.61] },
+  { box = [0.41, 0.32, 0.73], at = [0.0, 1.15, 0.85] },
+]
+
+[[body]]
+name = "loader_arm"
+drawn = "joint"
+bears = true
+origin = [0, 1.609, 0.436]
+part = "loader_arm"
+mass = 650
+shape = [
+  { box = [0.055, 0.109, 1.22], at = [0.46, 0.943, 1.469], rot_deg = [33.0, 0.0, 0.0], ground = true },
+  { box = [0.055, 0.078, 0.066], at = [0.46, 0.204, 2.606], rot_deg = [0.0, 0.0, 0.0], ground = true },
+  { box = [0.055, 0.109, 1.22], at = [-0.46, 0.943, 1.469], rot_deg = [33.0, 0.0, 0.0], ground = true },
+  { box = [0.055, 0.078, 0.066], at = [-0.46, 0.204, 2.606], rot_deg = [0.0, 0.0, 0.0], ground = true },
+]
+
+# Front quick-coupler bracket body
+[[body]]
+name = "bracket"
+drawn = "joint"
+bears = true
+origin = [0, 0.204, 2.606]
+part = "bracket"
+mass = 160
+shape = [
+  { box = [0.535, 0.034, 0.034], at = [0.0, 0.204, 2.606], ground = true },
+  { box = [0.59, 0.042, 0.042], at = [0.0, 0.493, 2.715], ground = true },
+  { box = [0.035, 0.155, 0.058], at = [-0.35, 0.3485, 2.6605], rot_deg = [20.7, 0.0, 0.0], ground = true },
+  { box = [0.035, 0.155, 0.058], at = [0.35, 0.3485, 2.6605], rot_deg = [20.7, 0.0, 0.0], ground = true },
+]
+
+[[body]]
+name = "swing_post"
+part = "swing_post"
+mass = 125
+inertia = [28.0, 25.0, 24.0]
+damping = { linear = 0.05, angular = 1.15 }
+solver = { velocity_steps = 80, position_steps = 20 }
+origin = [0, 0.8, -1.998]
+drawn = "joint"
+shape = [
+  { box = [0.08, 0.37, 0.10], at = [0.0, 0.83, -2.01], ground = false },
+  { box = [0.08, 0.06, 0.16], at = [0.0, 0.52, -2.16], ground = false },
+]
+
+[[body]]
+name = "backhoe_boom"
+drawn = "joint"
+origin = [0, 0.548, -2.316]
+part = "backhoe_boom"
+mass = 520
+bears = true
+shape = [
+  { box = [0.125, 0.52, 0.18], at = [0.0, 1.05, -2.27] },
+  { box = [0.125, 0.70, 0.16], at = [0.0, 2.15, -2.38], rot_deg = [-15.0, 0.0, 0.0] },
+]
+
+[[body]]
+name = "backhoe_stick"
+drawn = "joint"
+origin = [0, 2.821, -2.574]
+part = "backhoe_stick"
+mass = 210
+bears = true
+shape = [
+  { box = [0.12, 0.995, 0.13], at = [0.0, 2.45, -2.806], rot_deg = [17.0, 0.0, 0.0] },
+]
+
+[[body]]
+name = "dipper_slide"
+part = "dipper_slide"
+origin = [0, 1.46, -3.165]
+drawn = "joint"
+mass = 130
+bears = true
+shape = [
+  { box = [0.075, 1.09, 0.070], at = [0.0, 2.17, -3.007], rot_deg = [12.55, 0.0, 0.0] },
+]
+
+[[body]]
+name = "backhoe_bucket"
+drawn = "joint"
+bears = true
+origin = [0, 1.137, -3.213]
+part = "backhoe_bucket"
+mass = 180
+shape = [
+  { profile = [[0.2528878, 0.0069094], [0.1358581, -0.0516486], [-0.009846, 0.0709088], [-0.0675404, 0.1563275], [-0.0825339, 0.2998552], [-0.0368621, 0.4228962], [0.0758838, 0.5224621], [0.2253882, 0.5502728], [0.3971239, 0.5170035], [0.5861956, 0.5091992]], width = 0.70, thickness = 0.064, at = [0, 0.9354118, -3.0597022], grains = true },
+  { box = [0.029, 0.361159, 0.044], at = [-0.323, 1.2919125, -2.8279234], rot_deg = [56.432679,0,0], grains = true },
+  { box = [0.029, 0.342685, 0.0595], at = [-0.323, 1.2129558, -2.7977011], rot_deg = [56.432679,0,0], grains = true },
+  { box = [0.029, 0.307297, 0.0495], at = [-0.323, 1.1252085, -2.7689704], rot_deg = [56.432679,0,0], grains = true },
+  { box = [0.029, 0.286175, 0.0485], at = [-0.323, 1.0535148, -2.7359414], rot_deg = [56.432679,0,0], grains = true },
+  { box = [0.029, 0.256562, 0.0415], at = [-0.323, 0.9938365, -2.6992743], rot_deg = [56.432679,0,0], grains = true },
+  { box = [0.029, 0.20333, 0.033], at = [-0.323, 0.9463424, -2.672279], rot_deg = [56.432679,0,0], grains = true },
+  { box = [0.029, 0.153167, 0.0245], at = [-0.323, 0.9181802, -2.6468968], rot_deg = [56.432679,0,0], grains = true },
+  { box = [0.029, 0.361159, 0.044], at = [0.323, 1.2919125, -2.8279234], rot_deg = [56.432679,0,0], grains = true },
+  { box = [0.029, 0.342685, 0.0595], at = [0.323, 1.2129558, -2.7977011], rot_deg = [56.432679,0,0], grains = true },
+  { box = [0.029, 0.307297, 0.0495], at = [0.323, 1.1252085, -2.7689704], rot_deg = [56.432679,0,0], grains = true },
+  { box = [0.029, 0.286175, 0.0485], at = [0.323, 1.0535148, -2.7359414], rot_deg = [56.432679,0,0], grains = true },
+  { box = [0.029, 0.256562, 0.0415], at = [0.323, 0.9938365, -2.6992743], rot_deg = [56.432679,0,0], grains = true },
+  { box = [0.029, 0.20333, 0.033], at = [0.323, 0.9463424, -2.672279], rot_deg = [56.432679,0,0], grains = true },
+  { box = [0.029, 0.153167, 0.0245], at = [0.323, 0.9181802, -2.6468968], rot_deg = [56.432679,0,0], grains = true },
+  { box = [0.034, 0.025, 0.055], at = [-0.282, 1.5583884, -2.5385804], rot_deg = [-83, 0.0, 0.0], grains = false },
+  { box = [0.034, 0.025, 0.055], at = [-0.09, 1.5583884, -2.5385804], rot_deg = [-83, 0.0, 0.0], grains = false },
+  { box = [0.034, 0.025, 0.055], at = [0.09, 1.5583884, -2.5385804], rot_deg = [-83, 0.0, 0.0], grains = false },
+  { box = [0.034, 0.025, 0.055], at = [0.282, 1.5583884, -2.5385804], rot_deg = [-83, 0.0, 0.0], grains = false },
+]
+
+[[body]]
+name = "bucket_teeth"
+origin = [0, 1.5115264041547003, -2.5520438951103106]
+part = "bucket_teeth"
+drawn = "joint"
+mass = 40
+cut = { sharpness = 0.02 }
+shape = [
+  { box = [0.034, 0.025, 0.0275], at = [-0.282, 1.6353108, -2.5291356], rot_deg = [-83, 0.0, 0.0], grains = true, mouth = true, sharpness = 0.02, bevel = 0.025 },
+  { box = [0.034, 0.025, 0.0275], at = [-0.09, 1.6353108, -2.5291356], rot_deg = [-83, 0.0, 0.0], grains = true, mouth = true, sharpness = 0.02, bevel = 0.025 },
+  { box = [0.034, 0.025, 0.0275], at = [0.09, 1.6353108, -2.5291356], rot_deg = [-83, 0.0, 0.0], grains = true, mouth = true, sharpness = 0.02, bevel = 0.025 },
+  { box = [0.034, 0.025, 0.0275], at = [0.282, 1.6353108, -2.5291356], rot_deg = [-83, 0.0, 0.0], grains = true, mouth = true, sharpness = 0.02, bevel = 0.025 },
+]
+
+[[body]]
+name = "stabilizer_l"
+origin = [0.52, 1.20, -1.69]
+part = "stabilizer_l"
+mass = 180
+bears = true
+shape = [
+  { box = [0.12, 0.35, 0.10], at = [0.52, 0.72, -1.71], rot_deg = [12.6, 0.0, 0.0] },
+  { box = [0.17, 0.05, 0.14], at = [0.52, 0.37, -1.74] },
+]
+
+[[body]]
+name = "stabilizer_r"
+origin = [-0.52, 1.20, -1.69]
+part = "stabilizer_r"
+mass = 180
+bears = true
+shape = [
+  { box = [0.12, 0.35, 0.10], at = [-0.52, 0.72, -1.71], rot_deg = [12.6, 0.0, 0.0] },
+  { box = [0.17, 0.05, 0.14], at = [-0.52, 0.37, -1.74] },
+]
+
+# Articulated joints (topological order from root chassis)
+[[joint]]
+name = "loader_lift"
+kind = "hinge"
+parent = "chassis"
+child = "loader_arm"
+at = [0, 1.609, 0.436]
+axis = [-1.0, 0.0, 0.0]
+min_deg = -2
+max_deg = 58
+start_deg = 10
+
+[[joint]]
+name = "loader_tilt"
+kind = "gimbal"
+parent = "loader_arm"
+child = "bracket"
+at = [0, 0.204, 2.606]
+axes = [
+  { name = "level", axis = [1.0, 0.0, 0.0], set = true, reads = "loader_lift", rod = "set" },
+  { name = "curl", axis = [1.0, 0.0, 0.0], min_deg = -43, max_deg = 55, hard_stops = true },
+]
+
+[[joint]]
+name = "backhoe_swing"
+kind = "hinge"
+parent = "chassis"
+child = "swing_post"
+at = [0, 0.8, -1.998]
+axis = [0.0, 1.0, 0.0]
+min_deg = -85
+max_deg = 85
+start_deg = 0
+
+[[joint]]
+name = "backhoe_pitch"
+kind = "hinge"
+parent = "swing_post"
+child = "backhoe_boom"
+at = [0, 0.548, -2.316]
+axis = [1.0, 0.0, 0.0]
+min_deg = -90
+max_deg = 0
+start_deg = 0
+
+[[joint]]
+name = "backhoe_stick_j"
+kind = "hinge"
+parent = "backhoe_boom"
+child = "backhoe_stick"
+at = [0, 2.821, -2.574]
+axis = [1.0, 0.0, 0.0]
+min_deg = 10
+max_deg = 128
+start_deg = 10
+
+[[joint]]
+name = "dipper_extension"
+kind = "slider"
+parent = "backhoe_stick"
+child = "dipper_slide"
+at = [0, 1.46, -3.165]
+axis = [0, -0.9761067562032187, -0.2172915104057915]
+min = 0.0
+max = 1.15
+
+[[joint]]
+name = "backhoe_bucket_j"
+kind = "hinge"
+parent = "dipper_slide"
+child = "backhoe_bucket"
+at = [0, 1.137, -3.213]
+axis = [1.0, 0.0, 0.0]
+min_deg = -10
+max_deg = 175
+start_deg = -10
+
+[[joint]]
+name = "tooth_mount"
+kind = "hinge"
+parent = "backhoe_bucket"
+child = "bucket_teeth"
+at = [0, 1.5115264041547003, -2.5520438951103106]
+axis = [1.0, 0.0, 0.0]
+min_deg = -0.05
+max_deg = 0.05
+start_deg = 0
+
+[[joint]]
+name = "stabilizer_l_j"
+kind = "slider"
+parent = "chassis"
+child = "stabilizer_l"
+at = [0.52, 1.20, -1.69]
+axis = [0.0, 0.976, 0.218]
+min = -0.60
+max = 0.0
+
+[[joint]]
+name = "stabilizer_r_j"
+kind = "slider"
+parent = "chassis"
+child = "stabilizer_r"
+at = [-0.52, 1.20, -1.69]
+axis = [0.0, 0.976, 0.218]
+min = -0.60
+max = 0.0
+
+# Retain the native stock bucket as the default. The matching shovel is also available.
+[[plane]]
+name = "backhoe_stick_plane"
+parent = "swing_post"
+child = "backhoe_stick"
+at = [0, 2.821, -2.574]
+normal = [1.0, 0.0, 0.0]
+
+[bracket]
+body = "bracket"
+bar = [0, 0.493, 2.715]
+curl = "ram_loader_tilt"
+release = { joint = "loader_lift", min_deg = -6 }
+lock = "lock.value"
+takes = ["large_bucket"]
+start = "large_bucket"
+
+# Operator seat & diesel engine (road_drive omits power and governor)
+[[seat]]
+name = "cab"
+body = "chassis"
+eye = [0.0, 2.22, -0.70]
+fov_deg = 84
+chase_set = "work"
+
+[[engine]]
+name = "diesel"
+seat = "cab"
+start_s = 0.6
+idle_rpm = 850
+rated_rpm = 2400
+
+# 4WD wheeled chassis
+[wheels]
+radius = 0.55
+width = 0.36
+mass = 180
+suspension_min = 0.0
+suspension_max = 0.15
+suspension_freq = 2.6
+suspension_damping = 0.85
+rim_radius = 0.30
+friction = 1.0
+shear_gain = 1.0
+rolling_resistance = 0.03
+compact_depth = 0.4
+
+[[axle]]
+name = "front_axle"
+body = "chassis"
+z = 1.240
+y = 0.55
+track = 1.884
+mount = "strut"
+
+[[axle]]
+name = "rear_axle"
+body = "chassis"
+z = -0.761
+y = 0.55
+track = 1.776
+mount = "strut"
+
+[[road_drive]]
+name = "drive"
+engine = "diesel"
+axles = ["front_axle", "rear_axle"]
+throttle = "throttle.value"
+brake = "brake.value"
+park = "park.value"
+steer = "steer.value"
+four_wheel_drive = true
+limited_slip = 1.4
+steer_max_deg = 35
+steer_rate = 2.0
+brake_torque = 8000
+max_speed = 12.0
+engine_torque = 530
+gear_ratios = [3.9, 2.6, 1.5]
+reverse_ratios = [-3.9]
+differential_ratio = 8.0
+shift_up_frac = 0.90
+engine_inertia = 0.8
+
+# Hydraulics & operator controls
+[[pump]]
+name = "hydraulics"
+engine = "diesel"
+
+[[control]]
+name = "throttle"
+label = "Throttle"
+kind = "axis"
+ends = ["reverse", "forward"]
+key = "W / S"
+
+[[control]]
+name = "steer"
+label = "Steer"
+kind = "axis"
+ends = ["right", "left"]
+key = "A / D"
+
+[[control]]
+name = "brake"
+label = "Brake"
+kind = "hold"
+key = "Space"
+
+[[control]]
+name = "park"
+label = "Parking brake"
+kind = "press"
+key = "P"
+
+[[control]]
+name = "loader_lift_ctl"
+label = "Loader lift"
+kind = "axis"
+ends = ["lower", "raise"]
+key = "Up / Down"
+
+[[control]]
+name = "loader_tilt_ctl"
+label = "Loader tilt"
+kind = "axis"
+ends = ["curl", "dump"]
+key = "Right / Left"
+
+[[control]]
+name = "boom_swing_ctl"
+label = "Backhoe swing"
+kind = "axis"
+ends = ["left", "right"]
+key = "Keypad 6 / Keypad 4"
+
+[[control]]
+name = "boom_pitch_ctl"
+label = "Backhoe boom"
+kind = "axis"
+ends = ["lower", "raise"]
+key = "Keypad 8 / Keypad 2"
+
+[[control]]
+name = "stick_ctl"
+label = "Backhoe stick"
+kind = "axis"
+ends = ["in", "out"]
+key = "Keypad 7 / Keypad 1"
+
+[[control]]
+name = "extension_ctl"
+label = "Dipper extension"
+kind = "axis"
+ends = ["retract", "extend"]
+key = "Keypad 5 / Keypad 0"
+
+[[control]]
+name = "bucket_ctl"
+label = "Backhoe bucket"
+kind = "axis"
+ends = ["curl", "dump"]
+key = "Keypad 3 / Keypad 9"
+
+[[control]]
+name = "stab_l_ctl"
+label = "Left stabilizer"
+kind = "axis"
+ends = ["down", "up"]
+key = "Home / End"
+
+[[control]]
+name = "stab_r_ctl"
+label = "Right stabilizer"
+kind = "axis"
+ends = ["down", "up"]
+key = "PageUp / PageDown"
+
+[[control]]
+name = "lock"
+label = "Attachment lock"
+kind = "press"
+key = "Y"
+
+[[ram]]
+name = "ram_loader_lift"
+joint = "loader_lift"
+pump = "hydraulics"
+ask = "loader_lift_ctl.value"
+rate_deg = 32
+relief = 80000
+hung_reach = 2.35
+
+[[ram]]
+name = "ram_loader_tilt"
+joint = "loader_tilt.curl"
+pump = "hydraulics"
+ask = "loader_tilt_ctl.value"
+rate_deg = 45
+relief = 55000
+hung_reach = 0.6
+
+[[ram]]
+name = "ram_backhoe_swing"
+rise_s = 0.32
+inertia = 4800
+joint = "backhoe_swing"
+pump = "hydraulics"
+ask = "boom_swing_ctl.value"
+rate_deg = 30
+relief = 22000
+
+[[ram]]
+name = "ram_backhoe_boom"
+rise_s = 0.2
+inertia = 5800
+joint = "backhoe_pitch"
+pump = "hydraulics"
+ask = "boom_pitch_ctl.value"
+rate_deg = 32
+relief = 72000
+
+[[ram]]
+name = "ram_backhoe_stick"
+rise_s = 0.2
+inertia = 1200
+joint = "backhoe_stick_j"
+pump = "hydraulics"
+ask = "stick_ctl.value"
+rate_deg = 38
+relief = 56000
+
+[[ram]]
+name = "ram_dipper_extension"
+joint = "dipper_extension"
+pump = "hydraulics"
+ask = "extension_ctl.value"
+rate = 0.42
+rise_s = 0.24
+relief = 45000
+
+[[ram]]
+name = "ram_backhoe_bucket"
+rise_s = 0.14
+inertia = 80
+joint = "backhoe_bucket_j"
+pump = "hydraulics"
+ask = "bucket_ctl.value"
+rate_deg = 55
+relief = 42000
+
+[[ram]]
+name = "ram_stabilizer_l"
+joint = "stabilizer_l_j"
+pump = "hydraulics"
+ask = "stab_l_ctl.value"
+rate = 0.35
+relief = 120000
+
+[[ram]]
+name = "ram_stabilizer_r"
+joint = "stabilizer_r_j"
+pump = "hydraulics"
+ask = "stab_r_ctl.value"
+rate = 0.35
+relief = 120000
+
+[[recovery]]
+body = "chassis"
+side = "front"
+at = [0.0, 0.85, 1.45]
+
+[[recovery]]
+body = "chassis"
+side = "rear"
+at = [0.0, 0.75, -1.65]

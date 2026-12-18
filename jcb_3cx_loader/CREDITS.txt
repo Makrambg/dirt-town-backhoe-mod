@@ -1,0 +1,43 @@
+3CX Backhoe Loader for Dirt Town, version 10
+
+Original 3D model: JCB Backhoe Loader 3CX Tractor by Kyle Burton (chimeracreations)
+Source: https://sketchfab.com/3d-models/jcb-backhoe-loader-3cx-tractor-5b2d02e1c1c14deba0f9c8d75fff54b6
+License for the original model and its adapted mesh: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Adaptation: separated moving parts, fit pivots and collision bodies, converted the
+source textures to vertex colors and game material slots, rigged the wheels and
+cylinders, and converted the front shovel into a native Dirt Town bucket.
+
+Version 2 restores the solid lift arms, separates the swing post, realigns the
+hinges and hydraulic pins, and adds moving bellcranks and bucket linkages.
+Static hoses that crossed these joints have been omitted.
+
+Version 3 pins the barrel and rod meshes directly to their moving parents.
+
+Version 4 recesses the main ram into the boom, adds an internal cross-pin,
+separates the digging teeth from the curved bucket shell, refines the shovel
+lip and adjusts weight distribution, gearing and suspension.
+
+Version 5 adds paired swing cylinders, braces the rear arm against lateral
+motion and solves the rear bucket linkage relative to the dipper.
+
+Version 6 splits the sliding beam from its guide, lowers the bucket ram,
+aligns both linkage axes with the bucket pin, adjusts travel and adds
+ground contact to the bare loader arms and attachment bracket.
+
+Version 7 closes gaps in the rear bucket cheek collision panels and moves
+the bucket cylinder pin closer to the sliding beam. The exterior uses
+denser vertex colour sampling, raised lettering, a roof beacon and wheel
+hub fittings. The cab has open sightlines, a revised camera, new gauges,
+switch panels, floor mats, handrails, console controls and rear levers.
+The added instruments, lights and switches are static.
+
+Version 8 reduces hydraulic relief limits for the front loader and backhoe
+working rams.
+
+Version 9 adds front shovel self-leveling, refits the lower chassis
+collision and limits the rear bucket's cutting surfaces to short tips.
+
+Version 10 adds the simulation step required to drive the front leveling
+axis.
