@@ -1,4 +1,4 @@
-"""Build an additive sideshift release from an installed 3CX v30 backup."""
+"""Build the additive side-shift package and rear S70 test variant."""
 
 import argparse
 from decimal import Decimal
@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import tempfile
 import tomllib
+
+from rear_attachment import CARRIER, TOOL, carrier_config, tool_config
 
 from sideshift_geometry import (
     CARRIAGE_BOX, CARRIAGE_ORIGIN, HOUSING_CENTER_Y, HOUSING_HALF, LEG_CENTER_Y,
@@ -21,6 +23,8 @@ REPO = SCRIPTS.parents[1]
 ITEM = "jcb_3cx_sideshift"
 TITLE = "3CX Sideshift Backhoe Loader"
 VERSION = 35
+REAR_ATTACHMENT_VERSION = 36
+INPUT_VERSIONS = (30, 32)
 REAR_BODIES = ("swing_post", "backhoe_boom", "backhoe_stick", "dipper_slide",
                "backhoe_bucket", "bucket_teeth")
 REAR_JOINTS = ("backhoe_swing", "backhoe_pitch", "backhoe_stick_j",
@@ -161,19 +165,23 @@ relief = 110000
     return result
 
 
-def validate(baseline, output):
+def validate(baseline, output, rear_attachment=False):
     expected_additions = {ITEM + suffix for suffix in (".toml", ".mesh", "_rig.toml")} | {"sideshift_step.luau"}
+    items = (ITEM,CARRIER,TOOL) if rear_attachment else (ITEM,)
+    if rear_attachment:
+        expected_additions |= {stem + suffix for stem in (CARRIER, TOOL) for suffix in (".toml", ".mesh")}
     baseline_names = {path.name for path in baseline.iterdir()}
     assert {path.name for path in output.iterdir()} == baseline_names | expected_additions
     for name in baseline_names - {"mod.toml"}:
         assert (baseline / name).read_bytes() == (output / name).read_bytes(), name
 
     old_manifest, manifest = (read(folder / "mod.toml") for folder in (baseline, output))
-    assert old_manifest["version"] == 30
-    assert manifest["version"] == VERSION
+    assert old_manifest["version"] in INPUT_VERSIONS
+    assert manifest["version"] == (REAR_ATTACHMENT_VERSION if rear_attachment else VERSION)
     assert manifest["id"] == old_manifest["id"]
-    assert manifest["item"][:-1] == old_manifest["item"]
-    assert manifest["item"][-1] == {"id": ITEM, "file": f"{ITEM}.toml"}
+    assert manifest["item"] == old_manifest["item"] + [
+        {"id": stem, "file": f"{stem}.toml"} for stem in items
+    ]
     for path in output.glob("*.toml"):
         read(path)
         for name in re.findall(r'"([\w.-]+\.(?:mesh|toml|luau|wav))"', path.read_text(encoding="utf-8")):
@@ -189,44 +197,62 @@ def validate(baseline, output):
         assert joint["parent"] in rooted and joint["child"] not in rooted, joint
         rooted.add(joint["child"])
     assert bodies == rooted
-    print(f"Validated {len(baseline_names) - 1} unchanged v30 files, three items, references and joint tree.")
+    if rear_attachment:
+        from check_rear_attachment import check_attachment
+        check_attachment(output)
+    print(f"Validated {len(baseline_names) - 1} unchanged source files, {len(manifest['item'])} items and references.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("baseline", type=Path, help="directory of the verified v30 package")
+    parser.add_argument("baseline", type=Path, help="directory of a verified v30 backup or the checked-in v32 package")
     parser.add_argument("output", type=Path, help="new output directory")
     parser.add_argument("--repo", type=Path, default=REPO)
     parser.add_argument("--blender", type=Path, default=Path(r"C:\Program Files\Blender Foundation\Blender 3.6\blender.exe"))
+    parser.add_argument("--rear-attachment", action="store_true", help="include the experimental rear S70 carrier and bucket")
     args = parser.parse_args()
     baseline, output, repo = (path.resolve() for path in (args.baseline, args.output, args.repo))
     if output.exists():
         parser.error(f"Output already exists: {output}")
     manifest_path = baseline / "mod.toml"
     manifest = read(manifest_path)
-    if (manifest.get("id"), manifest.get("version")) != ("jcb_3cx_loader", 30):
-        parser.error("The baseline must be the v30 3CX Backhoe Loader package.")
+    if manifest.get("id") != "jcb_3cx_loader" or manifest.get("version") not in INPUT_VERSIONS:
+        parser.error("The baseline must be a v30 or v32 3CX Backhoe Loader package.")
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="sideshift-", dir=output.parent) as temp:
         stage = Path(temp) / "jcb_3cx_loader"
         shutil.copytree(baseline, stage)
-        subprocess.run([
+        command = [
             str(args.blender), "-b", "--factory-startup", "--python-exit-code", "1", "-P",
             str(SCRIPTS / "build_3cx.py"), "--", str(repo / "jcb_backhoe_loader_3cx_tractor.glb"),
             str(stage), str(repo / "scripts"), "--sideshift", str(baseline / "jcb_3cx.mesh"),
-        ], check=True)
+        ]
+        if args.rear_attachment:
+            command.append("--rear-attachment")
+        subprocess.run(command, check=True)
         source = (baseline / "jcb_3cx.toml").read_text(encoding="utf-8")
-        (stage / f"{ITEM}.toml").write_text(machine_config(source), encoding="utf-8")
+        sideshift = machine_config(source)
+        (stage / f"{ITEM}.toml").write_text(sideshift, encoding="utf-8")
+        extras = ()
+        version = VERSION
+        if args.rear_attachment:
+            shovel = (baseline / "jcb_3cx_shovel.toml").read_text(encoding="utf-8")
+            (stage / f"{CARRIER}.toml").write_text(carrier_config(sideshift, shovel), encoding="utf-8")
+            (stage / f"{TOOL}.toml").write_text(tool_config(), encoding="utf-8")
+            extras = (CARRIER,TOOL)
+            version = REAR_ATTACHMENT_VERSION
         source = (baseline / "loader_level.luau").read_text(encoding="utf-8")
         fragment = (SCRIPTS / "sideshift_controls.luau").read_text(encoding="utf-8").rstrip()
         entry = "function step(dt: number)\n    routeTools()"
         (stage / "sideshift_step.luau").write_text(replace_once(
             source, entry, f"{fragment}\n\n{entry}\n    routeSideshift()"), encoding="utf-8")
-        source = replace_once(manifest_path.read_text(encoding="utf-8"), "version = 30", f"version = {VERSION}")
-        source += f'\n[[item]]\nid = "{ITEM}"\nfile = "{ITEM}.toml"\n'
+        source = replace_once(manifest_path.read_text(encoding="utf-8"),
+                              f'version = {manifest["version"]}', f"version = {version}")
+        for stem in (ITEM,*extras):
+            source += f'\n[[item]]\nid = "{stem}"\nfile = "{stem}.toml"\n'
         (stage / "mod.toml").write_text(source, encoding="utf-8")
-        validate(baseline, stage)
+        validate(baseline, stage, args.rear_attachment)
         stage.rename(output)
     print(f"Package: {output}")
 

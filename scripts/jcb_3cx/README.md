@@ -239,3 +239,35 @@ With the front tool removed, lower the arms on level ground with the down arrow.
 On level ground with the stabilizers raised and the boom folded, start from rest at full throttle. Check steering and front wheel contact, then repeat with the front shovel removed. Lower the rear bucket until its rounded bottom rests with the teeth clear. Check that the soil stays intact. Tip the teeth down, pull the stick in and curl to dig. Check that soil enters and dumps from the bucket.
 
 Open Mods and reload. Check that the carrier and shovel are listed. With the matching shovel fitted, lift and tip it using the arrows. Watch the bonnet, loader towers and curl rods. Swing the rear assembly with keypad 4/6, lower the boom with 2, extend with 7 and work the bucket with 3/9. The post should swing with the boom but stay upright while the boom pitches. Check the rear elbow and bucket pins from both sides under load.
+
+### Rear S70 test variant
+
+Dirt Town's native format allows one attachment lock per vehicle. The stock
+3CX and the existing sideshift item keep their front quick-lock and original
+rear setup. The separate **3CX Sideshift (Rear S70)** assigns the lock to the
+rear, keeps lift and curl with a fixed front shovel (loose-soil contact, not a
+native fill-volume bucket), and preserves the rear hinge and control names.
+**3CX S70 Digging Bucket** is its own S70 tool with a separate mesh, one cutting
+body, four wear teeth and a native load volume. Additional bucket tools can
+provide their own mesh, body and load table on the same S70 pin standard without
+rebuilding the carrier. This does not add hydraulic tool circuits.
+
+Build the optional package from the checked-in v32 baseline, or use a verified
+v30 backup instead of `jcb_3cx_loader`:
+
+```sh
+python scripts/jcb_3cx/build_sideshift.py jcb_3cx_loader work/sideshift-s70/jcb_3cx_loader --blender /path/to/blender --rear-attachment
+python scripts/jcb_3cx/check_rear_attachment.py work/sideshift-s70/jcb_3cx_loader
+```
+
+With a backup and a disposable save, reload Mods on a game build supporting
+the native crawler excavator example. Order **3CX Sideshift (Rear S70)** empty
+and **3CX S70 Digging Bucket** separately at the Forward Station. Park,
+lower the stabilizers, select Backhoe mode, line up the rear coupler with the
+tool's pins and press the game's **Attachment lock** (default **Y**). Check both
+seats, curl at full retraction and extension, dig and dump, then set the teeth
+on level ground and unlock. Save/reload once with the tool attached and once
+with it detached. Verify the front shovel still lifts and tilts, and the original
+sideshift item still swaps front attachments. Do not use the test variant as
+a replacement for saved vehicles; the two are separate items. Offline preview
+placement is measured from the bundled S70 example and is not an engine fit test.
