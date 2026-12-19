@@ -1,4 +1,4 @@
-"""Build the additive side-shift package and rear S70 test variant."""
+"""Build the sideshift package and optional test carriers."""
 
 import argparse
 from decimal import Decimal
@@ -10,6 +10,7 @@ import tempfile
 import tomllib
 
 from rear_attachment import CARRIER, TOOL, carrier_config, tool_config
+import front_shovel
 
 from sideshift_geometry import (
     CARRIAGE_BOX, CARRIAGE_ORIGIN, HOUSING_CENTER_Y, HOUSING_HALF, LEG_CENTER_Y,
@@ -22,8 +23,9 @@ SCRIPTS = Path(__file__).resolve().parent
 REPO = SCRIPTS.parents[1]
 ITEM = "jcb_3cx_sideshift"
 TITLE = "3CX Sideshift Backhoe Loader"
-VERSION = 35
-REAR_ATTACHMENT_VERSION = 36
+VERSION = 37
+REAR_ATTACHMENT_VERSION = 38
+CLAMSHELL_TEST_VERSION = 39
 INPUT_VERSIONS = (30, 32)
 REAR_BODIES = ("swing_post", "backhoe_boom", "backhoe_stick", "dipper_slide",
                "backhoe_bucket", "bucket_teeth")
@@ -165,9 +167,13 @@ relief = 110000
     return result
 
 
-def validate(baseline, output, rear_attachment=False):
+def validate(baseline, output, rear_attachment=False, clamshell_test=False):
     expected_additions = {ITEM + suffix for suffix in (".toml", ".mesh", "_rig.toml")} | {"sideshift_step.luau"}
-    items = (ITEM,CARRIER,TOOL) if rear_attachment else (ITEM,)
+    items = (ITEM,) + ((CARRIER,TOOL) if rear_attachment else ()) + (front_shovel.TOOL,)
+    expected_additions |= {front_shovel.TOOL + suffix for suffix in ('.toml', '.mesh')}
+    if clamshell_test:
+        items += (front_shovel.CARRIER,)
+        expected_additions |= {front_shovel.CARRIER + suffix for suffix in ('.toml','.mesh','_rig.toml')}
     if rear_attachment:
         expected_additions |= {stem + suffix for stem in (CARRIER, TOOL) for suffix in (".toml", ".mesh")}
     baseline_names = {path.name for path in baseline.iterdir()}
@@ -177,7 +183,7 @@ def validate(baseline, output, rear_attachment=False):
 
     old_manifest, manifest = (read(folder / "mod.toml") for folder in (baseline, output))
     assert old_manifest["version"] in INPUT_VERSIONS
-    assert manifest["version"] == (REAR_ATTACHMENT_VERSION if rear_attachment else VERSION)
+    assert manifest["version"] == package_version(rear_attachment, clamshell_test)
     assert manifest["id"] == old_manifest["id"]
     assert manifest["item"] == old_manifest["item"] + [
         {"id": stem, "file": f"{stem}.toml"} for stem in items
@@ -200,7 +206,13 @@ def validate(baseline, output, rear_attachment=False):
     if rear_attachment:
         from check_rear_attachment import check_attachment
         check_attachment(output)
+    from check_front_shovel import check_front
+    check_front(output, clamshell_test)
     print(f"Validated {len(baseline_names) - 1} unchanged source files, {len(manifest['item'])} items and references.")
+
+
+def package_version(rear, front):
+    return CLAMSHELL_TEST_VERSION if front else REAR_ATTACHMENT_VERSION if rear else VERSION
 
 
 def main():
@@ -209,7 +221,9 @@ def main():
     parser.add_argument("output", type=Path, help="new output directory")
     parser.add_argument("--repo", type=Path, default=REPO)
     parser.add_argument("--blender", type=Path, default=Path(r"C:\Program Files\Blender Foundation\Blender 3.6\blender.exe"))
-    parser.add_argument("--rear-attachment", action="store_true", help="include the experimental rear S70 carrier and bucket")
+    test = parser.add_mutually_exclusive_group()
+    test.add_argument("--rear-attachment", action="store_true", help="include the experimental rear S70 carrier and bucket")
+    test.add_argument("--clamshell-test", action="store_true", help="include a separate 3CX with a native powered front jaw")
     args = parser.parse_args()
     baseline, output, repo = (path.resolve() for path in (args.baseline, args.output, args.repo))
     if output.exists():
@@ -230,18 +244,23 @@ def main():
         ]
         if args.rear_attachment:
             command.append("--rear-attachment")
+        if args.clamshell_test:
+            command.append("--clamshell-test")
         subprocess.run(command, check=True)
         source = (baseline / "jcb_3cx.toml").read_text(encoding="utf-8")
         sideshift = machine_config(source)
         (stage / f"{ITEM}.toml").write_text(sideshift, encoding="utf-8")
         extras = ()
-        version = VERSION
+        version = package_version(args.rear_attachment, args.clamshell_test)
+        shovel = (baseline / "jcb_3cx_shovel.toml").read_text(encoding="utf-8")
         if args.rear_attachment:
-            shovel = (baseline / "jcb_3cx_shovel.toml").read_text(encoding="utf-8")
             (stage / f"{CARRIER}.toml").write_text(carrier_config(sideshift, shovel), encoding="utf-8")
             (stage / f"{TOOL}.toml").write_text(tool_config(), encoding="utf-8")
             extras = (CARRIER,TOOL)
-            version = REAR_ATTACHMENT_VERSION
+        front_shovel.write_configs(stage, sideshift, shovel, args.clamshell_test)
+        extras += (front_shovel.TOOL,)
+        if args.clamshell_test:
+            extras += (front_shovel.CARRIER,)
         source = (baseline / "loader_level.luau").read_text(encoding="utf-8")
         fragment = (SCRIPTS / "sideshift_controls.luau").read_text(encoding="utf-8").rstrip()
         entry = "function step(dt: number)\n    routeTools()"
@@ -252,7 +271,7 @@ def main():
         for stem in (ITEM,*extras):
             source += f'\n[[item]]\nid = "{stem}"\nfile = "{stem}.toml"\n'
         (stage / "mod.toml").write_text(source, encoding="utf-8")
-        validate(baseline, stage, args.rear_attachment)
+        validate(baseline, stage, args.rear_attachment, args.clamshell_test)
         stage.rename(output)
     print(f"Package: {output}")
 

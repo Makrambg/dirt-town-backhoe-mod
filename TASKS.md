@@ -10,6 +10,8 @@ The workspace contains the 3CX Backhoe Loader v32 and its matching shovel. The [
 
 ### 3CX v30 sideshift backhoe
 
+- **Front 6-in-1 shovel** Added a 2.30 m Denison/JCB-style shovel as a separate station item, keeping the stock shovel and quick-couplers unchanged. Format 2 allows only one body on a hooked attachment, so the detachable version works as a closed bucket. The opt-in `--clamshell-test` build adds a second sideshift loader with the same model, a powered 77° jaw and F open / R close. See `scripts/jcb_3cx/README.md` for install and smoke-test instructions.
+
 - Finish all nine sideshift cylinder casings in satin black, with darker gland collars and the same finish on the rear bucket cylinder shoulder. Match the contrast between painted steel and bare rods in the [JCB 3DX detail photos](https://www.truckscout24.com/tsp/ts-228-73-595). The rods, pivots, and concealed PowerSlide stay unchanged.
 
 - **Concealed PowerSlide** Removed the visible barrel, sleeve, rod and pin mounts from the rear of the H-frame. The powered slider still travels 1.10 m; its ram, controls, collision bodies, swing cylinders and original bucket are unchanged. Offline build and clearance checks passed; Dirt Town play test still pending.

@@ -271,3 +271,19 @@ with it detached. Verify the front shovel still lifts and tilts, and the origina
 sideshift item still swaps front attachments. Do not use the test variant as
 a replacement for saved vehicles; the two are separate items. Offline preview
 placement is measured from the bundled S70 example and is not an engine fit test.
+
+## 6-in-1 front shovel
+
+The [Denison JCB 3CX/4CX reference](https://www.denison.com.pl/en/osprzet/shovels/szufla-przednia-wielofunkcyjna-6w1-jcb-3cx-4cx/) shows a 2.30 m shell with a 2.335 m edge, a rolled back, bolt-on wear steel, and outboard hydraulic cylinders. The model uses the stock 3CX hook spacing. Fork ears are modeled; separate pallet forks are not included.
+
+Build and stage the normal sideshift package, including **3CX 6-in-1 Shovel (Fixed Jaw)**:
+
+```sh
+python scripts/jcb_3cx/build_sideshift.py jcb_3cx_loader out/jcb_3cx_loader --blender /path/to/blender
+```
+
+Add `--clamshell-test` to include **3CX Sideshift (Powered Clamshell Test)** as a separate station vehicle. **F opens** the jaw and **R closes** it, with the original lift, tilt and rear backhoe controls still on the same keys. This experimental vehicle has a fixed front tool; it does not accept a second front attachment. It uses native jaw/soil collision and a cutting blade, not the detachable bucket's native carried-load model.
+
+The two options are distinct because the current native format 2 guide (“What an attachment cannot be yet”) forbids joints, rams and additional bodies on a `[hooks]` item. The detachable closed shovel still uses a normal `[bucket]` load and the standard quick-coupler, like **3CX Standard Shovel**. There is no dependency or loader plug-in. Do not select the optional rear S70 carrier if testing the powered front jaw; these build flags are mutually exclusive.
+
+Copy the staged `jcb_3cx_loader` folder into the Mods folder shown in Dirt Town and reload. Back up any existing package with that ID first. At the station, select the fixed-jaw attachment on the regular 3CX, then swap back to the standard shovel. On the separate powered test vehicle, raise the loader before opening the jaw, cycle both stops, and test the blade and jaw against loose material. The build checks manifest references, hook alignment, unchanged standard assets and ram overlap at 771 angles. A live Dirt Town fit, hydraulic and soil test is still required.

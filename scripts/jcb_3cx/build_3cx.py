@@ -22,11 +22,12 @@ parser.add_argument('packer',type=Path)
 parser.add_argument('--sideshift',type=Path,metavar='V30_MESH',
                     help='export a sideshift variant retaining v30 front loader and wheel geometry')
 parser.add_argument('--rear-attachment', action='store_true', help='also export the rear S70 test carrier and bucket')
+parser.add_argument('--clamshell-test', action='store_true', help='also export the powered front clamshell carrier')
 arguments = parser.parse_args(sys.argv[sys.argv.index('--')+1:])
 source, output, packer = arguments.source, arguments.output, arguments.packer
 sideshift = arguments.sideshift
-if arguments.rear_attachment and not sideshift:
-    parser.error('--rear-attachment needs --sideshift')
+if (arguments.rear_attachment or arguments.clamshell_test) and not sideshift:
+    parser.error('test carriers need --sideshift')
 sys.path.insert(0,str(packer))
 from build_loader_graphics import BAKED, DARK, GLASS, PAINT, STEEL, Part, add, pack
 
@@ -280,6 +281,9 @@ def main():
         stem = 'jcb_3cx'
         pack(output/'jcb_3cx_shovel.mesh',[bucket])
     pack(output/f'{stem}.mesh',vehicle)
+    if sideshift:
+        from front_shovel import write_meshes
+        write_meshes(output, vehicle, arguments.clamshell_test)
     if arguments.rear_attachment:
         from rear_attachment import CARRIER, TOOL, bucket_mesh, carrier_mesh
         pack(output/f'{CARRIER}.mesh',carrier_mesh(vehicle,bucket,Part,BAKED))
