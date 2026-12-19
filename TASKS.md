@@ -10,6 +10,8 @@ The workspace contains the 3CX Backhoe Loader v32 and its matching shovel. The [
 
 ### 3CX v30 sideshift backhoe
 
+- **Concealed PowerSlide** Removed the visible barrel, sleeve, rod and pin mounts from the rear of the H-frame. The powered slider still travels 1.10 m; its ram, controls, collision bodies, swing cylinders and original bucket are unchanged. Offline build and clearance checks passed; Dirt Town play test still pending.
+
 - **Sideshift preview cylinder** The demo left the middle sleeve at its unposed origin, making the casing and rod look disconnected at full travel. The preview now places the sleeve halfway between the two pins just like Dirt Town's native `pinned_ram`. The packed mesh and travel are unchanged. The clearance checker measures the actual packed axial extents at every millimetre of travel: at least 130 mm of sleeve overlap with both members, including at the stops. The corrected preview was checked at both extremes; no live game verification.
 
 - **Optional v36 rear quick-coupler** The 3CX rear bucket is a separate native S70 item with its own rolled shell, sidecutters, four wear teeth, collision shapes and load volume. References: [JCB excavator bucket catalog](https://www.jcb.co.nz/media/tkallewy/backhoe-loader-attachments.pdf#page=3) and [Rhinox's 750 mm 3CX bucket photos](https://rhinox-group.com/products/jcb-3cx-digging-bucket-4b-30-750mm). The additional S70 carrier uses the rear lock and a fixed front shovel because Dirt Town allows one lock per machine. Existing vehicle IDs, meshes, controls and configuration stay unchanged when opting into v36.

@@ -70,55 +70,22 @@ def frames_from(path):
     return parents, positions
 
 
-def axial_extents(path, parts):
-    """Measure the actual packed tubes along their local positive Z axes."""
-    data = path.read_bytes()
-    magic, version, nodes, prims, verts, _ = struct.unpack_from("<4s5I", data)
-    assert (magic, version) == (b"DIGM", 4)
-    names = [data[24+64*i:56+64*i].split(b"\0",1)[0].decode() for i in range(nodes)]
-    prim_start = 24 + 64 * nodes
-    vert_start = prim_start + 20 * prims
-    index_start = vert_start + 28 * verts
-    bounds = {name: [float("inf"), -float("inf")] for name in parts}
-    for i in range(prims):
-        node, _, first, count, base = struct.unpack_from("<5I",data,prim_start+20*i)
-        if names[node] not in bounds:
-            continue
-        indices = set(struct.unpack_from(f"<{count}I",data,index_start+4*first))
-        values = [struct.unpack_from("<f",data,vert_start+28*(base+j)+8)[0] for j in indices]
-        extent = bounds[names[node]]
-        extent[0] = min(extent[0], min(values))
-        extent[1] = max(extent[1], max(values))
-    assert all(lo < hi for lo,hi in bounds.values()), bounds
-    return bounds
+def check_power_slide(item, rig, parents, joint):
+    hidden = {"shift_barrel", "shift_shaft", "shift_sleeve"}
+    assert hidden.isdisjoint(parents), "The PowerSlide cylinder must not be visible"
+    for row in rig["pinned_ram"]:
+        for key in ("barrel", "rod", "sleeve"):
+            if key in row:
+                assert row[key] in parents, (key, row[key])
+    drive, = (row for row in item["ram"] if row["joint"] == joint["name"])
+    assert drive["name"] == "ram_sideshift" and drive["pump"] == "hydraulics"
+    assert (drive["rate"], drive["rise_s"], drive["relief"]) == (.22, .15, 110000)
+    control, = (row for row in item["control"] if row["name"] == "sideshift_ctl")
+    assert control["kind"] == "axis" and control["key"] == "Keypad 1 / Keypad 2"
+    print("PowerSlide keeps its powered slider and controls without visible actuator parts.")
 
 
-def shift_sleeve_overlap(mesh, positions, ram, joint):
-    barrel, rod, sleeve = (ram[key] for key in ("barrel","rod","sleeve"))
-    lengths = axial_extents(mesh,(barrel,rod,sleeve))
-    b_lo,b_hi = lengths[barrel]
-    r_lo,r_hi = lengths[rod]
-    s_lo,s_hi = lengths[sleeve]
-    min_overlap = float("inf")
-    for mm in range(round(joint["min"]*1000),round(joint["max"]*1000)+1):
-        translation = tuple(mm/1000*value for value in joint["axis"])
-        span = dist(positions[barrel],add(positions[rod],translation))
-        # The barrel starts at zero, the rod starts at span pointing back,
-        # and the free sleeve is centred halfway between the two pins.
-        middle = span/2
-        sleeve_interval = (middle+s_lo,middle+s_hi)
-        overlaps = [min(hi,sleeve_interval[1])-max(lo,sleeve_interval[0])
-                    for lo,hi in ((b_lo,b_hi),(span-r_hi,span-r_lo))]
-        assert min(overlaps) >= .02, (mm, overlaps)
-        assert 0 < sleeve_interval[0] < sleeve_interval[1] < span, (mm,sleeve_interval)
-        min_overlap = min(min_overlap,*overlaps)
-    print(f"Packed sideshift sleeve overlaps both the casing and rod by at least {min_overlap*1000:.0f} mm.")
-
-
-def sweep_pins(rig, parents, positions, swing):
-    shift_ram = next(row for row in rig["pinned_ram"] if row["barrel"] == "shift_barrel")
-    assert shift_ram["sleeve"] == "shift_sleeve" and shift_ram["across"] == "y"
-    assert parents["shift_barrel"] == "body" and parents["shift_shaft"] == "sideshift_carriage"
+def sweep_pins(parents, positions, swing):
     for side in "lr":
         assert parents[f"swing_{side}_barrel"] == "sideshift_carriage"
         assert parents[f"swing_{side}_shaft"] == "swing_post"
@@ -225,8 +192,7 @@ def sweep_clearance(item, bodies, joints):
 def main(path):
     item = tomllib.loads(path.read_text(encoding="utf-8"))
     rig = tomllib.loads((path.parent / item["model"]["rig"]).read_text(encoding="utf-8"))
-    mesh = path.parent / item["model"]["file"]
-    parents, positions = frames_from(mesh)
+    parents, positions = frames_from(path.parent / item["model"]["file"])
     bodies = {body["name"]: body for body in item["body"]}
     joints = {joint["name"]: joint for joint in item["joint"]}
     by_child = {joint["child"]: joint for joint in item["joint"]}
@@ -240,9 +206,8 @@ def main(path):
     assert dist(shift["at"], CARRIAGE_ORIGIN) < 1e-6
     assert by_child["swing_post"]["parent"] == "sideshift_carriage"
     assert all(by_child[f"stabilizer_{side}"]["axis"] == [0, 1, 0] for side in "lr")
-    shift_ram = next(row for row in rig["pinned_ram"] if row["barrel"] == "shift_barrel")
-    shift_sleeve_overlap(mesh, positions, shift_ram, shift)
-    sweep_pins(rig, parents, positions, joints["backhoe_swing"])
+    check_power_slide(item, rig, parents, shift)
+    sweep_pins(parents, positions, joints["backhoe_swing"])
     sweep_clearance(item, bodies, joints)
 
 

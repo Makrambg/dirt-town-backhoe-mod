@@ -22,11 +22,6 @@ LEG_HALF = (.065, .31, .065)
 PAD_CENTER_Y = .36
 PAD_HALF = (.145, .045, .12)
 
-SHIFT_EYE = (-.99, .89, -1.875)
-SHIFT_ROD_EYE = (.28, .89, -1.875)
-SHIFT_LENGTH = .69
-SLEEVE_LENGTH = .70
-
 # Visual swing eyes in the original GLB frame, before REAR_OFFSET.
 # Both cylinders fit between the source lower plate and the pipe shelf.
 SIDESHIFT_SWING_LENGTH = .310
@@ -190,7 +185,6 @@ def rail_carriage(carriage):
     from sideshift_kingpost import add_carriage_casting
 
     add_carriage_casting(carriage)
-    plate(carriage, (.265, .89, -1.929), (.044, .043, .075), .014, PAINT)
 
 
 def sideshift_swing_mounts(carriage, post):
@@ -232,7 +226,7 @@ def stabilizer_foot(leg, x):
 
 def build_rear_frame(vehicle, carriage):
     """Reparent the articulated assembly and add the variant's rear hardware."""
-    from build_loader_graphics import DARK, PAINT, STEEL, Part, add
+    from build_loader_graphics import add
 
     by_name = {part.name: part for part in vehicle}
     chassis = by_name["body"]
@@ -259,25 +253,7 @@ def build_rear_frame(vehicle, carriage):
         leg.origin = (x, LEG_ORIGIN_Y, LEG_Z)
         stabilizer_foot(leg, x)
 
-    barrel = Part("shift_barrel", SHIFT_EYE, "body")
-    rod = Part("shift_shaft", SHIFT_ROD_EYE, carriage.name)
-    sleeve = Part("shift_sleeve", (0, 0, 0))
-    for part, length, radius, material in (
-        (barrel, SHIFT_LENGTH, .042, DARK),
-        (rod, SHIFT_LENGTH, .020, STEEL),
-    ):
-        part.tube(part.origin, add(part.origin, (0, 0, length)), radius, material)
-    barrel.tube(add(SHIFT_EYE, (0, 0, SHIFT_LENGTH-.043)),
-                add(SHIFT_EYE, (0, 0, SHIFT_LENGTH)), .046, STEEL)
-    barrel.tube(add(SHIFT_EYE, (0, .024, .102)), add(SHIFT_EYE, (0, .050, .102)),
-                .015, STEEL, sides=6)
-    for part in (barrel, rod):
-        part.tube(add(part.origin, (0, -.038, 0)), add(part.origin, (0, .038, 0)),
-                  .041, PAINT)
-    sleeve.tube((0, 0, -SLEEVE_LENGTH / 2), (0, 0, SLEEVE_LENGTH / 2), .030, STEEL)
-    for part, eye in ((chassis, SHIFT_EYE), (carriage, SHIFT_ROD_EYE)):
-        part.tube(add(eye, (0, -.051, 0)), add(eye, (0, .051, 0)), .025, STEEL)
-
+    # PowerSlide is driven by the simulator's ram_sideshift on the slider.
+    # Its hydraulic actuator is concealed inside the H-frame; don't draw
+    # a cylinder, a floating sleeve or exposed pin mounts on the rail face.
     vehicle.insert(1, carriage)
-    vehicle.extend((barrel, rod, sleeve))
-    return '[[pinned_ram]]\nbarrel = "shift_barrel"\nrod = "shift_shaft"\nsleeve = "shift_sleeve"\nacross = "y"'

@@ -260,7 +260,7 @@ def main():
         expected = sum(len(components[i]) for i in CARRIAGE_COMPONENTS)
         if len(carriage.faces[BAKED]) != expected:
             raise ValueError('The source kingpost base was not fully transferred.')
-        rig.append(build_rear_frame(vehicle, carriage))
+        build_rear_frame(vehicle, carriage)
         from sideshift_finish import finish_sideshift
         from sideshift_hoses import add_sideshift_hoses
         add_sideshift_hoses(vehicle)
