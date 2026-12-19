@@ -35,9 +35,9 @@ if sideshift:
     from sideshift_boom_heel import SOURCE_BOOM_SHELL, add_boom_ram_saddle, reshape_heel
     from sideshift_bucket_mount import (EYE_NECK_LENGTH, SOURCE_SADDLE,
                                         add_barrel_eye, add_bucket_mount)
-    from sideshift_kingpost import SOURCE_KINGPOST_CASTING, add_cast_face
+    from sideshift_kingpost import SOURCE_KINGPOST_CASTING, add_post
     from sideshift_geometry import (CARRIAGE_COMPONENTS, REMOVED_COMPONENTS, SIDESHIFT_SWING_RAMS,
-                                    build_rear_frame, fit_kingpost_adapter, reuse_v30_parts)
+                                    build_rear_frame, reuse_v30_parts)
 
 WHEELS = {
     'wheel_fr': ((-.942,.55,1.240),(.49,1.24),.474,.525),
@@ -109,12 +109,13 @@ def add_cylinders(parts):
         sideshift_swing = sideshift and child == 'swing_post'
         sideshift_bucket = sideshift and label == 'rear_curl'
         start = add(base, (0, 0, EYE_NECK_LENGTH)) if sideshift_bucket else base
-        barrel.tube(start,add(base,(0,0,length)),radius,PAINT if sideshift_swing else DARK)
-        barrel.tube(add(base,(0,0,length-.055)),add(base,(0,0,length)),radius*1.14,STEEL)
-        rod.tube(end,add(end,(0,0,length)),radius*.50,STEEL)
+        barrel.tube(start,add(base,(0,0,length)),radius,DARK,sides=24 if sideshift_swing else 16)
+        barrel.tube(add(base,(0,0,length-.055)),add(base,(0,0,length)),
+                    radius*1.14,DARK if sideshift_swing else STEEL,sides=24 if sideshift_swing else 16)
+        rod.tube(end,add(end,(0,0,length)),radius*.50,STEEL,sides=24 if sideshift_swing else 16)
         if sideshift_swing:
             # across='y' aligns the pinned mesh's local X with vertical.
-            rod.tube(add(end,(-.041,0,0)),add(end,(.041,0,0)),radius*.78,PAINT)
+            rod.tube(add(end,(-.041,0,0)),add(end,(.041,0,0)),radius*.78,DARK)
         else:
             rod.tube(add(end,(-radius,0,0)),add(end,(radius,0,0)),radius*.88,DARK)
         if sideshift_bucket:
@@ -165,6 +166,7 @@ def main():
         if part is None:
             continue
         if sideshift and (i in REMOVED_COMPONENTS or i in SOURCE_SADDLE
+                          or i == SOURCE_KINGPOST_CASTING
                           or part in ('stabilizer_l', 'stabilizer_r')):
             continue
         on_carriage = sideshift and i in CARRIAGE_COMPONENTS
@@ -180,11 +182,6 @@ def main():
         material=GLASS if is_window else BAKED
         count[(part,material)]+=len(faces)
         for face in faces:
-            if sideshift and i == SOURCE_KINGPOST_CASTING:
-                add_cast_face(target, tuple((*transform_point(vertices[j], part, i),
-                                             *normals[j], *(255 * c for c in rgba[j][:3]))
-                                            for j in face))
-                continue
             triangle=[]
             if i == 37 and any((round(vertices[j][1]*10),round(vertices[j][2]*10)) in BOOM_WEB for j in face):
                 # The recessed web and inner cheeks now have different normals.
@@ -199,8 +196,6 @@ def main():
                 n=normals[index]
                 if sideshift and i == SOURCE_BOOM_SHELL:
                     pos, n = reshape_heel(pos, n)
-                if on_carriage:
-                    pos, n = fit_kingpost_adapter(i, pos, n)
                 if part in ('backhoe_bucket','bucket_teeth'):
                     n=bucket_frame(n,(0,0,0))
                 length=sqrt(sum(v*v for v in n))
@@ -222,10 +217,11 @@ def main():
     post=parts['swing_post']
     if not sideshift:
         swing_mounts(parts['body'],post)
-    post.tube(add(BOOM_BASE,(-.10,0,0)),add(BOOM_BASE,(.10,0,0)),.046,STEEL)
     if sideshift:
         add_boom_ram_saddle(post)
+        add_post(post)
     else:
+        post.tube(add(BOOM_BASE,(-.10,0,0)),add(BOOM_BASE,(.10,0,0)),.046,STEEL)
         post.box(add(BOOM_BASE,(0,0,.045)),(.07,.08,.07),DARK)
     boom=parts['backhoe_boom']
     at=PIVOTS['backhoe_bucket']

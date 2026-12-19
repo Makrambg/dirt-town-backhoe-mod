@@ -37,19 +37,17 @@ SIDESHIFT_SWING_RAMS = tuple(
 )
 
 
-# Fixed kingpost parts from the center-mount GLB. The existing rotating post
-# and its manifold are already exported separately by the shared component map.
-CARRIAGE_COMPONENTS = frozenset({
-    5, 17, 29, 30, 31, 32, 33, 34, 35, 36,  # Hose loops and hard lines.
-    71, 73, 78, 108, 111, 235, 236, 311, 338, 339, 538, 542, 543, 560,
+# Only the source bearing pins transfer from the original center-mount
+# assembly. The solid bracket, external lines, and lock are replaced.
+CARRIAGE_COMPONENTS = frozenset({542, 543})
+SOURCE_CENTER_MOUNT = frozenset({
+    5, 17, 29, 30, 31, 32, 33, 34, 35, 36,
+    71, 73, 78, 108, 111, 235, 236, 311, 338, 339, 538, 560,
 })
-CARRIAGE_ADAPTER_START_Z = -1.70
-CARRIAGE_ADAPTER_DEPTH_SCALE = .40
-BACKHOE_HARD_LINES = frozenset(range(29, 37))
 
 # The source bakes the angled leg beams (172/173) and their fittings into
 # the chassis. Keep the fenders and chassis crossmembers.
-REMOVED_COMPONENTS = frozenset({
+REMOVED_COMPONENTS = SOURCE_CENTER_MOUNT | frozenset({
     66, 67, 81, 87, 139, 145, 172, 173, 550, 561, 669, 670,
     # Upper pivot ears, caps, pads and fasteners around the angled beams.
     85, 89, 134, 146, 175, 178, 181, 182, 196, 197, 231, 232, 233, 234,
@@ -63,28 +61,6 @@ V30_PARTS = frozenset({
     "loader_arm", "bracket", "level_rocker", "level_link", "front_rocker",
     "front_link", "wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr",
 })
-
-
-def fit_kingpost_adapter(component, point, normal):
-    """Fit the source base and pipes to the available depth on the slider."""
-    x, y, z = point
-    depth_scale = 1.0
-    if z > CARRIAGE_ADAPTER_START_Z:
-        depth_scale = CARRIAGE_ADAPTER_DEPTH_SCALE
-        z = CARRIAGE_ADAPTER_START_Z + (z - CARRIAGE_ADAPTER_START_Z) * depth_scale
-
-    # The source outlets cross the swing seam in the folded pose. Keep their
-    # bends, but bring their fittings back to the fixed side of the seam.
-    if component in BACKHOE_HARD_LINES or component == 17:
-        pipe_scale = .56 if component == 17 else .62
-        mounting_plane = -1.625
-        z = mounting_plane + (z - mounting_plane) * pipe_scale
-        depth_scale *= pipe_scale
-    if component in (73, 311):
-        z += .044  # Clearance between the boom lock and kingpost at full swing.
-
-    nx, ny, nz = normal
-    return (x, y, z), (nx, ny, nz / depth_scale)
 
 
 def reuse_v30_parts(vehicle, path):
@@ -163,25 +139,6 @@ def tower_lamp(chassis, x):
         chassis.box((x, y, LEG_Z-.130), (.041, .005, .010), DARK)
 
 
-def cast_pivot_web(carriage):
-    """Round the cast transition from the wide clamp jaws to the pivot mount."""
-    from build_loader_graphics import PAINT
-
-    rings = []
-    for z, w, h, corner in ((-1.929, .236, .168, .053),
-                             (-1.995, .228, .169, .060),
-                             (-2.050, .189, .158, .058),
-                             (-2.097, .150, .132, .051)):
-        rings.append([(x, .89+y, z) for x, y in chamfered_outline(w, h, corner)])
-    for front, rear in zip(rings, rings[1:]):
-        for i in range(len(front)):
-            j = (i+1) % len(front)
-            carriage.quad(PAINT, (front[i], rear[i], rear[j], front[j]))
-    for i in range(1, len(rings[0])-1):
-        carriage.triangle(PAINT, (rings[0][0], rings[0][i], rings[0][i+1]))
-        carriage.triangle(PAINT, (rings[-1][0], rings[-1][i+1], rings[-1][i]))
-
-
 def rear_rail_frame(chassis):
     from build_loader_graphics import DARK, PAINT, STEEL, TRIM
 
@@ -230,32 +187,10 @@ def rail_carriage(carriage):
             carriage.tube((x, y, -2.037), (x, y, -2.045), .029, STEEL)
             carriage.tube((x, y, -2.045), (x, y, -2.058), .014, TRIM, sides=6)
 
-    cast_pivot_web(carriage)
+    from sideshift_kingpost import add_carriage_casting
+
+    add_carriage_casting(carriage)
     plate(carriage, (.265, .89, -1.929), (.044, .043, .075), .014, PAINT)
-
-    # The line ferrules seat against a distributor on the fixed side
-    # of the kingpost. A narrow housing clears the post as it swings.
-    plate(carriage, (0, .894, -2.251), (.054, .115, .008), .008, DARK)
-    for x in (-.034, .034):
-        for y in (.814, .870, .924, .976):
-            carriage.tube((x, y, -2.258), (x, y, -2.269), .016, STEEL, sides=8)
-    carriage.tube((.084, 1.153, -2.252), (.084, 1.153, -2.261), .013, STEEL)
-
-    # These are the sideshift clamp lines, separate from the source
-    # kingpost pipes that feed the rear arm.
-    plate(carriage, (-.212, .890, -2.035), (.036, .045, .023), .008, DARK)
-    for sign in (-1, 1):
-        plate(carriage, (sign*.302, .888, -2.082), (.028, .159, .027), .017, PAINT)
-        plate(carriage, (sign*.342, .631, -2.122), (.021, .100, .020), .013, PAINT)
-    carriage.tube((.224, .745, -2.026), (.224, 1.035, -2.026), .007, STEEL, sides=8)
-    for y in (.745, 1.035):
-        carriage.tube((.224, y, -2.026), (.187, y, -2.039), .008, TRIM, sides=8)
-    hose = ((-.187, 1.041, -2.039), (-.225, 1.029, -2.074), (-.262, 1.015, -2.112),
-            (-.288, .986, -2.129), (-.305, .937, -2.133), (-.308, .869, -2.132),
-            (-.298, .813, -2.125), (-.275, .774, -2.110), (-.235, .744, -2.074),
-            (-.187, .739, -2.039))
-    for a, b in zip(hose, hose[1:]):
-        carriage.tube(a, b, .009, TRIM, sides=12)
 
 
 def sideshift_swing_mounts(carriage, post):
