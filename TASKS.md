@@ -10,6 +10,10 @@ The workspace contains the 3CX Backhoe Loader v32 and its matching shovel. The [
 
 ### 3CX v30 sideshift backhoe
 
+- **Kingpost casting visual pass** Reshaped the two original swing-post cheeks with tapered relief bays and a lower, sloping crown instead of the straight rectangular upright. Used the [JCB kingpost service drawing](https://s6dc2dc82dd3d959c.jimcontent.com/download/version/1549525052/module/8252039315/name/JCB%203CX_4CX_214_214e_215_217%20PDF%20Service%20Manual.pdf#page=142) and [128/E5582 replacement casting photos](https://serwis-kop.pl/en/slew-swing-components/1425-kingpost-suitable-for-jcb-3cx-4cx-1997-skx864670a) for the appearance. Retained the existing pins, cylinder mount, lower casting seats and rail assembly.
+- **Offline** Rebuilt and rendered the packed side-shift model. Only the original kingpost casting changed. The new profile stays inside the original bounds, with no added cast-to-boom or cast-to-carriage contacts in 181 boom positions and 171 slew positions. Pin geometry, packed hierarchy and item/rig TOMLs match the previous build.
+- **Live pending for the kingpost** Through the full boom and swing travel, check the kingpost from both rear quarters for clearance and a clean transition between the two pins.
+
 - **Boom heel visual pass** Tapered the rear outline of the moving boom into its existing hinge pin and replaced the square lift-ram support on the kingpost with a bevelled, rounded saddle. Pin centers, hardware and joint limits are unchanged.
 - **Offline** Rebuilt the side-shift mesh with the checked-in carrier mesh as donor. Only the boom and swing-post geometry changed. Packed hierarchy, pin hardware, rig and generated item TOML matched; the altered heel did not add boom-to-post contacts outside the intended pin areas in 181 sampled boom positions. Blender close-ups, the standard linkage and physics checks and the side-shift clearance sweep passed.
 - **Live pending for the heel** In Backhoe mode, view the heel from the rear quarter and raise and lower the boom through its range. Check that the cylinder saddle and lower hinge pin read as separate connections.

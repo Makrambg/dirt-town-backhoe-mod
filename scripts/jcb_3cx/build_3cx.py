@@ -35,6 +35,7 @@ if sideshift:
     from sideshift_boom_heel import SOURCE_BOOM_SHELL, add_boom_ram_saddle, reshape_heel
     from sideshift_bucket_mount import (EYE_NECK_LENGTH, SOURCE_SADDLE,
                                         add_barrel_eye, add_bucket_mount)
+    from sideshift_kingpost import SOURCE_KINGPOST_CASTING, add_cast_face
     from sideshift_geometry import (CARRIAGE_COMPONENTS, REMOVED_COMPONENTS, SIDESHIFT_SWING_RAMS,
                                     build_rear_frame, fit_kingpost_adapter, reuse_v30_parts)
 
@@ -179,6 +180,11 @@ def main():
         material=GLASS if is_window else BAKED
         count[(part,material)]+=len(faces)
         for face in faces:
+            if sideshift and i == SOURCE_KINGPOST_CASTING:
+                add_cast_face(target, tuple((*transform_point(vertices[j], part, i),
+                                             *normals[j], *(255 * c for c in rgba[j][:3]))
+                                            for j in face))
+                continue
             triangle=[]
             if i == 37 and any((round(vertices[j][1]*10),round(vertices[j][2]*10)) in BOOM_WEB for j in face):
                 # The recessed web and inner cheeks now have different normals.
