@@ -10,6 +10,10 @@ The workspace contains the 3CX Backhoe Loader v32 and its matching shovel. The [
 
 ### 3CX v30 sideshift backhoe
 
+- **v35 visual refinement** Lowered and integrated the rear road lamps into the stabilizer towers, detailed the foot pivots and wear plates, narrowed the polished rail faces, rounded the carriage web, and added clipped hydraulic runs to the boom and dipper. The hoses are separate per member so no static hose bridges a moving joint.
+- **Offline** Rebuilt the side-shift mesh with Blender 4.3.2 and the checked-in carrier mesh as the donor. The packed part hierarchy and pivot bytes, generated item configuration, and rig matched the base. Rig (7,242 poses), static physics, cylinder span and side-shift clearance (55,125 poses) checks passed. Reviewed renders at both shift stops and a close side view of the hoses. Native cab glass is unchanged; the Blender preview uses an opaque glass material.
+- **Live pending for this pass** On staging3, lower the stabilizers and inspect the low lamps and foot pads. Sweep to both side-shift stops, swing both ways and cycle the boom and dipper; check the hose clips, carriage and tower clearances from both sides. Inspect the cab from outside before deciding whether to build a separate interior.
+
 - **v35 in progress** Include whole-machine sideshift paint, trim, tire and bucket finishes, and [Moscow JCB photo](https://commons.wikimedia.org/wiki/File:Moscow_JCB_3CX_goes_to_Berlin.jpg) for the exposed swing cylinders. Fit the center-mount base and pipes to the moving carriage, preserve existing motions, check rendered clearance at swing and slide limits and compare with [3CX ECO rear photo](https://commons.wikimedia.org/wiki/File:JCB_3CX_ECO_Backhoe_Loader_Rear.jpg).
 
 - **v34 installed** Rebuilt the sideshift rear frame, clamp carriage, vertical towers, guarded lamps and feet. Removed the original swing-out beams and associated fittings. Build output is at `work/sideshift-v34/jcb_3cx_loader`. Backed up v33 to `jcb_3cx_loader-v33-before-rear-rebuild` beside mods and verified all 29 backup and installed files by SHA-256.

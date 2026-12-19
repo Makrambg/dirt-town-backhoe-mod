@@ -236,6 +236,8 @@ def main():
             raise ValueError('The source kingpost base was not fully transferred.')
         rig.append(build_rear_frame(vehicle, carriage))
         from sideshift_finish import finish_sideshift
+        from sideshift_hoses import add_sideshift_hoses
+        add_sideshift_hoses(vehicle)
         finish_sideshift(vehicle)
         stem = 'jcb_3cx_sideshift'
     else:

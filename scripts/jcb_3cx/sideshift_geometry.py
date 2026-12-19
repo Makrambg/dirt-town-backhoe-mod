@@ -145,15 +145,52 @@ def plate(part, center, half, corner, material):
     part.profile((x, y, z-d), (x, y, z+d), chamfered_outline(w, h, corner), material)
 
 
-def rear_rail_frame(chassis):
-    from build_loader_graphics import BAKED, DARK, PAINT, STEEL, TRIM
+def tower_lamp(chassis, x):
+    """Fit the road lamp low in the outboard tower face, separate from the work lights."""
+    from build_loader_graphics import BAKED, DARK, PAINT
 
-    # Main weldment between the towers. The clean contact faces remain
-    # exposed all the way across, including at the carriage stops.
-    for (x, y, z), (width, height, depth) in RAIL_BOXES:
-        plate(chassis, (x, y, z+.018), (width, height, depth-.018), .025, PAINT)
-        plate(chassis, (x, y, z-.059), (width-.062, .034, .019), .008, DARK)
-        plate(chassis, (x, y, z-.078), (width-.078, .019, .008), .006, STEEL)
+    outward = 1 if x > 0 else -1
+    x += .019 * outward
+    plate(chassis, (x, .590, LEG_Z-.097), (.054, .081, .016), .013, PAINT)
+    plate(chassis, (x, .590, LEG_Z-.114), (.044, .066, .009), .010, DARK)
+    for y, h, color in ((.607, .027, (202, 34, 24, 255)),
+                        (.564, .014, (235, 138, 30, 255))):
+        chassis.box((x, y, LEG_Z-.124), (.031, h, .004), BAKED, color)
+    # A shallow open cage stands clear of both lens faces.
+    for dx in (-.039, .039):
+        chassis.box((x+dx, .590, LEG_Z-.130), (.006, .056, .010), DARK)
+    for y in (.539, .583, .641):
+        chassis.box((x, y, LEG_Z-.130), (.041, .005, .010), DARK)
+
+
+def cast_pivot_web(carriage):
+    """Round the cast transition from the wide clamp jaws to the pivot mount."""
+    from build_loader_graphics import PAINT
+
+    rings = []
+    for z, w, h, corner in ((-1.929, .236, .168, .053),
+                             (-1.995, .228, .169, .060),
+                             (-2.050, .189, .158, .058),
+                             (-2.097, .150, .132, .051)):
+        rings.append([(x, .89+y, z) for x, y in chamfered_outline(w, h, corner)])
+    for front, rear in zip(rings, rings[1:]):
+        for i in range(len(front)):
+            j = (i+1) % len(front)
+            carriage.quad(PAINT, (front[i], rear[i], rear[j], front[j]))
+    for i in range(1, len(rings[0])-1):
+        carriage.triangle(PAINT, (rings[0][0], rings[0][i], rings[0][i+1]))
+        carriage.triangle(PAINT, (rings[-1][0], rings[-1][i+1], rings[-1][i]))
+
+
+def rear_rail_frame(chassis):
+    from build_loader_graphics import DARK, PAINT, STEEL, TRIM
+
+    # Painted weldment with a dark wear face and a fine polished edge
+    # only at the two outward-facing lips, where the clamps wrap around.
+    for lip, ((x, y, z), (width, height, depth)) in zip((-1, 1), RAIL_BOXES):
+        plate(chassis, (x, y, z+.009), (width, height, depth-.009), .023, PAINT)
+        plate(chassis, (x, y+lip*.029, z-.064), (width-.062, .024, .012), .007, DARK)
+        plate(chassis, (x, y+lip*.046, z-.077), (width-.078, .005, .003), .003, STEEL)
 
     gusset = ((.36, .63), (.90, .64), (1.052, .75), (1.052, 1.16),
               (.86, 1.16), (.68, .99), (.43, .95))
@@ -164,25 +201,18 @@ def rear_rail_frame(chassis):
         chassis.profile((0, 0, -1.60), (0, 0, -1.766), outline, PAINT)
         x = sign * LEG_X
         plate(chassis, (x, .82, LEG_Z), HOUSING_HALF, .026, PAINT)
-        plate(chassis, (x, 1.186, LEG_Z), (.097, .032, .094), .018, PAINT)
+        plate(chassis, (x, 1.230, LEG_Z+.003), (.095, .063, .095), .023, PAINT)
+        plate(chassis, (x, 1.291, LEG_Z+.009), (.087, .016, .086), .018, PAINT)
         plate(chassis, (x, .451, LEG_Z), (.102, .034, .103), .016, DARK)
         plate(chassis, (x, .455, LEG_Z-.101), (.076, .022, .007), .006, STEEL)
-        plate(chassis, (x, .82, LEG_Z-.096), (.073, .223, .009), .015, PAINT)
+        plate(chassis, (x, .892, LEG_Z-.096), (.073, .218, .010), .015, PAINT)
         # Recessed covers, grease fitting and visible end stops.
         plate(chassis, (x, 1.139, LEG_Z-.101), (.057, .043, .011), .008, TRIM)
         for y in (1.113, 1.162):
             for dx in (-.039, .039):
                 chassis.tube((x+dx, y, LEG_Z-.109), (x+dx, y, LEG_Z-.121),
                              .009, STEEL, sides=6)
-        # Recessed rear lights sit under a steel guard on each fixed tower.
-        plate(chassis, (x, 1.268, LEG_Z-.021), (.084, .080, .073), .015, PAINT)
-        plate(chassis, (x, 1.269, LEG_Z-.104), (.068, .059, .019), .008, DARK)
-        chassis.box((x, 1.294, LEG_Z-.124), (.047, .013, .005), BAKED, (202, 34, 24, 255))
-        chassis.box((x, 1.247, LEG_Z-.124), (.047, .011, .005), BAKED, (235, 138, 30, 255))
-        for dx in (-.058, .058):
-            chassis.box((x+dx, 1.269, LEG_Z-.135), (.008, .053, .012), DARK)
-        for y in (1.224, 1.270, 1.314):
-            chassis.box((x, y, LEG_Z-.135), (.058, .006, .012), DARK)
+        tower_lamp(chassis, x)
         for y in (.70, 1.08):
             plate(chassis, (sign*.897, y, -1.917), (.025, .033, .018), .008, DARK)
 
@@ -194,14 +224,13 @@ def rail_carriage(carriage):
     for y, lip in ((.70, -1), (1.08, 1)):
         plate(carriage, (0, y, -1.963), (.266, .072, .049), .023, PAINT)
         plate(carriage, (0, y+lip*.066, -1.900), (.236, .018, .046), .012, DARK)
-        plate(carriage, (0, y+lip*.048, -1.912), (.216, .010, .025), .005, STEEL)
+        plate(carriage, (0, y+lip*.048, -1.912), (.216, .008, .025), .005, TRIM)
         for x in (-.187, .187):
             carriage.tube((x, y, -2.006), (x, y, -2.037), .042, DARK)
             carriage.tube((x, y, -2.037), (x, y, -2.045), .029, STEEL)
             carriage.tube((x, y, -2.045), (x, y, -2.058), .014, TRIM, sides=6)
 
-    # The source casting attaches to the slider web.
-    plate(carriage, (0, .89, -1.967), (.200, .160, .038), .045, PAINT)
+    cast_pivot_web(carriage)
     plate(carriage, (.265, .89, -1.929), (.044, .043, .075), .014, PAINT)
 
     # The line ferrules seat against a distributor on the fixed side
@@ -247,7 +276,7 @@ def sideshift_swing_mounts(carriage, post):
 
 
 def stabilizer_foot(leg, x):
-    from build_loader_graphics import DARK, PAINT, STEEL
+    from build_loader_graphics import DARK, PAINT, STEEL, TRIM
 
     # Keep the inner column seated inside the tower at full drop.
     leg.profile((x, .39, LEG_Z), (x, 1.15, LEG_Z),
@@ -257,7 +286,13 @@ def stabilizer_foot(leg, x):
     for side in (-1, 1):
         leg.beam((x+side*.086, .375, LEG_Z-.054), (x+side*.067, .431, LEG_Z+.025),
                  .020, .034, PAINT)
-    leg.tube((x-.111, .406, LEG_Z), (x+.111, .406, LEG_Z), .022, STEEL)
+    # Give the bottom wear plate a visible edge and expose both ends
+    # of the pin without moving the contact face or the leg pivot.
+    for side in (-1, 1):
+        leg.box((x+side*.126, PAD_CENTER_Y-.027, LEG_Z), (.017, .011, .098), TRIM)
+        leg.tube((x+side*.078, .406, LEG_Z), (x+side*.107, .406, LEG_Z), .032, PAINT)
+        leg.tube((x+side*.107, .406, LEG_Z), (x+side*.124, .406, LEG_Z), .021, STEEL)
+        leg.tube((x+side*.124, .406, LEG_Z), (x+side*.132, .406, LEG_Z), .012, DARK, sides=8)
 
 
 def build_rear_frame(vehicle, carriage):
