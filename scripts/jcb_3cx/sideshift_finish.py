@@ -26,6 +26,12 @@ def finish_sideshift(parts):
                 yellow = 1.20*g < r < 2.10*g and g > 1.35*b and r > 75
                 if (r,g,b) in ((202,34,24),(235,138,30)):
                     rgb = (r,g,b)  # Keep the protected rear lenses red and amber.
+                elif name == 'dipper_slide' and (is_paint or yellow):
+                    # The moving tube and its welded mount are less glossy
+                    # than the outside of the fixed, branded dipper.
+                    shade = (0.95 if is_paint else min(1.06, max(.54, r/203)))
+                    shade *= 1 + .020*variation
+                    rgb = (198*shade, 133*shade, 25*shade)
                 elif is_paint or yellow:
                     # Preserve lighting variation and original dark panel seams.
                     shade = 1.0 if is_paint else min(1.12, max(.54, r/224))

@@ -33,8 +33,9 @@ from rig_geometry import (BAR, BOOM_BASE, BOOM_EYE, BOOM_WEB, COMPONENTS, CYLIND
 
 if sideshift:
     from sideshift_boom_heel import SOURCE_BOOM_SHELL, add_boom_ram_saddle, reshape_heel
-    from sideshift_bucket_mount import (EYE_NECK_LENGTH, SOURCE_SADDLE,
-                                        add_barrel_eye, add_bucket_mount)
+    from sideshift_bucket_mount import (EYE_NECK_LENGTH, SOURCE_SADDLE, SOURCE_SLIDE_BEAM,
+                                        add_barrel_eye, add_bucket_mount, add_slide_tracks,
+                                        slide_color)
     from sideshift_kingpost import SOURCE_KINGPOST_CASTING, add_post
     from sideshift_geometry import (CARRIAGE_COMPONENTS, REMOVED_COMPONENTS, SIDESHIFT_SWING_RAMS,
                                     build_rear_frame, reuse_v30_parts)
@@ -201,6 +202,8 @@ def main():
                 length=sqrt(sum(v*v for v in n))
                 n=tuple(v/length for v in n) if length>.001 else (0,1,0)
                 rgb=(255,255,255) if is_window else tuple(max(0,min(255,round(v*255))) for v in rgba[index][:3])
+                if sideshift and i == SOURCE_SLIDE_BEAM:
+                    rgb = slide_color(rgb, n)
                 triangle.append((*[v-o for v,o in zip(pos,target.origin)],*n,*rgb,255))
             target.faces[material].append(tuple(triangle))
     if len(bucket.faces[BAKED])<700 or not all(parts[n].faces for n in WHEELS):
@@ -229,6 +232,7 @@ def main():
     slide.tube(add(at,(-.072,0,0)),add(at,(.072,0,0)),.049,DARK)
     if sideshift:
         add_bucket_mount(slide)
+        add_slide_tracks(slide)
     boom.tube(add(BOOM_EYE,(-.138,0,0)),add(BOOM_EYE,(.138,0,0)),.033,STEEL)
     for side in (-1,1):
         boom.tube(add(BOOM_EYE,(side*.095,0,0)),add(BOOM_EYE,(side*.125,0,0)),.057,DARK)
@@ -238,8 +242,9 @@ def main():
         if not sideshift:
             x=side*.057
             slide.beam(add(REAR_BASE,(x,0,0)),(x,2.45,-2.997),.011,.038,DARK)
-        x=side*.067
-        slide.beam((x,1.23,-3.216),(x,2.68,-2.893),.008,.055,STEEL)
+        if not sideshift:
+            x=side*.067
+            slide.beam((x,1.23,-3.216),(x,2.68,-2.893),.008,.055,STEEL)
         # Fixed wear pads flank the slide without blocking the saddle.
         x=side*.093
         parts['backhoe_stick'].beam((x,1.80,-3.088),(x,1.89,-3.068),.013,.09,DARK)
