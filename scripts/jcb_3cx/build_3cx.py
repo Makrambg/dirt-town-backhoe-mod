@@ -113,9 +113,12 @@ def add_cylinders(parts):
         sideshift_swing = sideshift and child == 'swing_post'
         sideshift_bucket = sideshift and label == 'rear_curl'
         start = add(base, (0, 0, EYE_NECK_LENGTH)) if sideshift_bucket else base
-        barrel.tube(start,add(base,(0,0,length)),radius,DARK,sides=24 if sideshift_swing else 16)
+        # Paint the casing and its collar, not the sliding rod or pin hardware.
+        casing = PAINT if sideshift else DARK
+        collar = PAINT if sideshift else STEEL
+        barrel.tube(start,add(base,(0,0,length)),radius,casing,sides=24 if sideshift_swing else 16)
         barrel.tube(add(base,(0,0,length-.055)),add(base,(0,0,length)),
-                    radius*1.14,DARK if sideshift_swing else STEEL,sides=24 if sideshift_swing else 16)
+                    radius*1.14,collar,sides=24 if sideshift_swing else 16)
         rod.tube(end,add(end,(0,0,length)),radius*.50,STEEL,sides=24 if sideshift_swing else 16)
         if sideshift_swing:
             # across='y' aligns the pinned mesh's local X with vertical.
