@@ -83,23 +83,38 @@ def draw(path, shovel=False):
 objects=[]
 
 
-def update(frames):
-    locations={k:Vector(f[0]) for k,f in frames.items()}
-    for obj,key in objects:
-        position=locations[key]
-        _,yaw,pitch=frames[key]
-        rotation=Matrix.Rotation(yaw,3,'Y') @ Matrix.Rotation(pitch,3,'X')
-        x,y,z=rotation.col
-        if key in other_eye:
-            if across[key]=='y':
-                x=y
-            z=(locations[other_eye[key]]-position).normalized()
-            y=z.cross(x).normalized()
-            x=y.cross(z).normalized()
-        basis=Matrix((xyz(z),xyz(x),xyz(y))).transposed().to_4x4()
-        basis.translation=xyz(position)
-        obj.matrix_world=basis
+def ram_bindings(rows):
+    other_eye, across, sleeves = {}, {}, {}
+    for row in rows:
+        barrel, rod = row['barrel'], row['rod']
+        other_eye[barrel], other_eye[rod] = rod, barrel
+        across[barrel] = across[rod] = row['across']
+        if 'sleeve' in row:
+            sleeves[row['sleeve']] = (barrel, rod)
+    return other_eye, across, sleeves
 
+
+def update(frames):
+    locations = {key: Vector(frame[0]) for key, frame in frames.items()}
+    for obj, key in objects:
+        # Native pinned_ram moves a free sleeve to the midpoint of the two
+        # articulated pins, not the sleeve node's unposed storage position.
+        ram_part = sleeves[key][0] if key in sleeves else key
+        position = locations[ram_part]
+        _, yaw, pitch = frames[ram_part]
+        rotation = Matrix.Rotation(yaw,3,'Y') @ Matrix.Rotation(pitch,3,'X')
+        x, y, z = rotation.col
+        if key in sleeves:
+            barrel, rod = sleeves[key]
+            position = locations[barrel].lerp(locations[rod], .5)
+        if ram_part in other_eye:
+            x = rotation.col['xyz'.index(across[ram_part])]
+            z = (locations[other_eye[ram_part]] - locations[ram_part]).normalized()
+            y = z.cross(x).normalized()
+            x = y.cross(z).normalized()
+        basis = Matrix((xyz(z),xyz(x),xyz(y))).transposed().to_4x4()
+        basis.translation = xyz(position)
+        obj.matrix_world = basis
 
 bpy.ops.mesh.primitive_plane_add(size=200, location=(0,0,-.055))
 bpy.context.object.data.materials.append(mat('Floor',(.20,.24,.28)))
@@ -126,11 +141,7 @@ scene.render.resolution_x=1500
 scene.render.resolution_y=720
 scene.render.resolution_percentage=100
 data=json.loads(file.read_text())
-other_eye={};across={}
-for row in data['rams']:
-    barrel,rod=row['barrel'],row['rod']
-    other_eye[barrel],other_eye[rod]=rod,barrel
-    across[barrel]=across[rod]=row['across']
+other_eye, across, sleeves = ram_bindings(data['rams'])
 views={
     'carry': ((1,-15,2.7),(0,0,1.7),8.35),
     'dump': ((0,-15,2.45),(-1.12,0,1.56),9.9),
@@ -138,7 +149,7 @@ views={
     'swing': ((-8,-10,5),(-.65,.5,1.42),10.45),
     'base': ((-6,0,.24),(-1.90,0,.58),1.95),
 }
-draw(stage/'jcb_3cx.mesh')
+draw(stage / data.get('mesh', 'jcb_3cx.mesh'))
 draw(stage/'jcb_3cx_shovel.mesh',True)
 for label,frames in data['views'].items():
     update(frames)
@@ -168,3 +179,4 @@ if 'motion' in data:
 
     bpy.app.handlers.frame_change_pre.append(apply_frame)
     bpy.ops.render.render(animation=True)
+

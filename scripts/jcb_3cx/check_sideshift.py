@@ -8,8 +8,8 @@ import struct
 import tomllib
 
 from sideshift_geometry import (CARRIAGE_ORIGIN, HOUSING_CENTER_Y, HOUSING_HALF, LEG_X, LEG_Z,
-                                RAIL_BOXES, SHIFT_LENGTH, SIDESHIFT_SWING_LENGTH,
-                                SIDESHIFT_SWING_RAMS, SLEEVE_LENGTH, TRAVEL)
+                                RAIL_BOXES, SIDESHIFT_SWING_LENGTH,
+                                SIDESHIFT_SWING_RAMS, TRAVEL)
 
 
 def add(a, b):
@@ -70,6 +70,51 @@ def frames_from(path):
     return parents, positions
 
 
+def axial_extents(path, parts):
+    """Measure the actual packed tubes along their local positive Z axes."""
+    data = path.read_bytes()
+    magic, version, nodes, prims, verts, _ = struct.unpack_from("<4s5I", data)
+    assert (magic, version) == (b"DIGM", 4)
+    names = [data[24+64*i:56+64*i].split(b"\0",1)[0].decode() for i in range(nodes)]
+    prim_start = 24 + 64 * nodes
+    vert_start = prim_start + 20 * prims
+    index_start = vert_start + 28 * verts
+    bounds = {name: [float("inf"), -float("inf")] for name in parts}
+    for i in range(prims):
+        node, _, first, count, base = struct.unpack_from("<5I",data,prim_start+20*i)
+        if names[node] not in bounds:
+            continue
+        indices = set(struct.unpack_from(f"<{count}I",data,index_start+4*first))
+        values = [struct.unpack_from("<f",data,vert_start+28*(base+j)+8)[0] for j in indices]
+        extent = bounds[names[node]]
+        extent[0] = min(extent[0], min(values))
+        extent[1] = max(extent[1], max(values))
+    assert all(lo < hi for lo,hi in bounds.values()), bounds
+    return bounds
+
+
+def shift_sleeve_overlap(mesh, positions, ram, joint):
+    barrel, rod, sleeve = (ram[key] for key in ("barrel","rod","sleeve"))
+    lengths = axial_extents(mesh,(barrel,rod,sleeve))
+    b_lo,b_hi = lengths[barrel]
+    r_lo,r_hi = lengths[rod]
+    s_lo,s_hi = lengths[sleeve]
+    min_overlap = float("inf")
+    for mm in range(round(joint["min"]*1000),round(joint["max"]*1000)+1):
+        translation = tuple(mm/1000*value for value in joint["axis"])
+        span = dist(positions[barrel],add(positions[rod],translation))
+        # The barrel starts at zero, the rod starts at span pointing back,
+        # and the free sleeve is centred halfway between the two pins.
+        middle = span/2
+        sleeve_interval = (middle+s_lo,middle+s_hi)
+        overlaps = [min(hi,sleeve_interval[1])-max(lo,sleeve_interval[0])
+                    for lo,hi in ((b_lo,b_hi),(span-r_hi,span-r_lo))]
+        assert min(overlaps) >= .02, (mm, overlaps)
+        assert 0 < sleeve_interval[0] < sleeve_interval[1] < span, (mm,sleeve_interval)
+        min_overlap = min(min_overlap,*overlaps)
+    print(f"Packed sideshift sleeve overlaps both the casing and rod by at least {min_overlap*1000:.0f} mm.")
+
+
 def sweep_pins(rig, parents, positions, swing):
     shift_ram = next(row for row in rig["pinned_ram"] if row["barrel"] == "shift_barrel")
     assert shift_ram["sleeve"] == "shift_sleeve" and shift_ram["across"] == "y"
@@ -84,8 +129,6 @@ def sweep_pins(rig, parents, positions, swing):
     min_span, max_span = float("inf"), 0.0
     for shift, yaw in product(range(-55, 56, 5), range(swing["min_deg"], swing["max_deg"]+1)):
         translation = (shift/100, 0, 0)
-        stroke = dist(positions["shift_barrel"], add(positions["shift_shaft"], translation))
-        assert SHIFT_LENGTH + .02 < stroke < 2 * SHIFT_LENGTH + SLEEVE_LENGTH - .04
         for side in "lr":
             shaft = subtract(positions[f"swing_{side}_shaft"], pivot)
             shaft = add(add(pivot, translation), rotate(shaft, radians(yaw), 0))
@@ -99,7 +142,6 @@ def sweep_pins(rig, parents, positions, swing):
             bounds = box(center, (radius, radius, span/2), yaw=angle)
             assert all(not intersects(bounds, fixed_box) for fixed_box in fixed), (side, shift, yaw)
     print(f"Swing pin spans {min_span:.3f}–{max_span:.3f} m with fixed rail and tower clearance.")
-    print("Validated the three-stage shift cylinder.")
 
 
 def local_boxes(body):
@@ -183,7 +225,8 @@ def sweep_clearance(item, bodies, joints):
 def main(path):
     item = tomllib.loads(path.read_text(encoding="utf-8"))
     rig = tomllib.loads((path.parent / item["model"]["rig"]).read_text(encoding="utf-8"))
-    parents, positions = frames_from(path.parent / item["model"]["file"])
+    mesh = path.parent / item["model"]["file"]
+    parents, positions = frames_from(mesh)
     bodies = {body["name"]: body for body in item["body"]}
     joints = {joint["name"]: joint for joint in item["joint"]}
     by_child = {joint["child"]: joint for joint in item["joint"]}
@@ -197,6 +240,8 @@ def main(path):
     assert dist(shift["at"], CARRIAGE_ORIGIN) < 1e-6
     assert by_child["swing_post"]["parent"] == "sideshift_carriage"
     assert all(by_child[f"stabilizer_{side}"]["axis"] == [0, 1, 0] for side in "lr")
+    shift_ram = next(row for row in rig["pinned_ram"] if row["barrel"] == "shift_barrel")
+    shift_sleeve_overlap(mesh, positions, shift_ram, shift)
     sweep_pins(rig, parents, positions, joints["backhoe_swing"])
     sweep_clearance(item, bodies, joints)
 
@@ -205,3 +250,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("item", type=Path, help="path to the staged sideshift machine TOML")
     main(parser.parse_args().item)
+
