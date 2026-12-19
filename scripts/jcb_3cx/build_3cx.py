@@ -32,6 +32,8 @@ from rig_geometry import (BAR, BOOM_BASE, BOOM_EYE, BOOM_WEB, COMPONENTS, CYLIND
                           PARENTS, PIVOTS, REAR_BASE, SWING_RAMS, add_linkages, bucket_frame)
 
 if sideshift:
+    from sideshift_bucket_mount import (EYE_NECK_LENGTH, SOURCE_SADDLE,
+                                        add_barrel_eye, add_bucket_mount)
     from sideshift_geometry import (CARRIAGE_COMPONENTS, REMOVED_COMPONENTS, SIDESHIFT_SWING_RAMS,
                                     build_rear_frame, fit_kingpost_adapter, reuse_v30_parts)
 
@@ -103,7 +105,9 @@ def add_cylinders(parts):
         barrel=Part(label+'_barrel',base,parent)
         rod=Part(label+'_shaft',end,child)
         sideshift_swing = sideshift and child == 'swing_post'
-        barrel.tube(base,add(base,(0,0,length)),radius,PAINT if sideshift_swing else DARK)
+        sideshift_bucket = sideshift and label == 'rear_curl'
+        start = add(base, (0, 0, EYE_NECK_LENGTH)) if sideshift_bucket else base
+        barrel.tube(start,add(base,(0,0,length)),radius,PAINT if sideshift_swing else DARK)
         barrel.tube(add(base,(0,0,length-.055)),add(base,(0,0,length)),radius*1.14,STEEL)
         rod.tube(end,add(end,(0,0,length)),radius*.50,STEEL)
         if sideshift_swing:
@@ -111,6 +115,8 @@ def add_cylinders(parts):
             rod.tube(add(end,(-.041,0,0)),add(end,(.041,0,0)),radius*.78,PAINT)
         else:
             rod.tube(add(end,(-radius,0,0)),add(end,(radius,0,0)),radius*.88,DARK)
+        if sideshift_bucket:
+            add_barrel_eye(barrel)
         parts.extend((barrel,rod))
         across='y' if child=='swing_post' else 'x'
         rows.append(f'[[pinned_ram]]\nbarrel = "{barrel.name}"\nrod = "{rod.name}"\nacross = "{across}"')
@@ -156,7 +162,8 @@ def main():
         part=component_part(i,lo,hi)
         if part is None:
             continue
-        if sideshift and (i in REMOVED_COMPONENTS or part in ('stabilizer_l', 'stabilizer_r')):
+        if sideshift and (i in REMOVED_COMPONENTS or i in SOURCE_SADDLE
+                          or part in ('stabilizer_l', 'stabilizer_r')):
             continue
         on_carriage = sideshift and i in CARRIAGE_COMPONENTS
         if on_carriage:
@@ -212,14 +219,17 @@ def main():
     at=PIVOTS['backhoe_bucket']
     slide=parts['dipper_slide']
     slide.tube(add(at,(-.072,0,0)),add(at,(.072,0,0)),.049,DARK)
+    if sideshift:
+        add_bucket_mount(slide)
     boom.tube(add(BOOM_EYE,(-.138,0,0)),add(BOOM_EYE,(.138,0,0)),.033,STEEL)
     for side in (-1,1):
         boom.tube(add(BOOM_EYE,(side*.095,0,0)),add(BOOM_EYE,(side*.125,0,0)),.057,DARK)
         parts['loader_arm'].tube(add(LEVEL_PIN,(side*.38,0,0)),
                                  add(LEVEL_PIN,(side*.55,0,0)),.032,STEEL)
         # The ram saddle travels down the open back of the fixed channel.
-        x=side*.057
-        slide.beam(add(REAR_BASE,(x,0,0)),(x,2.45,-2.997),.011,.038,DARK)
+        if not sideshift:
+            x=side*.057
+            slide.beam(add(REAR_BASE,(x,0,0)),(x,2.45,-2.997),.011,.038,DARK)
         x=side*.067
         slide.beam((x,1.23,-3.216),(x,2.68,-2.893),.008,.055,STEEL)
         # Fixed wear pads flank the slide without blocking the saddle.
