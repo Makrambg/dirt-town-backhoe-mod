@@ -1,6 +1,6 @@
 """Visual Extradig slide and bucket-ram clevis around the existing rear curl pin."""
 
-from build_loader_graphics import BAKED, DARK, PAINT, STEEL, add, scale, sub
+from build_loader_graphics import BAKED, DARK, STEEL, add, scale, sub
 from rig_geometry import REAR_BASE
 from sideshift_kingpost import side_plate
 
@@ -71,12 +71,12 @@ def add_bucket_mount(slide):
     slide.tube(at(-.067, .035, .012), at(-.072, .035, .012), .007, DARK, sides=8)
 
 
-def add_barrel_eye(barrel):
+def add_barrel_eye(barrel, casing_color):
     """Dark pivot eye and painted casing shoulder in the moving ram frame."""
     base = barrel.origin
     barrel.tube(add(base, (-.034, 0, 0)), add(base, (.034, 0, 0)),
                 .029, DARK, sides=24)
     shoulder = add(base, (0, 0, EYE_NECK_LENGTH))
     start_taper = add(base, (0, 0, .037))
-    barrel.tube(base, start_taper, .027, PAINT, sides=24)
-    barrel.tube(start_taper, shoulder, .027, PAINT, sides=24, tip_radius=.042)
+    barrel.tube(base, start_taper, .027, BAKED, casing_color, sides=24)
+    barrel.tube(start_taper, shoulder, .027, BAKED, casing_color, sides=24, tip_radius=.042)

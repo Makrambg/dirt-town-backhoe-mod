@@ -51,6 +51,10 @@ WHEELS = {
 }
 SOURCE_SHA256 = 'b7cc933487428241e797e0dfac70919782ef15961224827adb917d7ea53319c6'
 
+# Satin black painted steel, distinct from the grey trim and bare chrome rods.
+CYLINDER_CASING = (36, 37, 38, 255)
+CYLINDER_COLLAR = (29, 30, 31, 255)
+
 
 def point_bounds(face_list, positions):
     axes=tuple(zip(*(positions[i] for i in {v for f in face_list for v in f})))
@@ -113,12 +117,15 @@ def add_cylinders(parts):
         sideshift_swing = sideshift and child == 'swing_post'
         sideshift_bucket = sideshift and label == 'rear_curl'
         start = add(base, (0, 0, EYE_NECK_LENGTH)) if sideshift_bucket else base
-        # Paint the casing and its collar, not the sliding rod or pin hardware.
-        casing = PAINT if sideshift else DARK
-        collar = PAINT if sideshift else STEEL
-        barrel.tube(start,add(base,(0,0,length)),radius,casing,sides=24 if sideshift_swing else 16)
-        barrel.tube(add(base,(0,0,length-.055)),add(base,(0,0,length)),
-                    radius*1.14,collar,sides=24 if sideshift_swing else 16)
+        tube_end = add(base, (0, 0, length))
+        collar_start = add(base, (0, 0, length-.055))
+        sections = 24 if sideshift_swing else 16
+        if sideshift:
+            barrel.tube(start, tube_end, radius, BAKED, CYLINDER_CASING, sides=sections)
+            barrel.tube(collar_start, tube_end, radius*1.14, BAKED, CYLINDER_COLLAR, sides=sections)
+        else:
+            barrel.tube(start, tube_end, radius, DARK)
+            barrel.tube(collar_start, tube_end, radius*1.14, STEEL)
         rod.tube(end,add(end,(0,0,length)),radius*.50,STEEL,sides=24 if sideshift_swing else 16)
         if sideshift_swing:
             # across='y' aligns the pinned mesh's local X with vertical.
@@ -126,7 +133,7 @@ def add_cylinders(parts):
         else:
             rod.tube(add(end,(-radius,0,0)),add(end,(radius,0,0)),radius*.88,DARK)
         if sideshift_bucket:
-            add_barrel_eye(barrel)
+            add_barrel_eye(barrel, CYLINDER_CASING)
         parts.extend((barrel,rod))
         across='y' if child=='swing_post' else 'x'
         rows.append(f'[[pinned_ram]]\nbarrel = "{barrel.name}"\nrod = "{rod.name}"\nacross = "{across}"')

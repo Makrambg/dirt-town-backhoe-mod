@@ -10,7 +10,7 @@ The workspace contains the 3CX Backhoe Loader v32 and its matching shovel. The [
 
 ### 3CX v30 sideshift backhoe
 
-- Match all nine visible sideshift cylinder casings to the body paint, including their collars and the rear bucket cylinder shoulder. Keep bare rods and pivots unchanged, and leave the PowerSlide actuator concealed.
+- Finish all nine sideshift cylinder casings in satin black, with darker gland collars and the same finish on the rear bucket cylinder shoulder. Match the contrast between painted steel and bare rods in the [JCB 3DX detail photos](https://www.truckscout24.com/tsp/ts-228-73-595). The rods, pivots, and concealed PowerSlide stay unchanged.
 
 - **Concealed PowerSlide** Removed the visible barrel, sleeve, rod and pin mounts from the rear of the H-frame. The powered slider still travels 1.10 m; its ram, controls, collision bodies, swing cylinders and original bucket are unchanged. Offline build and clearance checks passed; Dirt Town play test still pending.
 
