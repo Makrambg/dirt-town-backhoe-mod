@@ -32,6 +32,7 @@ from rig_geometry import (BAR, BOOM_BASE, BOOM_EYE, BOOM_WEB, COMPONENTS, CYLIND
                           PARENTS, PIVOTS, REAR_BASE, SWING_RAMS, add_linkages, bucket_frame)
 
 if sideshift:
+    from sideshift_boom_heel import SOURCE_BOOM_SHELL, add_boom_ram_saddle, reshape_heel
     from sideshift_bucket_mount import (EYE_NECK_LENGTH, SOURCE_SADDLE,
                                         add_barrel_eye, add_bucket_mount)
     from sideshift_geometry import (CARRIAGE_COMPONENTS, REMOVED_COMPONENTS, SIDESHIFT_SWING_RAMS,
@@ -190,6 +191,8 @@ def main():
                 if part=='front_bucket':
                     pos=tuple(v-o for v,o in zip(pos,PIVOTS['bracket']))
                 n=normals[index]
+                if sideshift and i == SOURCE_BOOM_SHELL:
+                    pos, n = reshape_heel(pos, n)
                 if on_carriage:
                     pos, n = fit_kingpost_adapter(i, pos, n)
                 if part in ('backhoe_bucket','bucket_teeth'):
@@ -214,7 +217,10 @@ def main():
     if not sideshift:
         swing_mounts(parts['body'],post)
     post.tube(add(BOOM_BASE,(-.10,0,0)),add(BOOM_BASE,(.10,0,0)),.046,STEEL)
-    post.box(add(BOOM_BASE,(0,0,.045)),(.07,.08,.07),DARK)
+    if sideshift:
+        add_boom_ram_saddle(post)
+    else:
+        post.box(add(BOOM_BASE,(0,0,.045)),(.07,.08,.07),DARK)
     boom=parts['backhoe_boom']
     at=PIVOTS['backhoe_bucket']
     slide=parts['dipper_slide']
