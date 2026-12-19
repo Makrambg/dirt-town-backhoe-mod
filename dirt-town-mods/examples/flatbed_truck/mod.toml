@@ -1,0 +1,12 @@
+# The game's flatbed truck as a mod: one item, its file flatbed_truck.toml, the game's own model, walk surface, far copy,
+# picture and recordings beside it, its own rig, and its cab script.
+
+format = 2
+id = "flatbed_truck"
+name = "Flatbed truck"
+author = "Dirt Town"
+version = 1
+
+[[item]]
+id = "flatbed_truck"
+file = "flatbed_truck.toml"

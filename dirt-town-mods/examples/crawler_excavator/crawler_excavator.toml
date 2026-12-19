@@ -1,0 +1,1006 @@
+# The game's excavator as a mod item (notes/mods/record/2026-12-12-excavator-plan.md): its six bodies, the base,
+# the house, the boom, the stick, the thumb and the coupler, on its five hinges, its tracks, seat, engine, pump, drive,
+# rams, controls, recovery points, model, lamps, warning light, exhaust, wipers and voices, every figure the game's own
+# excavator's (data/machines/excavator.toml in the game's source and the constants of its class). Its house, arm, thumb
+# and coupler bear on the ground as the game's do (Excavator::soilTools), built on the carried layer and moved to the
+# tool layer by the World's soil list, and its stick and coupler are held in the house's plane as the game's are. It is
+# heard through the mixer's own voices off its voice rows, its render script, crawler_excavator_render.luau, telling
+# them when the arm klonks on its pins, and it draws the game's hoses but the tiltrotator's. Its cab script,
+# crawler_excavator_cab.luau, works the cab's joysticks, their rollers and the travel levers, and its driver sits in the
+# seat. Its coupler is the game's S70 quick coupler, which pins the game's excavator buckets and starts with the digging
+# bucket in its seats as the game's does. Its grade hold is the game's on what the coupler pins, and its cab display the
+# game's dig page; what it does otherwise than the game's is listed in notes/mods/examples.md.
+#
+# One frame for every position: the item's, +x the machine's left, +y up, +z forward, its origin at the base's box centre,
+# the base's own body frame. It is written with every arm hinge at 0, the game's zero, each member continuing the one
+# above: the boom level forward from its foot, the stick and the coupler straight on along it and the thumb stowed along
+# the stick. A body's `origin` is where the game's body stands in that pose, the house at `house_offset`, the boom's and
+# the stick's at the middle of their chords, the coupler at the bucket pin and the thumb at the middle of its box.
+
+name = "Crawler excavator"
+
+[scripts]
+render = "crawler_excavator_render.luau"   # render(dt), on every game that has it: the arm's klonks
+cab = "crawler_excavator_cab.luau"         # cab(dt, fresh), on the one game whose eye is in its cab: the joysticks, rollers and travel levers
+
+# The figures the render script reads as tune.<name>, each with the span a tuning shelf would slide it over.
+[tune]
+klonk_from = { value = 0.3, min = 0.0, max = 2.0 }            # a ram's rate lost over three ticks, or the bucket's at its turn, of its full lever's rate, from which the arm klonks ([tools.excavator] bucket_clonk_from)
+klonk_hard = { value = 1.0, min = 0.1, max = 3.0 }            # and the loss it klonks hardest at ([tools.excavator] bucket_clonk_hard)
+land_from = { value = 0.4, min = 0.0, max = 3.0 }             # m/s the standing chassis loses in a tenth of a second landing from which it klonks ([tools.excavator] land_from)
+land_hard = { value = 1.5, min = 0.1, max = 5.0 }             # and at which it klonks hardest ([tools.excavator] land_hard)
+cut_grip = { value = 1.0, min = 0.1, max = 3.0 }              # the tracks' grip the pinned bucket's cut is heard against, over the machine's weight: the engine works whole at a cut of weight times grip ([wheels] friction)
+cut_mass = { value = 31500.0, min = 1000.0, max = 100000.0 }  # kg whose weight that is, the whole machine with its bucket ([body] mass, the base's roll_mass), where the item's bodies weigh 30,700 kg without it
+lever_deg = { value = 20.0, min = 0.0, max = 45.0 }           # degrees a joystick tips at a full lever, each way ([cab] lever_deg)
+pedal_deg = { value = 14.0, min = 0.0, max = 40.0 }           # degrees a travel lever and its pedal tip at a full lever, ahead for the belt ahead ([cab] pedal_deg)
+lever_s = { value = 0.08, min = 0.01, max = 0.5 }             # s a joystick or a travel lever takes to follow its input, so a key's step reads as a hand's ([cab] lever_s)
+
+# The base, the root: the machine's mass less the house's, the boom's, the stick's, the bucket's, the coupler's and the
+# thumb's, 31500 - 13700 - 1330 - 885 - 800 - 290 - 325, the bucket's though it is an implement of its own, as
+# Excavator::init takes it.
+[[body]]
+name = "base"
+part = "base"                                # the model's base, the asset's origin on the ground under it ([model] offset)
+mass = 14170                                 # Excavator::init's, of [body] mass
+roll_mass = 31500                            # [body] mass, the whole machine with its bucket, which the game rolls on with the bucket's load
+center_of_mass = [0.0, -0.279, 0.0]          # [body] com_y
+inertia_box = [0.93, 0.279, 1.767]           # [body] base_half
+damping = { linear = 0.05, angular = 0.3 }   # Excavator::init's
+hull = true
+grains = true                                # every part of it (Excavator::grainParts)
+shape = [{ box = [0.93, 0.279, 1.767], at = [0.0, 0.0, 0.0] }]
+
+# The house: its one box gives the mass and inertia about its centre of mass, and its fitted boxes collide, as
+# Physics::addCarriedBox builds it. It bears on the ground at the game's house edge, its underside frictionless while the
+# machine stands, as it hangs on its slew ring.
+[[body]]
+name = "house"
+part = "house"
+drawn = "joint"                              # drawn off the slew on the base, as Excavator::draws turns it
+origin = [0.0, 1.2881, -0.9998]              # [body] house_offset
+bears = { edge = 0.25, under_friction = 0.0 }   # Excavator::kHouseEdge, [body] house_under_friction
+mass = 13700                                 # [arm] house_mass
+center_of_mass = [0.0, 1.1253, -1.5066]      # [body] house_com
+inertia_box = [1.3904, 0.9626, 2.3018]       # [body] house_half
+sleeps = false
+solver = { velocity_steps = 40, position_steps = 8 }
+grains = true                                # every part of it (Excavator::grainParts)
+shape = [                                    # [body] house_boxes
+  { box = [1.023, 0.6603, 0.1302], at = [0.0, 0.9858, -3.1248], ground = false },
+  { box = [1.3904, 0.6603, 0.9161], at = [0.0, 0.9858, -2.0786], ground = false },
+  { box = [1.3299, 0.2372, 0.7998], at = [0.0, 1.8833, -1.9158], ground = false },
+  { box = [0.4906, 0.6603, 0.2837], at = [0.8998, 0.9858, -0.8789], ground = false },
+  { box = [0.4394, 0.6603, 0.7673], at = [-0.9509, 0.9858, -0.3953], ground = false },
+  { box = [0.4604, 0.3255, 0.5255], at = [-0.0512, 0.651, -0.6371], ground = false },
+  { box = [0.5, 1.0352, 0.885], at = [0.9085, 1.3607, 0.3084], ground = false },
+  { box = [0.5, 1.0142, 0.08], at = [0.9085, 1.3427, 1.1981], rot_deg = [-5.23, 0.0, 0.0], ground = false },
+  { box = [0.2539, 0.4418, 0.2279], at = [-1.1365, 0.7673, 0.5999], ground = false },
+  { box = [0.3413, 0.4883, 0.2892], at = [-0.2285, 1.1166, 0.3329], ground = false },
+]
+
+# The boom: the box centred on its chord, [0.2, 0.4] across and boom_length long, gives the mass and inertia
+# (src/sim/excavator.cpp's boomBox), and its fitted boxes collide.
+[[body]]
+name = "boom"
+part = "boom"
+drawn = "joint"                              # drawn off the boom's angle on the house, as Excavator::draws turns it
+bears = true                                 # Excavator::soilTools
+origin = [-0.2232, 1.395, 3.30615]           # [arm] foot, and half of boom_length ahead of it
+mass = 1330                                  # [arm] boom_mass
+center_of_mass = [-0.2232, 1.395, 3.30615]
+inertia_box = [0.2, 0.4, 2.99925]
+sleeps = false
+solver = { velocity_steps = 40, position_steps = 8 }
+shape = [                                    # [arm] boom_boxes, from the foot
+  { box = [0.2697, 0.372, 1.0416], at = [-0.2232, 1.8786, 1.2369], rot_deg = [-26.8, 0.0, 0.0], ground = false },
+  { box = [0.2697, 0.5022, 0.6045], at = [-0.2232, 2.4459, 2.7714], rot_deg = [-1.1, 0.0, 0.0], ground = false },
+  { box = [0.2511, 0.3683, 0.8333], at = [-0.2232, 2.1074, 4.1664], rot_deg = [18.5, 0.0, 0.0], ground = false },
+  { box = [0.279, 0.2678, 0.7766], at = [-0.2232, 1.6182, 5.7009], rot_deg = [16.7, 0.0, 0.0], ground = false },
+]
+
+# The stick: its box [0.17, 0.3] across and stick_length long (stickBox), its fitted boxes colliding.
+[[body]]
+name = "stick"
+part = "stick"
+drawn = "joint"                              # drawn off the stick's angle on the boom, as Excavator::draws turns it
+bears = true                                 # Excavator::soilTools
+origin = [-0.2232, 1.395, 7.7934]            # the stick pin at boom_length from the foot, and half of stick_length on
+mass = 885                                   # [arm] stick_mass
+center_of_mass = [-0.2232, 1.395, 7.7934]
+inertia_box = [0.17, 0.3, 1.488]
+sleeps = false
+solver = { velocity_steps = 40, position_steps = 8 }
+shape = [                                    # [arm] stick_boxes, from the stick pin
+  { box = [0.2046, 0.4845, 0.6519], at = [-0.2232, 1.6191, 5.9799], rot_deg = [2.4, 0.0, 0.0], ground = false },
+  { box = [0.2046, 0.439, 0.678], at = [-0.2232, 1.5252, 7.3052], rot_deg = [5.7, 0.0, 0.0], ground = false },
+  { box = [0.1767, 0.2734, 0.704], at = [-0.2232, 1.4043, 8.6816], rot_deg = [4.4, 0.0, 0.0], ground = false },
+]
+
+# The thumb: its box across both tines along their chord, which stowed runs back from the pin thumb_drop_deg below the
+# stick's line, so turned 180 less that about x (thumbBox, thumbBoxAt), gives the mass and inertia; its tines and tubes
+# collide.
+[[body]]
+name = "thumb"
+part = "thumb"
+drawn = "joint"                              # drawn off the thumb's angle on the stick, as Excavator::draws turns it
+bears = true                                 # Excavator::soilTools
+origin = [-0.2232, 0.9067344, 7.7103972]     # half of thumb_length back from the pin along the chord
+mass = 325                                   # [arm] thumb_mass
+center_of_mass = [-0.2232, 0.9067344, 7.7103972]
+inertia_box = [{ box = [0.4068, 0.1, 1.13], at = [-0.2232, 0.9067344, 7.7103972], rot_deg = [172.0, 0.0, 0.0] }]   # [arm] thumb_half_width, thumb_length
+grip_friction = 5                            # [arm] thumb_friction, the tines' grip, the coupler it meets at the pair's
+sleeps = false
+solver = { velocity_steps = 40, position_steps = 8 }
+shape = [                                    # [arm] thumb_boxes, from the pin at thumb_pivot
+  { box = [0.0339, 0.1713, 0.1086], at = [0.1836, 0.9742, 8.733], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.1653, 0.1086], at = [0.1836, 0.9489, 8.5172], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.1458, 0.1086], at = [0.1836, 0.9388, 8.2991], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.1287, 0.1086], at = [0.1836, 0.9246, 8.0816], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.114, 0.1086], at = [0.1836, 0.907, 7.8646], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.1017, 0.1086], at = [0.1836, 0.8855, 7.6482], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.0913, 0.1086], at = [0.1836, 0.8601, 7.4324], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.0827, 0.1086], at = [0.1836, 0.8304, 7.2172], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.0765, 0.1086], at = [0.1836, 0.7964, 7.0026], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.0741, 0.1086], at = [0.1836, 0.7561, 6.7891], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.0642, 0.0642], at = [0.1836, 1.064, 8.8294], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0384, 0.0705, 0.0791], at = [0.1836, 0.7392, 6.6729], rot_deg = [178.25, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.1713, 0.1086], at = [-0.63, 0.9742, 8.733], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.1653, 0.1086], at = [-0.63, 0.9489, 8.5172], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.1458, 0.1086], at = [-0.63, 0.9388, 8.2991], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.1287, 0.1086], at = [-0.63, 0.9246, 8.0816], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.114, 0.1086], at = [-0.63, 0.907, 7.8646], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.1017, 0.1086], at = [-0.63, 0.8855, 7.6482], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.0913, 0.1086], at = [-0.63, 0.8601, 7.4324], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.0827, 0.1086], at = [-0.63, 0.8304, 7.2172], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.0765, 0.1086], at = [-0.63, 0.7964, 7.0026], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.0741, 0.1086], at = [-0.63, 0.7561, 6.7891], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0339, 0.0642, 0.0642], at = [-0.63, 1.064, 8.8294], rot_deg = [171.54, 0.0, 0.0], ground = false },
+  { box = [0.0384, 0.0705, 0.0791], at = [-0.63, 0.7392, 6.6729], rot_deg = [178.25, 0.0, 0.0], ground = false },
+  { box = [0.4068, 0.0565, 0.0565], at = [-0.2232, 0.8889, 8.7051], ground = false },
+  { box = [0.4475, 0.0452, 0.0452], at = [-0.2232, 0.8351, 7.4734], ground = false },
+]
+
+# The coupler on the bucket pin, its frame the hinge's: [coupler] below makes it the S70 standard's body, the game's
+# coupler's boxes, jaws, housing and wedge as Physics::addCarriedParts builds it of couplerParts, its mass where they put
+# it and its inertia theirs, so it states no shape.
+[[body]]
+name = "coupler"
+part = "coupler"                             # drawn where its body stands, as Excavator::draws draws it at couplerXf
+tool_coat = true                             # the coupler and its wedge wear the tool's coat, as Excavator::draws coats them
+bears = true                                 # Excavator::soilTools
+meets = ["thumb"]                            # Excavator::thumbMeets: no other pair of its own bodies collides
+origin = [-0.2232, 1.395, 9.2814]            # the bucket pin, stick_length on from the stick pin
+mass = 290                                   # [coupler] mass
+friction = 0.2                               # Jolt's own, which Physics::addCarriedParts leaves
+sleeps = false
+solver = { velocity_steps = 40, position_steps = 8 }
+
+# The slew ring, about the base's -y through its origin, positive turning the house to the right, for ever.
+[[joint]]
+name = "slew"
+kind = "hinge"
+parent = "base"
+child = "house"
+at = [0.0, 0.0, 0.0]
+axis = [0.0, -1.0, 0.0]
+turns = true
+
+# The boom about the house's -x at the foot, positive raising it.
+[[joint]]
+name = "boom"
+kind = "hinge"
+parent = "house"
+child = "boom"
+at = [-0.2232, 1.395, 0.3069]                # [arm] foot
+axis = [-1.0, 0.0, 0.0]
+min_deg = -45                                # [arm] boom_min_deg
+max_deg = 65                                 # [arm] boom_max_deg
+start_deg = 30                               # [arm] boom_start_deg
+
+# The stick about the boom's +x at its end, positive folding it under the boom: its stops hold no straight stick, so
+# the class builds it about their middle.
+[[joint]]
+name = "stick"
+kind = "hinge"
+parent = "boom"
+child = "stick"
+at = [-0.2232, 1.395, 6.3054]
+axis = [1.0, 0.0, 0.0]
+min_deg = 35                                 # [arm] stick_min_deg
+max_deg = 165                                # [arm] stick_max_deg
+start_deg = 120                              # [arm] stick_start_deg
+
+# The thumb about the stick's -x at its pin under the stick, positive swinging its tines down onto the bucket; its stops
+# reach past 175 degrees, so the class builds it about their middle.
+[[joint]]
+name = "thumb"
+kind = "hinge"
+parent = "stick"
+child = "thumb"
+at = [-0.2232, 1.064, 8.8294]                # [arm] thumb_pivot in the stick's frame
+axis = [-1.0, 0.0, 0.0]
+min_deg = 0                                  # [arm] thumb_min_deg
+max_deg = 180                                # [arm] thumb_max_deg
+start_deg = 0                                # [arm] thumb_start_deg
+
+# The coupler about the stick's +x at the bucket pin, positive curling it toward the stick.
+[[joint]]
+name = "bucket"
+kind = "hinge"
+parent = "stick"
+child = "coupler"
+at = [-0.2232, 1.395, 9.2814]
+axis = [1.0, 0.0, 0.0]
+min_deg = -40                                # [arm] bucket_min_deg
+max_deg = 120                                # [arm] bucket_max_deg
+start_deg = 100                              # [arm] bucket_start_deg
+
+# The boom, the stick and the coupler all hinge about the house's x, so the arm lies in the house's plane, and the game
+# holds it there straight from the house (Excavator::buildTools' planeStick and planeCoupler): the stick at the stick
+# pin and the coupler at the bucket pin, each free to slide in the plane and turn about the house's x and not to leave
+# it, so the stick does not twist off its line under a swing.
+[[plane]]
+name = "plane_stick"
+parent = "house"
+child = "stick"
+at = [-0.2232, 1.395, 6.3054]                # the stick pin
+normal = [1.0, 0.0, 0.0]                     # the house's x
+
+[[plane]]
+name = "plane_coupler"
+parent = "house"
+child = "coupler"
+at = [-0.2232, 1.395, 9.2814]                # the bucket pin
+normal = [1.0, 0.0, 0.0]
+
+# The five rams on the one pump, each asked by its control at the seat's Hydraulic speed, its sign the game's input
+# word's: the boom's lift raising, the stick's reach folding it under the boom, the bucket's tilt curling, the swing's
+# slew turning the house right and the thumb's outlet closing. Each `rate_deg` is the game's [arm] rate in degrees; each
+# rating the game's `driveRams` rated[] at its own lever (src/sim/excavator.cpp): the boom's boom_force at boom_length,
+# the stick's stick_force at stick_length plus the bucket's lip_z, the bucket's bucket_force at lip_z, the thumb's
+# thumb_force at thumb_length and the swing's slew_torque, the player's scales at 1. Each `inertia` is its inertia[] with
+# no bucket pinned, the coupler alone curled at its drop, the game's start: boom_mass L^2 / 3 plus the stick, the thumb
+# and the coupler at the boom's length; stick and thumb mass L^2 / 3 plus the coupler at the stick's; the coupler at
+# [coupler] drop; the house, the boom and what the boom carries at the boom's length; the thumb's mass L^2 / 3. With a
+# bucket pinned the boom's, the stick's and the swing's carry it and its load at their `hung_reach`, and the bucket ram
+# carries it at its lip's reach from the hinge, the [coupler] row's own term, as the game's driveRams adds them.
+[[ram]]
+name = "boom_ram"
+joint = "boom"
+pump = "pump"
+ask = "boom.value"
+rate_deg = 15.4125647                        # [arm] boom_rate, 0.269 rad/s
+force = 131440                               # [arm] boom_force
+lever = 5.9985                               # [arm] boom_length
+inertia = 69925.024                          # 1330 x 5.9985^2 / 3 + (885 + 325 + 290) x 5.9985^2
+hung_reach = 5.9985                          # [arm] boom_length, where the game's carries the pinned bucket and its load
+rise_s = 0.25                                # [arm] rise_s, the spool
+
+[[ram]]
+name = "stick_ram"
+joint = "stick"
+pump = "pump"
+ask = "arm.value"
+rate_deg = 32.0856365                        # [arm] stick_rate, 0.56 rad/s
+force = 97648                                # [arm] stick_force
+lever = 4.6936                               # [arm] stick_length + [bucket] lip_z, 2.976 + 1.7176
+inertia = 6140.5594                          # (885 + 325) x 2.976^2 / 3 + 290 x 2.976^2
+hung_reach = 2.976                           # [arm] stick_length, where the game's carries the pinned bucket and its load
+rise_s = 0.25                                # [arm] rise_s, the spool
+
+[[ram]]
+name = "bucket_ram"
+joint = "bucket"
+pump = "pump"
+ask = "bucket.value"
+rate_deg = 47.9852153                        # [arm] bucket_rate, 0.8375 rad/s
+force = 191700                               # [arm] bucket_force
+lever = 1.7176                               # [bucket] lip_z
+inertia = 47.99101                           # [coupler] mass x drop^2, 290 x 0.4068^2
+rise_s = 0.25                                # [arm] rise_s, the spool
+
+# The swing: let go it coasts at its rating and, once the house rests, the swing brake holds it at [arm] slew_brake.
+[[ram]]
+name = "swing_ram"
+joint = "slew"
+pump = "pump"
+ask = "swing.value"
+rate_deg = 38.7462709                        # [arm] slew_rate, 0.67625 rad/s
+relief = 249305                              # [arm] slew_torque
+inertia = 594782.5                           # (13700 + 1330 + 885 + 325 + 290) x 5.9985^2
+hung_reach = 5.9985                          # [arm] boom_length, where the game's carries the pinned bucket and its load
+brake = 2000000                              # [arm] slew_brake
+own_flow = true                              # the swing draws beside [arm] pump_power, not from it
+
+[[ram]]
+name = "thumb_ram"
+joint = "thumb"
+pump = "pump"
+ask = "thumb.value"
+rate_deg = 51.5662016                        # [arm] thumb_rate, 0.9 rad/s
+force = 61000                                # [arm] thumb_force
+lever = 2.26                                 # [arm] thumb_length
+inertia = 553.32333                          # 325 x 2.26^2 / 3
+rise_s = 0.25                                # [arm] rise_s, the spool
+own_flow = true                              # the thumb draws beside [arm] pump_power, not from it
+yields = true                                # let go, its column follows the rod, as Excavator::driveRams follows the thumb's
+grip_hold_deg = 5                            # [arm] thumb_hold_deg, the hold let go on what it grips
+
+# The two belts under the base, the root, the left at x and the right mirrored at -x: [tracks] and [wheels], every
+# figure once. The class rates each station on the item's bodies together, 30,700 kg, where the game's rates it on its
+# [body] mass, 31,500 kg with the bucket's 800.
+[[track_pair]]
+name = "tracks"
+x = 1.2741                                   # [tracks] x
+axle_y = -0.372                              # [wheels] axle_y
+stations = 7                                 # [tracks] road_wheels
+spacing = 0.6572                             # [tracks] wheel_spacing
+radius = 0.372                               # [wheels] radius
+width = 0.93                                 # [wheels] width
+seat = 0.002                                 # [wheels] seat
+friction = 1.0                               # [wheels] friction
+keyed = 1.0                                  # [wheels] keyed
+shear_gain = 1                               # [wheels] shear_gain
+wear = 3                                     # [wheels] wear
+flat_length = 0.6572                         # [wheels] flat_length
+longitudinal_friction = 2.25                 # [tracks] longitudinal_friction
+lateral_friction = 0.85                      # [tracks] lateral_friction
+rolling_resistance = 0.05                    # [soil] rolling_resistance
+compact_depth = 0.6                          # [soil] compact_depth
+ground_hold = 2.0                            # [wheels] ground_hold
+bearing_rows = true                          # Excavator::postStep's treadHoldBears
+
+# data/machines/excavator.toml's [drive] figures under the units' keys. The engine governs its revs at the range's own,
+# up with the belts' push, the drive's output, or the arm's load on the pump, the larger.
+[[engine]]
+name = "engine"
+seat = "cab"
+start_s = 0.95                               # [drive] start_s
+idle_rpm = 900                               # [drive] engine_min_rpm
+rated_rpm = 1900                             # [drive] engine_max_rpm
+power = 299000                               # [drive] power
+governor = { range = "range.position", range_rpm = [1500, 1500], load_rpm = 400, demand = "drive.push", demand_free = 0.3, demand_full = 0.75 }   # [drive] range_rpm, load_rpm, push_free, load_push
+
+# The arm's levers work the tracks' pumps: any of them holds the revs off idle, and its rams' draw, or a ram at its
+# relief, raises them as the belts' push does.
+[[pump]]
+name = "pump"
+engine = "engine"
+drive = "drive"
+relief_load = 2.0                            # [arm] relief_load
+power = 110000                               # [arm] pump_power, W the boom's, the stick's and the bucket's rams share
+swash_s = 0.3                                # [arm] pump_s
+
+# The travel gear is the motors' speed, the levers' stroke, relief and power whole, as the game's is.
+[[hydrostatic_drive]]
+name = "drive"
+engine = "engine"
+tracks = "tracks"
+left = "travel_mix.left"
+right = "travel_mix.right"
+brake = "brake.value"
+range = { speed = "range.value" }            # Excavator::preStep's tracks.speed *= rangeShare
+mass = "machine"                             # Excavator::servoBodies: every body under the swing brake until settled
+rimpull = 1230000                            # [drive] rimpull
+top_speed = 3.675                            # [drive] top_speed
+stroke_s = 0.52                              # [drive] stroke_s
+brake_rise_s = 0.1                           # [drive] brake_rise_s
+pivot_speed = 1.0                            # [drive] pivot_speed
+turn_speed = 0.65                            # [drive] turn_speed
+auto_idle_s = 4.0                            # [drive] auto_idle_s
+
+# The seat in the cab on the house, the eye at [body] cab_seat riding the sprung seat, [cab] seat_hz, seat_damping and
+# seat_travel, the model's sprung seat sliding with it; the cab view is [cab] fov_deg's. The chase camera looks [camera]
+# bucket_share of the way from [camera] aim_y up the base's swing axis toward the point a bucket's frame hangs at on the
+# coupler with none pinned, Excavator::hingeToBody's [0, -0.4932376, 0.5554981] off the bucket pin, and its orbit stands
+# under that at the base's height, as the game's excavator's chase does. The cab view's follow turns toward the middle of
+# the inside of whatever the coupler pins, by that tool's own figures, or with none pinned toward the coupler's hinge;
+# no key states it.
+[[seat]]
+name = "cab"
+body = "house"
+eye = [0.9085, 1.8259, 0.3384]               # [body] cab_seat
+spring = { hz = 1.6, damping = 0.35, travel = 0.03 }
+part = "cab_seat_sprung"
+fov_deg = 80                                 # [cab] fov_deg
+chase_focus = { body = "base", at = [0.0, 1.6, 0.0], toward = { body = "coupler", at = [-0.2232, 0.9017624, 9.8368981], share = 0.5 } }   # [camera] aim_y, bucket_share
+
+# The driver in Drive_Excavator on the sprung seat, [cab] driver_clip: the hands round the joysticks' grips, each thumb
+# on its stick's roller in the owner's pose, [cab.thumb_l] and [cab.thumb_r], the feet on the travel levers' pedals, as
+# Excavator::cabRig seats the game's.
+[[driver]]
+seat = "cab"
+clip = "Drive_Excavator"
+on = "cab_seat_sprung"
+hands = [
+  { part = "cab_stick_l", mark = "grip", roller = "cab_roller_l", thumb = { angles = [-28.9, -1.4, -2.0, -11.0], twist = -28.3, knuckle_turn = [-8.1, 3.1], end_turn = [-61.9, 17.7] } },
+  { part = "cab_stick_r", mark = "grip", roller = "cab_roller_r", thumb = { angles = [-31.1, 3.8, -1.9, -21.9], twist = -28.6, knuckle_turn = [-9.5, -5.1], end_turn = [-34.4, 21.7] } },
+]
+feet = [{ part = "cab_travel_l", mark = "pad" }, { part = "cab_travel_r", mark = "pad" }]
+
+# The seat's controls, each its own channel in this order, their default bindings the game's excavator's own rows in
+# data/bindings.toml: Travel and Travel steer, mixed into the belts' levers by `travel`, the range at [drive] ranges
+# starting in range_start, Boom, Swing, Arm, Bucket and Thumb, a Brake with no default binding, the Attachment lock and
+# the Horn.
+[[control]]
+name = "travel"
+label = "Travel"
+kind = "axis"
+ends = ["reverse", "forward"]
+key = "Up / Down"
+
+[[control]]
+name = "travel_steer"
+label = "Travel steer"
+kind = "axis"
+ends = ["left", "right"]
+key = "Right / Left"
+
+[[control]]
+name = "brake"
+label = "Brake"
+kind = "hold"
+
+[[control]]
+name = "range"
+kind = "select"
+positions = [0.5, 0.75]                      # [drive] ranges
+start = 0                                    # [drive] range_start
+
+[[control]]
+name = "boom"
+label = "Boom"
+kind = "axis"
+ends = ["lower", "raise"]
+key = "K / I"
+pad = "RS y"
+stick = "right y"
+
+[[control]]
+name = "swing"
+label = "Swing"
+kind = "axis"
+ends = ["left", "right"]
+key = "D / A"
+pad = "LS x"
+stick = "left x"
+
+[[control]]
+name = "arm"
+label = "Arm"
+kind = "axis"
+ends = ["out", "in"]
+key = "S / W"
+pad = "LS y"
+stick = "left y"
+
+[[control]]
+name = "bucket"
+label = "Bucket"
+kind = "axis"
+ends = ["dump", "curl"]
+key = ["J / L", "LMB / RMB"]
+pad = "-RS x"
+stick = "-right x"
+
+[[control]]
+name = "thumb"
+label = "Thumb"
+kind = "axis"
+ends = ["open", "close"]
+key = "O / U"
+pad = "B + -LS y"
+stick = "right hat up / right hat down"
+
+# The quick coupler's lock, pressed: Y as the game's Attachment lock row binds it.
+[[control]]
+name = "lock"
+label = "Attachment lock"
+kind = "press"
+key = "Y"
+
+# The horn, held: M as the game's excavator's Horn row binds it, its pad having no button free.
+[[control]]
+name = "horn"
+label = "Horn"
+kind = "hold"
+key = "M"
+
+# The S70 quick coupler on the coupler's body and the bucket hinge, the game excavator's `quick`: the bucket ram curls it
+# for the lock's draw, the lock control works the lock, and a pinned tool meets the boom and the house as steel once it
+# stands clear of each, as the game's does. Its seats, jaws, wedge and reaches are the game's [coupler] figures.
+[coupler]
+body = "coupler"
+ram = "bucket_ram"
+lock = "lock.value"
+meets = ["boom", "house"]
+start = "excavator_bucket"                   # the game's excavator's default start tool, its digging bucket
+wedge = "coupler_wedge"                      # drawn back by the lock's stroke, as Excavator::draws slides it
+
+# The grade hold on what the coupler pins, the game excavator's: Hold grade takes the edge of the pinned tool's own lip,
+# and the servo drives the boom to keep it on the held surface and the bucket ram to keep the tool's attitude, the turns
+# of the boom, the arm and the bucket together, a Bucket lever past `release` trimming it; the arm and the swing stay
+# the hand's, slowed where the boom cannot cancel them. The Boom lever past `release` lets it go once it has stood inside
+# it since the take, and not while Hold grade's held row has it.
+[[grade_hold]]
+name = "hold"
+edge = "pinned"
+engine = "engine"
+step = 0.02                                  # [arm] hold_step
+offset_max = 3.0                             # [arm] hold_offset_max
+servo = { drives = "boom_ram", keeps = "bucket_ram", slows = "stick_ram", swing = "swing_ram", gain = 2, release = 0.1, press = 300000 }   # [arm] hold_gain, hold_release, hold_press
+
+# The display on the right front pillar, the game's dig page: the arm and the pinned tool from the side over the ground
+# and the grade the hold follows, the teeth's depth, their cut or fill to grade and the reach, laid on the house's marks
+# as the game's, over the engine's revs eased as its gauges are.
+[[screen]]
+name = "display"
+page = "dig"
+anchor = "house"
+marks = ["cab_screen", "cab_screen_x", "cab_screen_y"]
+hold = "hold"
+rev = "engine.rpm"
+rev_full = 2100                              # [cab] rev_full
+gauge_s = 0.15                               # [cab] gauge_s, the game's default
+
+[[filter]]
+name = "travel_mix"
+throttle = "travel.value"
+steer = "travel_steer.value"
+
+# The game's [[recovery]] points: the four lugs on the track frames' ends, a hook passing across, and the lifting hook
+# welded on the coupler's end, its `at` the game's in the coupler's frame plus the bucket pin, facing out of that end.
+[[recovery]]
+body = "base"
+side = "front"
+at = [0.6975, 0.0326, 1.1346]
+through = [1.0, 0.0, 0.0]
+drawn = false
+
+[[recovery]]
+body = "base"
+side = "front"
+at = [-0.6975, 0.0326, 1.1346]
+through = [1.0, 0.0, 0.0]
+drawn = false
+
+[[recovery]]
+body = "base"
+side = "rear"
+at = [0.6975, 0.0326, -1.1346]
+through = [1.0, 0.0, 0.0]
+drawn = false
+
+[[recovery]]
+body = "base"
+side = "rear"
+at = [-0.6975, 0.0326, -1.1346]
+through = [1.0, 0.0, 0.0]
+drawn = false
+
+[[recovery]]
+body = "coupler"
+side = "front"
+name = "coupler hook"
+at = [-0.0852, 2.2497, 9.8275]               # [0.138, 0.8547, 0.5461] on the coupler, the bucket pin [-0.2232, 1.395, 9.2814]
+face = [0.0, 0.9852, 0.1712]
+drawn = false
+
+# The game's excavator's model and far copy, copies of data/machines' files, its own rig, the game's track rows with its
+# rocker and rams, and its walk surface, the game's with the thumb's hulls turned; the asset's frame the item's, its
+# origin on the ground under the swing axis, which stands the game's ride height under the base's box centre
+# (rideHeight: [wheels] radius less axle_y, 0.372 + 0.372, the rigid stations having no travel), so the model stands
+# there as Excavator::draws stands it. The walk surface numbers the game's bodies, the base, the house, the boom, the
+# stick, the thumb and the coupler (Excavator::modelBodies), the item's own order. The game's thumb body stands turned
+# 180 less thumb_drop_deg about x off the thumb's frame (thumbBoxAt), its origin the item's thumb origin, and the game's
+# walk file writes the thumb's hulls in that body's frame, so tools/mod_stage.py stages them turned into the item's
+# thumb body (tests/as/crawler_excavator.toml's [walk_turned]). The colours are the game's [body], [wheels] and [paint];
+# the bucket in the model is the bucket's, which the game's excavator never draws, left out by its whole name so the
+# bucket's cylinder, rod and link are drawn.
+[model]
+file = "excavator.mesh"
+rig = "crawler_excavator_rig.toml"
+walk = "crawler_excavator.walk.toml"
+coarse = "excavator.coarse"
+offset = [0.0, -0.744, 0.0]                  # the base's box centre over the ground at rideHeight
+inside = ["cab_"]                            # [mesh] inside
+leave_out_named = ["bucket"]                 # Excavator::draws' iBucket: the bucket draws itself; by name, so the
+                                             # bucket's barrel, rod and link are drawn
+color = [0.88, 0.62, 0.10]                   # [body] color
+trim = [0.33, 0.34, 0.37]                    # [body] trim
+station_color = [0.16, 0.16, 0.17]           # [wheels] color
+
+[model.paint]
+house = [0.88, 0.62, 0.10]
+hood = [0.33, 0.34, 0.37]
+counterweight = [0.33, 0.34, 0.37]
+arm = [0.33, 0.34, 0.37]
+thumb = [0.33, 0.34, 0.37]
+bucket = [0.33, 0.34, 0.37]
+undercarriage = [0.33, 0.34, 0.37]
+track_wheels = [0.33, 0.34, 0.37]
+
+# The game's [warning_light], [wipers], [exhaust] and [[lamp]], each in its part's frame: the beacon, the stack and ten
+# lamps on the house, four on the boom.
+[warning_light]
+part = "house"
+at = [1.2085, 2.1604, -0.4066]
+
+[wipers]
+sweep_deg = 77
+period_s = 1.3
+
+[exhaust]
+part = "house"
+at = [-0.80, 2.13, -2.27]
+aim = [0.0, 0.94, -0.35]
+
+# The cab's four work lights under the roof's visor.
+[[lamp]]
+part = "house"
+at = [0.5353, 1.9158, 1.3335]
+aim = [0.0, -0.242, 0.970]
+
+[[lamp]]
+part = "house"
+at = [0.7841, 1.9158, 1.3335]
+aim = [0.0, -0.242, 0.970]
+
+[[lamp]]
+part = "house"
+at = [1.0329, 1.9158, 1.3335]
+aim = [0.0, -0.242, 0.970]
+
+[[lamp]]
+part = "house"
+at = [1.2817, 1.9158, 1.3335]
+aim = [0.0, -0.242, 0.970]
+
+# The bar lamps, the cab's chin's and the one under the right front toolbox.
+[[lamp]]
+part = "house"
+at = [0.7285, 0.3604, 1.4284]
+aim = [0.0, -0.30, 1.0]
+
+[[lamp]]
+part = "house"
+at = [-1.1366, 0.1302, 0.9118]
+aim = [0.0, -0.30, 1.0]
+
+# The boom's four, two a side one over the other.
+[[lamp]]
+part = "boom"
+at = [0.3218, 1.1089, 3.1209]
+aim = [0.119, -0.840, 0.529]
+
+[[lamp]]
+part = "boom"
+at = [0.3218, 0.9789, 3.0847]
+aim = [0.119, -0.824, 0.554]
+
+[[lamp]]
+part = "boom"
+at = [-0.3218, 1.1089, 3.1209]
+aim = [-0.119, -0.840, 0.529]
+
+[[lamp]]
+part = "boom"
+at = [-0.3218, 0.9789, 3.0847]
+aim = [-0.119, -0.824, 0.554]
+
+# The tail lamps on the counterweight's rear corners.
+[[lamp]]
+kind = "tail"
+part = "house"
+at = [1.2756, 0.9486, -3.1571]
+aim = [0.375, -0.15, -0.927]
+
+[[lamp]]
+kind = "tail"
+part = "house"
+at = [1.2756, 1.1532, -3.1571]
+aim = [0.375, -0.15, -0.927]
+
+[[lamp]]
+kind = "tail"
+part = "house"
+at = [-1.2756, 0.9486, -3.1571]
+aim = [-0.375, -0.15, -0.927]
+
+[[lamp]]
+kind = "tail"
+part = "house"
+at = [-1.2756, 1.1532, -3.1571]
+aim = [-0.375, -0.15, -0.927]
+
+# The game's [hose_look] and the 20 of its [[hose]] rows that do not end on the tiltrotator, every figure the game's,
+# each row's name the material repository's parts.json's (notes/hoses.md): the arm's joint, bucket and thumb feeds, the
+# boom's root hoses, its rams' pairs in their steel spring guards and the arm ram's feeds. The look's hold_grow and
+# loose_* are the tiltrotator's, which the item has none of yet; excavator_mod's the_excavator_items_hoses_are_the_games
+# holds the rows to the game's.
+[hose_look]
+radius = 0.02
+pitch = 0.05
+gap = 0.25
+handle = 0.4
+color = [0.07, 0.07, 0.075]
+guard_color = [0.95, 0.72, 0.08]
+
+[[hose]]  # arm_joint_l_0
+from = "boom"
+at = [0.3247, 0.0755, 5.6359]
+out = [0.1422, -0.9481, 0.2844]
+to = "stick"
+to_at = [0.2358, 0.3077, 0.5996]
+to_out = [0.2457, -0.7352, -0.6317]
+length = 1.153
+radius = 0.02
+
+[[hose]]  # arm_joint_l_1
+from = "boom"
+at = [0.3247, 0.0755, 5.5939]
+out = [0.1422, -0.9481, 0.2844]
+to = "stick"
+to_at = [0.2358, 0.3002, 0.641]
+to_out = [0.2457, -0.7352, -0.6317]
+length = 1.235
+radius = 0.02
+
+[[hose]]  # bucket_feed_l
+from = "stick"
+at = [0.2314, 0.4624, 0.7419]
+out = [0.1483, 0.9733, 0.1752]
+to = "bucket_barrel"
+to_at = [0.14, 0.0098, 0.2522]
+to_out = [0.9285, 0.3714, 0]
+length = 0.36
+radius = 0.0158
+
+[[hose]]  # thumb_feed_l
+from = "stick"
+at = [0.2086, -0.1963, 1.5024]
+out = [0.3304, -0.9409, -0.0745]
+to = "thumb_barrel"
+to_at = [0.1392, 0.0105, 0.2147]
+to_out = [0.9285, 0.3714, -0]
+length = 0.248
+radius = 0.0137
+
+[[hose]]  # arm_joint_r_0
+from = "boom"
+at = [-0.3247, 0.0755, 5.6359]
+out = [-0.1422, -0.9481, 0.2844]
+to = "stick"
+to_at = [-0.2358, 0.3077, 0.5996]
+to_out = [-0.2457, -0.7352, -0.6317]
+length = 1.153
+radius = 0.02
+
+[[hose]]  # arm_joint_r_1
+from = "boom"
+at = [-0.3247, 0.0755, 5.5939]
+out = [-0.1422, -0.9481, 0.2844]
+to = "stick"
+to_at = [-0.2358, 0.3002, 0.641]
+to_out = [-0.2457, -0.7352, -0.6317]
+length = 1.235
+radius = 0.02
+
+[[hose]]  # bucket_feed_r
+from = "stick"
+at = [-0.2314, 0.4624, 0.7419]
+out = [-0.1483, 0.9733, 0.1752]
+to = "bucket_barrel"
+to_at = [-0.14, 0.0098, 0.2522]
+to_out = [-0.9285, 0.3714, 0]
+length = 0.36
+radius = 0.0158
+
+[[hose]]  # thumb_feed_r
+from = "stick"
+at = [-0.2086, -0.1963, 1.5024]
+out = [-0.3304, -0.9409, -0.0745]
+to = "thumb_barrel"
+to_at = [-0.1392, 0.0105, 0.2147]
+to_out = [-0.9285, 0.3714, -0]
+length = 0.248
+radius = 0.0137
+
+[[hose]]  # boom_root_hose_l_0
+from = "house"
+at = [-0.1813, 0.4228, -0.2649]
+out = [0, 0.8619, 0.507]
+to = "boom"
+to_at = [0.1703, 0.3104, -0.1434]
+to_out = [-0.0995, -0.4572, -0.8838]
+length = 1.315
+radius = 0.02
+
+[[hose]]  # boom_root_hose_l_1
+from = "house"
+at = [-0.1209, 0.4228, -0.2649]
+out = [0, 0.8619, 0.507]
+to = "boom"
+to_at = [0.2018, 0.3104, -0.1434]
+to_out = [-0.0995, -0.4572, -0.8838]
+length = 1.312
+radius = 0.02
+
+[[hose]]  # boom_root_hose_l_2
+from = "house"
+at = [-0.0604, 0.4228, -0.2649]
+out = [0, 0.8619, 0.507]
+to = "boom"
+to_at = [0.2333, 0.3104, -0.1434]
+to_out = [-0.0995, -0.4572, -0.8838]
+length = 1.309
+radius = 0.02
+
+[[hose]]  # boom_ram_hose_l_0
+from = "house"
+at = [-0.0813, 0.3574, 0.7644]
+out = [-0, 0.8539, 0.5205]
+to = "boom_barrel_l"
+to_at = [-0.2732, -0.1524, 0.62]
+to_out = [-0, 0, -1]
+length = 0.905
+radius = 0.0263
+guard = true
+guard_color = [0.55, 0.56, 0.58]
+
+[[hose]]  # boom_ram_hose_l_1
+from = "house"
+at = [-0.1654, 0.3574, 0.7644]
+out = [-0, 0.8539, 0.5205]
+to = "boom_barrel_l"
+to_at = [-0.3731, -0.1524, 0.62]
+to_out = [-0, 0, -1]
+length = 1.056
+radius = 0.0263
+guard = true
+guard_color = [0.55, 0.56, 0.58]
+
+[[hose]]  # stick_ram_feed_l
+from = "boom"
+at = [0.1469, 1.3746, 3.279]
+out = [-0.5077, 0.4147, 0.7552]
+to = "stick_barrel"
+to_at = [0.1505, 0.0098, 0.2522]
+to_out = [0.9285, 0.3714, -0]
+length = 0.447
+radius = 0.0168
+
+[[hose]]  # boom_root_hose_r_0
+from = "house"
+at = [-0.265, 0.4228, -0.2649]
+out = [0, 0.8619, 0.507]
+to = "boom"
+to_at = [-0.1703, 0.3104, -0.1434]
+to_out = [0.0995, -0.4572, -0.8838]
+length = 1.315
+radius = 0.02
+
+[[hose]]  # boom_root_hose_r_1
+from = "house"
+at = [-0.3255, 0.4228, -0.2649]
+out = [0, 0.8619, 0.507]
+to = "boom"
+to_at = [-0.2018, 0.3104, -0.1434]
+to_out = [0.0995, -0.4572, -0.8838]
+length = 1.312
+radius = 0.02
+
+[[hose]]  # boom_root_hose_r_2
+from = "house"
+at = [-0.3859, 0.4228, -0.2649]
+out = [0, 0.8619, 0.507]
+to = "boom"
+to_at = [-0.2333, 0.3104, -0.1434]
+to_out = [0.0995, -0.4572, -0.8838]
+length = 1.309
+radius = 0.02
+
+[[hose]]  # boom_ram_hose_r_0
+from = "house"
+at = [-0.3651, 0.3574, 0.7644]
+out = [-0, 0.8539, 0.5205]
+to = "boom_barrel_r"
+to_at = [0.2732, -0.1524, 0.62]
+to_out = [0, 0, -1]
+length = 0.905
+radius = 0.0263
+guard = true
+guard_color = [0.55, 0.56, 0.58]
+
+[[hose]]  # boom_ram_hose_r_1
+from = "house"
+at = [-0.281, 0.3574, 0.7644]
+out = [-0, 0.8539, 0.5205]
+to = "boom_barrel_r"
+to_at = [0.3731, -0.1524, 0.62]
+to_out = [0, 0, -1]
+length = 1.056
+radius = 0.0263
+guard = true
+guard_color = [0.55, 0.56, 0.58]
+
+[[hose]]  # stick_ram_feed_r
+from = "boom"
+at = [-0.1469, 1.3746, 3.279]
+out = [0.5077, 0.4147, 0.7552]
+to = "stick_barrel"
+to_at = [-0.1505, 0.0098, 0.2522]
+to_out = [-0.9285, 0.3714, -0]
+length = 0.447
+radius = 0.0168
+
+[[engine_voice]]
+name = "engine_voice"
+engine = "engine"                      # heard at the engine's revs and state, at the load the render script hears: the drive's and the pinned bucket's cut
+gain = 0.25                            # [excavator], the dozer's C7.1 model on the excavator's own loops; every figure not named the model's default
+load_lift = 0.45
+samples = [{ file = "engine_excavator_1.wav", rpm = 1000 }, { file = "engine_excavator_2.wav", rpm = 1473, at_rpm = 1500 }, { file = "engine_excavator_3.wav", rpm = 1745 }]
+sample_gain = 1.57
+sample_load_db = 3.0
+start = { file = "excavator_start.wav", gain = 1.6, fade_s = 0.5 }   # [tools.excavator] start, start_gain and start_fade_s, played whole in place of the starter
+
+# The relief valve's hiss off the pump's stall, and no whine: the game's excavator's whine follows its rams' pressure,
+# which a `[[pump]]` does not export, so the item has none (notes/mods/examples.md).
+[[pump_voice]]
+pump = "pump"
+whine = false
+relief = { file = "relief_valve_hiss.wav", gain = 1.0, pitch = 1.0 }   # [hydraulic] relief; [tools.excavator] relief_gain and relief_pitch
+
+# The belts' hits a link of travel, [rolling] clank_link_m, every crawler's, and the one bed by speed: [tracks.excavator].
+[[track_voice]]
+speeds = { left = "drive.left_speed", right = "drive.right_speed" }
+hits = ["excavator_track_hit_1.wav", "excavator_track_hit_2.wav", "excavator_track_hit_3.wav", "excavator_track_hit_4.wav", "excavator_track_hit_5.wav", "excavator_track_hit_6.wav", "excavator_track_hit_7.wav", "excavator_track_hit_8.wav", "excavator_track_hit_9.wav", "excavator_track_hit_10.wav", "excavator_track_hit_11.wav", "excavator_track_hit_12.wav", "excavator_track_hit_13.wav", "excavator_track_hit_14.wav", "excavator_track_hit_15.wav", "excavator_track_hit_16.wav", "excavator_track_hit_17.wav", "excavator_track_hit_18.wav", "excavator_track_hit_19.wav", "excavator_track_hit_20.wav", "excavator_track_hit_21.wav", "excavator_track_hit_22.wav", "excavator_track_hit_23.wav", "excavator_track_hit_24.wav"]
+beds = [{ file = "excavator_track_bed_1.wav", speed = 1.5 }]
+hit_gain = 1.0
+bed_gain = 2.0
+bed_stretch = 1.25
+full_speed = 1.5
+pick_spread = 0.35
+pitch_spread = 0.075
+level_spread_db = 2.0
+asphalt_hz = 20000
+dirt_hz = 5000
+grass_hz = 4500
+gravel_hz = 8000
+mud_hz = 2500
+snow_hz = 3000
+asphalt_gain = 2.0
+gravel_gain = 1.4
+
+# The arm klonking on its pins: [tools.excavator] bucket_clonks, softest first, bucket_clonk_gain, bucket_clonk_pitch and
+# bucket_clonk_spread, and land_rattle_s, the rattle a landing's klonk is followed by. bangs: another machine banging the
+# boom, the stick or the thumb rings this klonk, from bang_from to bang_hard m/s ([tools.excavator] bang_from and
+# bang_hard), as the game's excavator's arm, and the mixer's crash klonk leaves those bangs; a bang on the bucket the
+# coupler pins rings it too. slams: the pinned bucket knocking into the ground or a rock, [tools.excavator]
+# bucket_slams, the same nine takes, bucket_slam_gain, bucket_slam_pitch, bucket_hit_from, bucket_hit_hard and, muted on
+# soft ground, bucket_slam_soft_gain and bucket_slam_soft_hz.
+[[klonk]]
+name = "klonk"
+files = ["excavator_klonk_3.wav", "excavator_klonk_8.wav", "excavator_klonk_7.wav", "excavator_klonk_1.wav", "excavator_klonk_6.wav", "excavator_klonk_2.wav", "excavator_klonk_4.wav", "excavator_klonk_on_hard.wav", "excavator_klonk_5.wav"]
+gain = 1.5
+pitch = 0.2
+spread = 0.35
+rattle_s = 0.12
+bangs = ["boom", "stick", "thumb"]
+bang_from = 0.2
+bang_hard = 1.5
+slams = ["excavator_klonk_3.wav", "excavator_klonk_8.wav", "excavator_klonk_7.wav", "excavator_klonk_1.wav", "excavator_klonk_6.wav", "excavator_klonk_2.wav", "excavator_klonk_4.wav", "excavator_klonk_on_hard.wav", "excavator_klonk_5.wav"]
+slam_gain = 3.0
+slam_pitch = 0.2
+hit_from = 0.7
+hit_hard = 2.0
+slam_soft_gain = 0.4
+slam_soft_hz = 1000.0
+
+# The horn while the horn control is held, a press of it at least [horn] tap_s: [horn] take 2 and its release_s,
+# [horn.excavator] pitch.
+[[horn]]
+control = "horn"
+file = "horn_2.wav"
+release_s = 3.71
+pitch = 0.972

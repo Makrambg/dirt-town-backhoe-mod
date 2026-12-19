@@ -4,6 +4,7 @@ Run with Blender in background mode. The pivots and component selections below
 are measured against the original GLB, before its Sketchfab display transform.
 """
 
+import argparse
 from collections import Counter
 from hashlib import sha256
 from math import hypot, sqrt
@@ -14,13 +15,25 @@ sys.path.insert(0,str(Path(__file__).parent))
 from inspect_glb import connected
 from model_textures import source_images
 
-source, output, packer = map(Path,sys.argv[sys.argv.index('--')+1:])
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('source',type=Path)
+parser.add_argument('output',type=Path)
+parser.add_argument('packer',type=Path)
+parser.add_argument('--sideshift',type=Path,metavar='V30_MESH',
+                    help='export a sideshift variant retaining v30 front loader and wheel geometry')
+arguments = parser.parse_args(sys.argv[sys.argv.index('--')+1:])
+source, output, packer = arguments.source, arguments.output, arguments.packer
+sideshift = arguments.sideshift
 sys.path.insert(0,str(packer))
-from build_loader_graphics import BAKED, DARK, GLASS, STEEL, Part, add, pack
+from build_loader_graphics import BAKED, DARK, GLASS, PAINT, STEEL, Part, add, pack
 
 
 from rig_geometry import (BAR, BOOM_BASE, BOOM_EYE, BOOM_WEB, COMPONENTS, CYLINDERS, LEVEL_PIN,
                           PARENTS, PIVOTS, REAR_BASE, SWING_RAMS, add_linkages, bucket_frame)
+
+if sideshift:
+    from sideshift_geometry import (CARRIAGE_COMPONENTS, REMOVED_COMPONENTS, SIDESHIFT_SWING_RAMS,
+                                    build_rear_frame, fit_kingpost_adapter, reuse_v30_parts)
 
 WHEELS = {
     'wheel_fr': ((-.942,.55,1.240),(.49,1.24),.474,.525),
@@ -83,15 +96,21 @@ def transform_point(point, name, component):
 
 def add_cylinders(parts):
     rows=[]
-    for label,parent,child,base,end,length,radius in CYLINDERS:
+    cylinders = (*CYLINDERS[:-len(SWING_RAMS)], *SIDESHIFT_SWING_RAMS) if sideshift else CYLINDERS
+    for label,parent,child,base,end,length,radius in cylinders:
         # A pinned ram reads its own parent transforms after rocker_link.
         # Both meshes point down local +Z, with their origins at the eyes.
         barrel=Part(label+'_barrel',base,parent)
         rod=Part(label+'_shaft',end,child)
-        barrel.tube(base,add(base,(0,0,length)),radius,DARK)
+        sideshift_swing = sideshift and child == 'swing_post'
+        barrel.tube(base,add(base,(0,0,length)),radius,PAINT if sideshift_swing else DARK)
         barrel.tube(add(base,(0,0,length-.055)),add(base,(0,0,length)),radius*1.14,STEEL)
         rod.tube(end,add(end,(0,0,length)),radius*.50,STEEL)
-        rod.tube(add(end,(-radius,0,0)),add(end,(radius,0,0)),radius*.88,DARK)
+        if sideshift_swing:
+            # across='y' aligns the pinned mesh's local X with vertical.
+            rod.tube(add(end,(-.041,0,0)),add(end,(.041,0,0)),radius*.78,PAINT)
+        else:
+            rod.tube(add(end,(-radius,0,0)),add(end,(radius,0,0)),radius*.88,DARK)
         parts.extend((barrel,rod))
         across='y' if child=='swing_post' else 'x'
         rows.append(f'[[pinned_ram]]\nbarrel = "{barrel.name}"\nrod = "{rod.name}"\nacross = "{across}"')
@@ -126,6 +145,7 @@ def main():
     if max(c[0] for c in rgba)<.01:
         raise ValueError('The GLB base color could not be read.')
     parts={name:Part(name,pos,PARENTS.get(name)) for name,pos in PIVOTS.items()}
+    carriage = Part('sideshift_carriage', PIVOTS['swing_post'], 'body') if sideshift else None
     link_rows=list(add_linkages(parts,Part))
     parts.update({name:Part(name,v[0]) for name,v in WHEELS.items()})
     # Keep the source shovel as a separate single-body native bucket.
@@ -136,7 +156,13 @@ def main():
         part=component_part(i,lo,hi)
         if part is None:
             continue
-        target=bucket if part=='front_bucket' else parts[part]
+        if sideshift and (i in REMOVED_COMPONENTS or part in ('stabilizer_l', 'stabilizer_r')):
+            continue
+        on_carriage = sideshift and i in CARRIAGE_COMPONENTS
+        if on_carriage:
+            part, target = carriage.name, carriage
+        else:
+            target = bucket if part=='front_bucket' else parts[part]
         is_window=False
         if part=='body' and lo[1]>145 and hi[1]>205 and hi[1]<278 and lo[2]>-146 and hi[2]<30:
             samples={v for t in faces for v in t}
@@ -157,6 +183,8 @@ def main():
                 if part=='front_bucket':
                     pos=tuple(v-o for v,o in zip(pos,PIVOTS['bracket']))
                 n=normals[index]
+                if on_carriage:
+                    pos, n = fit_kingpost_adapter(i, pos, n)
                 if part in ('backhoe_bucket','bucket_teeth'):
                     n=bucket_frame(n,(0,0,0))
                 length=sqrt(sum(v*v for v in n))
@@ -176,7 +204,8 @@ def main():
     for x in (-.35,.35):
         carrier.beam(add(at,(x,0,0)),add(BAR,(x,0,0)),.035,.058,DARK)
     post=parts['swing_post']
-    swing_mounts(parts['body'],post)
+    if not sideshift:
+        swing_mounts(parts['body'],post)
     post.tube(add(BOOM_BASE,(-.10,0,0)),add(BOOM_BASE,(.10,0,0)),.046,STEEL)
     post.box(add(BOOM_BASE,(0,0,.045)),(.07,.08,.07),DARK)
     boom=parts['backhoe_boom']
@@ -200,9 +229,20 @@ def main():
     rig=[f'[[road_wheel]]\npart = "wheel_{wheel}"\nwheel = {i}' for i,wheel in enumerate(('fr','fl','rr','rl'))]
     rig.extend(link_rows)
     rig.extend(add_cylinders(vehicle))
-    pack(output/'jcb_3cx.mesh',vehicle)
-    pack(output/'jcb_3cx_shovel.mesh',[bucket])
-    (output/'jcb_3cx_rig.toml').write_text('\n\n'.join(rig)+'\n',encoding='utf-8')
+    if sideshift:
+        reuse_v30_parts(vehicle, sideshift)
+        expected = sum(len(components[i]) for i in CARRIAGE_COMPONENTS)
+        if len(carriage.faces[BAKED]) != expected:
+            raise ValueError('The source kingpost base was not fully transferred.')
+        rig.append(build_rear_frame(vehicle, carriage))
+        from sideshift_finish import finish_sideshift
+        finish_sideshift(vehicle)
+        stem = 'jcb_3cx_sideshift'
+    else:
+        stem = 'jcb_3cx'
+        pack(output/'jcb_3cx_shovel.mesh',[bucket])
+    pack(output/f'{stem}.mesh',vehicle)
+    (output/f'{stem}_rig.toml').write_text('\n\n'.join(rig)+'\n',encoding='utf-8')
     print('GLB SHA-256:',digest)
     for key,n in count.items():
         print(*key,n)

@@ -14,7 +14,7 @@ The main Codex chat is the lead. Take requests and follow-ups from the user, own
 
 - Apply `$dirttown-mods` to native machine and attachment work. Its references cover new mods, existing mods, and the 3CX build. Use the game guide and examples that match the target build when adding schema fields or Luau APIs.
 - In the 3CX project, edit sources under `scripts/jcb_3cx/` and regenerate the applicable contents of `jcb_3cx_loader/`. Use `work/` for scratch output, `dist/` for requested distributable ZIPs, and keep the original GLB and CC0 template available as build inputs.
-- Preserve existing mod and item IDs and asset credits when updating a release. Review old-save compatibility when changing body or joint topology or attachment behavior. Keep the game installation, save files, and Workshop publishing outside local build work unless the user requests those actions.
+- Preserve existing mod and item IDs and asset credits when updating a release. Review old-save compatibility when changing body or joint topology or attachment behavior. After a 3CX package change passes its offline checks, back up the previous local mod, install the new package into Dirt Town's local mods folder, and verify the installed files against the package. Keep the Steam game installation, save files, and Workshop publishing outside local mod work unless the user requests those actions.
 - Record offline checks, any preview, and live game results as distinct evidence. When a live check remains pending, give the exact in-game steps needed to verify it.
 
 If you are a subagent, follow the assignment from the lead and the project workflow above. Send evidence back to the lead and leave coordination to the main chat.

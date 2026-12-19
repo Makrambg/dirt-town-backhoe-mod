@@ -1,0 +1,12 @@
+# The game's tipping trailer as a mod: one item, its file tipping_trailer.toml, the game's own model and far copy beside
+# it, and its own rig.
+
+format = 2
+id = "tipping_trailer"
+name = "Tipping trailer"
+author = "Dirt Town"
+version = 1
+
+[[item]]
+id = "tipping_trailer"
+file = "tipping_trailer.toml"

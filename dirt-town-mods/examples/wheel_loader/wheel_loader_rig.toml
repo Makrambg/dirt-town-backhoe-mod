@@ -1,0 +1,83 @@
+# The large wheel loader's rig (notes/mods/format.md's "The model"): what of large_loader.mesh the draw poses off the
+# machine rather than at its bind, as the game's `Loader::meshDraws` poses it. The item hands it, in the world, the frames
+# 0 the front half's body and 1 the rear half's, each its own frame; the hubs 0 to 3, right before left from the front,
+# with their drawn spins; and the angle 0, the rear axle's roll. The two halves, the arm and the coupler are drawn by their
+# bodies' parts.
+
+# The four wheels at their hubs as the game's loader draws them, in the hub's own basis.
+[[road_wheel]]
+part = "wheel_fr"
+wheel = 0
+half_turn = false
+
+[[road_wheel]]
+part = "wheel_fl"
+wheel = 1
+half_turn = false
+
+[[road_wheel]]
+part = "wheel_rr"
+wheel = 2
+half_turn = false
+
+[[road_wheel]]
+part = "wheel_rl"
+wheel = 3
+half_turn = false
+
+# The rear axle on its pin over the hubs, `[wheels] axle_y` on the rear axle's line, rolled about the rear half's +z.
+[[beam]]
+part = "rear_axle"
+frame = 1
+at = [0.0, -0.2981, -0.88]
+axis = [0.0, 0.0, 1.0]
+angle = 0
+
+# Each cylinder's halves at their pins, the barrel and the rod each looking at the other's, the front half's up theirs
+# whichever half the pin is on, as `loaderLookAts` lays them.
+[[pinned_ram]]
+barrel = "lift_barrel_l"
+rod = "lift_rod_l"
+frame = 0
+
+[[pinned_ram]]
+barrel = "lift_barrel_r"
+rod = "lift_rod_r"
+frame = 0
+
+[[pinned_ram]]
+barrel = "tilt_barrel"
+rod = "tilt_rod"
+frame = 0
+
+[[pinned_ram]]
+barrel = "steer_barrel_l"
+rod = "steer_rod_l"
+frame = 0
+
+[[pinned_ram]]
+barrel = "steer_barrel_r"
+rod = "steer_rod_r"
+frame = 0
+
+# The driveshaft across the waist, turned by the right rear wheel's drawn spin geared up `[mesh] driveshaft_turns`.
+[[driveshaft]]
+stubs = ["drive_stub_rear", "drive_stub_front"]
+tube = "drive_tube"
+slip = "drive_slip"
+wheel = 2
+ratio = 4.0
+frame = 0
+
+# The TP linkage on the arm, solved from where the coupler holds the bucket's lug pin; its links turn about the front
+# half's x.
+[[tp_linkage]]
+arm = "arm"
+lug = "tp_lug"
+crank = "tp_crank"
+link = "tp_link"
+dogbone = "tp_dogbone"
+dog_front = "tp_dog_front"
+dog_lug = "tp_dog_lug"
+guide = "tp_guide"
+frame = 0

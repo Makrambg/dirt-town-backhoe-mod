@@ -1,0 +1,681 @@
+# Staged by tools/mod_stage.py from data/machines/excavator_rig.toml with the rows of tests/as/rows/crawler_excavator_rig.toml after it.
+# The track rig dig poses off the sim (notes/excavator.md): the closed shoe path as [z, y] in the base frame, each shoe by its phase along it, each wheel by its radius. Written by build.py.
+[path]
+points = [[-1.9716, 0.0395], [-1.7641, 0.0395], [-1.5565, 0.0395], [-1.3490, 0.0395], [-1.1415, 0.0395], [-0.9339, 0.0395], [-0.7264, 0.0395], [-0.5188, 0.0395], [-0.3113, 0.0395], [-0.1038, 0.0395], [0.1038, 0.0395], [0.3113, 0.0395], [0.5188, 0.0395], [0.7264, 0.0395], [0.9339, 0.0395], [1.1415, 0.0395], [1.3490, 0.0395], [1.5565, 0.0395], [1.7641, 0.0395], [1.9716, 0.0395], [2.1681, 0.0922], [2.3119, 0.2360], [2.3645, 0.4325], [2.3119, 0.6289], [2.1681, 0.7727], [1.9716, 0.8254], [1.7644, 0.8430], [1.5572, 0.8606], [1.3500, 0.8782], [1.1429, 0.8958], [0.9357, 0.9134], [0.7285, 0.9310], [0.5212, 0.9463], [0.3133, 0.9463], [0.1053, 0.9463], [-0.1026, 0.9463], [-0.3105, 0.9463], [-0.5184, 0.9448], [-0.7260, 0.9331], [-0.9336, 0.9213], [-1.1412, 0.9096], [-1.3488, 0.8978], [-1.5564, 0.8861], [-1.7640, 0.8743], [-1.9716, 0.8626], [-2.1774, 0.8074], [-2.3280, 0.6568], [-2.3831, 0.4511], [-2.3280, 0.2453], [-2.1774, 0.0947]]
+length = 10.392256
+
+[[track]]
+node = "shoe_l_00"
+side = 1
+phase_m = 0.000000
+
+[[track]]
+node = "shoe_l_01"
+side = 1
+phase_m = 0.207537
+
+[[track]]
+node = "shoe_l_02"
+side = 1
+phase_m = 0.415074
+
+[[track]]
+node = "shoe_l_03"
+side = 1
+phase_m = 0.622611
+
+[[track]]
+node = "shoe_l_04"
+side = 1
+phase_m = 0.830147
+
+[[track]]
+node = "shoe_l_05"
+side = 1
+phase_m = 1.037684
+
+[[track]]
+node = "shoe_l_06"
+side = 1
+phase_m = 1.245221
+
+[[track]]
+node = "shoe_l_07"
+side = 1
+phase_m = 1.452758
+
+[[track]]
+node = "shoe_l_08"
+side = 1
+phase_m = 1.660295
+
+[[track]]
+node = "shoe_l_09"
+side = 1
+phase_m = 1.867832
+
+[[track]]
+node = "shoe_l_10"
+side = 1
+phase_m = 2.075368
+
+[[track]]
+node = "shoe_l_11"
+side = 1
+phase_m = 2.282905
+
+[[track]]
+node = "shoe_l_12"
+side = 1
+phase_m = 2.490442
+
+[[track]]
+node = "shoe_l_13"
+side = 1
+phase_m = 2.697979
+
+[[track]]
+node = "shoe_l_14"
+side = 1
+phase_m = 2.905516
+
+[[track]]
+node = "shoe_l_15"
+side = 1
+phase_m = 3.113053
+
+[[track]]
+node = "shoe_l_16"
+side = 1
+phase_m = 3.320589
+
+[[track]]
+node = "shoe_l_17"
+side = 1
+phase_m = 3.528126
+
+[[track]]
+node = "shoe_l_18"
+side = 1
+phase_m = 3.735663
+
+[[track]]
+node = "shoe_l_19"
+side = 1
+phase_m = 3.943200
+
+[[track]]
+node = "shoe_l_20"
+side = 1
+phase_m = 4.146593
+
+[[track]]
+node = "shoe_l_21"
+side = 1
+phase_m = 4.349986
+
+[[track]]
+node = "shoe_l_22"
+side = 1
+phase_m = 4.553379
+
+[[track]]
+node = "shoe_l_23"
+side = 1
+phase_m = 4.756772
+
+[[track]]
+node = "shoe_l_24"
+side = 1
+phase_m = 4.960165
+
+[[track]]
+node = "shoe_l_25"
+side = 1
+phase_m = 5.163558
+
+[[track]]
+node = "shoe_l_26"
+side = 1
+phase_m = 5.371489
+
+[[track]]
+node = "shoe_l_27"
+side = 1
+phase_m = 5.579420
+
+[[track]]
+node = "shoe_l_28"
+side = 1
+phase_m = 5.787352
+
+[[track]]
+node = "shoe_l_29"
+side = 1
+phase_m = 5.995283
+
+[[track]]
+node = "shoe_l_30"
+side = 1
+phase_m = 6.203214
+
+[[track]]
+node = "shoe_l_31"
+side = 1
+phase_m = 6.411145
+
+[[track]]
+node = "shoe_l_32"
+side = 1
+phase_m = 6.618991
+
+[[track]]
+node = "shoe_l_33"
+side = 1
+phase_m = 6.826922
+
+[[track]]
+node = "shoe_l_34"
+side = 1
+phase_m = 7.034853
+
+[[track]]
+node = "shoe_l_35"
+side = 1
+phase_m = 7.242785
+
+[[track]]
+node = "shoe_l_36"
+side = 1
+phase_m = 7.450716
+
+[[track]]
+node = "shoe_l_37"
+side = 1
+phase_m = 7.658611
+
+[[track]]
+node = "shoe_l_38"
+side = 1
+phase_m = 7.866543
+
+[[track]]
+node = "shoe_l_39"
+side = 1
+phase_m = 8.074474
+
+[[track]]
+node = "shoe_l_40"
+side = 1
+phase_m = 8.282405
+
+[[track]]
+node = "shoe_l_41"
+side = 1
+phase_m = 8.490336
+
+[[track]]
+node = "shoe_l_42"
+side = 1
+phase_m = 8.698268
+
+[[track]]
+node = "shoe_l_43"
+side = 1
+phase_m = 8.906199
+
+[[track]]
+node = "shoe_l_44"
+side = 1
+phase_m = 9.114130
+
+[[track]]
+node = "shoe_l_45"
+side = 1
+phase_m = 9.327151
+
+[[track]]
+node = "shoe_l_46"
+side = 1
+phase_m = 9.540172
+
+[[track]]
+node = "shoe_l_47"
+side = 1
+phase_m = 9.753193
+
+[[track]]
+node = "shoe_l_48"
+side = 1
+phase_m = 9.966214
+
+[[track]]
+node = "shoe_l_49"
+side = 1
+phase_m = 10.179235
+
+[[track]]
+node = "shoe_r_00"
+side = -1
+phase_m = 0.000000
+
+[[track]]
+node = "shoe_r_01"
+side = -1
+phase_m = 0.207537
+
+[[track]]
+node = "shoe_r_02"
+side = -1
+phase_m = 0.415074
+
+[[track]]
+node = "shoe_r_03"
+side = -1
+phase_m = 0.622611
+
+[[track]]
+node = "shoe_r_04"
+side = -1
+phase_m = 0.830147
+
+[[track]]
+node = "shoe_r_05"
+side = -1
+phase_m = 1.037684
+
+[[track]]
+node = "shoe_r_06"
+side = -1
+phase_m = 1.245221
+
+[[track]]
+node = "shoe_r_07"
+side = -1
+phase_m = 1.452758
+
+[[track]]
+node = "shoe_r_08"
+side = -1
+phase_m = 1.660295
+
+[[track]]
+node = "shoe_r_09"
+side = -1
+phase_m = 1.867832
+
+[[track]]
+node = "shoe_r_10"
+side = -1
+phase_m = 2.075368
+
+[[track]]
+node = "shoe_r_11"
+side = -1
+phase_m = 2.282905
+
+[[track]]
+node = "shoe_r_12"
+side = -1
+phase_m = 2.490442
+
+[[track]]
+node = "shoe_r_13"
+side = -1
+phase_m = 2.697979
+
+[[track]]
+node = "shoe_r_14"
+side = -1
+phase_m = 2.905516
+
+[[track]]
+node = "shoe_r_15"
+side = -1
+phase_m = 3.113053
+
+[[track]]
+node = "shoe_r_16"
+side = -1
+phase_m = 3.320589
+
+[[track]]
+node = "shoe_r_17"
+side = -1
+phase_m = 3.528126
+
+[[track]]
+node = "shoe_r_18"
+side = -1
+phase_m = 3.735663
+
+[[track]]
+node = "shoe_r_19"
+side = -1
+phase_m = 3.943200
+
+[[track]]
+node = "shoe_r_20"
+side = -1
+phase_m = 4.146593
+
+[[track]]
+node = "shoe_r_21"
+side = -1
+phase_m = 4.349986
+
+[[track]]
+node = "shoe_r_22"
+side = -1
+phase_m = 4.553379
+
+[[track]]
+node = "shoe_r_23"
+side = -1
+phase_m = 4.756772
+
+[[track]]
+node = "shoe_r_24"
+side = -1
+phase_m = 4.960165
+
+[[track]]
+node = "shoe_r_25"
+side = -1
+phase_m = 5.163558
+
+[[track]]
+node = "shoe_r_26"
+side = -1
+phase_m = 5.371489
+
+[[track]]
+node = "shoe_r_27"
+side = -1
+phase_m = 5.579420
+
+[[track]]
+node = "shoe_r_28"
+side = -1
+phase_m = 5.787352
+
+[[track]]
+node = "shoe_r_29"
+side = -1
+phase_m = 5.995283
+
+[[track]]
+node = "shoe_r_30"
+side = -1
+phase_m = 6.203214
+
+[[track]]
+node = "shoe_r_31"
+side = -1
+phase_m = 6.411145
+
+[[track]]
+node = "shoe_r_32"
+side = -1
+phase_m = 6.618991
+
+[[track]]
+node = "shoe_r_33"
+side = -1
+phase_m = 6.826922
+
+[[track]]
+node = "shoe_r_34"
+side = -1
+phase_m = 7.034853
+
+[[track]]
+node = "shoe_r_35"
+side = -1
+phase_m = 7.242785
+
+[[track]]
+node = "shoe_r_36"
+side = -1
+phase_m = 7.450716
+
+[[track]]
+node = "shoe_r_37"
+side = -1
+phase_m = 7.658611
+
+[[track]]
+node = "shoe_r_38"
+side = -1
+phase_m = 7.866543
+
+[[track]]
+node = "shoe_r_39"
+side = -1
+phase_m = 8.074474
+
+[[track]]
+node = "shoe_r_40"
+side = -1
+phase_m = 8.282405
+
+[[track]]
+node = "shoe_r_41"
+side = -1
+phase_m = 8.490336
+
+[[track]]
+node = "shoe_r_42"
+side = -1
+phase_m = 8.698268
+
+[[track]]
+node = "shoe_r_43"
+side = -1
+phase_m = 8.906199
+
+[[track]]
+node = "shoe_r_44"
+side = -1
+phase_m = 9.114130
+
+[[track]]
+node = "shoe_r_45"
+side = -1
+phase_m = 9.327151
+
+[[track]]
+node = "shoe_r_46"
+side = -1
+phase_m = 9.540172
+
+[[track]]
+node = "shoe_r_47"
+side = -1
+phase_m = 9.753193
+
+[[track]]
+node = "shoe_r_48"
+side = -1
+phase_m = 9.966214
+
+[[track]]
+node = "shoe_r_49"
+side = -1
+phase_m = 10.179235
+
+[[wheel]]
+node = "wheel_l_00"
+side = 1
+radius_m = 0.3534
+
+[[wheel]]
+node = "wheel_l_01"
+side = 1
+radius_m = 0.3720
+
+[[wheel]]
+node = "wheel_l_02"
+side = 1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_l_03"
+side = 1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_l_04"
+side = 1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_l_05"
+side = 1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_l_06"
+side = 1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_l_07"
+side = 1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_l_08"
+side = 1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_l_09"
+side = 1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_l_10"
+side = 1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_l_11"
+side = 1
+radius_m = 0.1116
+
+[[wheel]]
+node = "wheel_l_12"
+side = 1
+radius_m = 0.1116
+
+[[wheel]]
+node = "wheel_r_00"
+side = -1
+radius_m = 0.3534
+
+[[wheel]]
+node = "wheel_r_01"
+side = -1
+radius_m = 0.3720
+
+[[wheel]]
+node = "wheel_r_02"
+side = -1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_r_03"
+side = -1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_r_04"
+side = -1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_r_05"
+side = -1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_r_06"
+side = -1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_r_07"
+side = -1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_r_08"
+side = -1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_r_09"
+side = -1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_r_10"
+side = -1
+radius_m = 0.1302
+
+[[wheel]]
+node = "wheel_r_11"
+side = -1
+radius_m = 0.1116
+
+[[wheel]]
+node = "wheel_r_12"
+side = -1
+radius_m = 0.1116
+
+# The crawler excavator's own rig rows, which tools/mod_stage.py stages after the game's data/machines/excavator_rig.toml
+# into mods/crawler_excavator/crawler_excavator_rig.toml (tests/as/crawler_excavator.toml's [with_rows]): the arm's
+# linkage, which the game's Excavator::draws poses in code, so the game's rig has no rows for it. Edit these rows in
+# tests/as/rows/crawler_excavator_rig.toml, never in mods/crawler_excavator/crawler_excavator_rig.toml, and run
+# tools/mod_stage.py; the file sits in a folder under tests/as so that neither that tool nor tools/test.py --as takes it
+# for an item's descriptor.
+
+# The bucket's rocker on its pivot in the stick and its link from the rocker's free pin to the coupler's link pin,
+# solved in the stick's plane as Excavator::draws solves them. `lug` is the link pin on the coupler, [y, z], the game's
+# [arm] bucket_lug, which data/machines/excavator.toml writes [z, y] as [0.0565, 0.6215]; `length` is its [arm]
+# link_length. The bucket's rod hangs from the rocker, so this row poses it before the rams.
+[[rocker_link]]
+rocker = "rocker"
+link = "bucket_link"
+carrier = "coupler"
+lug = [0.6215, 0.0565]
+length = 0.5794
+
+# The five cylinders, each half at its own pin looking at the other's, rolled to an up square to the pins' line and to
+# the barrel's parent's x, the pins' axis, as Excavator::draws rolls them, so the boom's rams past upright at 58 degrees
+# of raise keep their roll.
+[[pinned_ram]]
+barrel = "boom_barrel_l"
+rod = "boom_rod_l"
+across = "x"
+
+[[pinned_ram]]
+barrel = "boom_barrel_r"
+rod = "boom_rod_r"
+across = "x"
+
+[[pinned_ram]]
+barrel = "stick_barrel"
+rod = "stick_rod"
+across = "x"
+
+[[pinned_ram]]
+barrel = "bucket_barrel"
+rod = "bucket_rod"
+across = "x"
+
+[[pinned_ram]]
+barrel = "thumb_barrel"
+rod = "thumb_rod"
+across = "x"

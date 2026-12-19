@@ -1,0 +1,12 @@
+# The game's crawler dozer as a mod: one item, its file crawler_dozer.toml, the game's own model, walk surface, far copy,
+# rig, picture and recordings beside it, and its three scripts.
+
+format = 2
+id = "crawler_dozer"
+name = "Crawler dozer"
+author = "Dirt Town"
+version = 1
+
+[[item]]
+id = "crawler_dozer"
+file = "crawler_dozer.toml"

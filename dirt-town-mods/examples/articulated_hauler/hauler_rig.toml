@@ -1,0 +1,100 @@
+# The articulated hauler's rig (notes/hauler.md's "The asset", notes/mods/format.md's "The model"): what of hauler.mesh
+# the draw poses off the machine rather than at its bind. `Hauler::draws` hands it, in the world, the frames 0 the tractor
+# at the ground under the hitch (the model's own frame), 1 the trailer there, 2 the bed's body at the tip hinge, 3 the
+# trailer frame's body at its chassis box's centre and 4 the tailgate (`Tailgate::xf`); the hubs `drawnWheel` 0 to 5,
+# right before left from the front; the angles 0 and 1, the right and left beams' turns about +x; the lines 0 and 1, the
+# gate's two chains; and word 0, set while the gate is off. The cab's movers it poses itself.
+
+# The two halves, each a root at the ground under the hitch, the bed on its body and the gate where it swings, hidden
+# with what hangs from it while it is off.
+[[posed]]
+part = "front"
+frame = 0
+
+[[posed]]
+part = "rear"
+frame = 1
+
+[[posed]]
+part = "bed"
+frame = 2
+
+[[posed]]
+part = "tailgate"
+frame = 4
+hide = 0
+
+[[road_wheel]]
+part = "wheel_fr"
+wheel = 0
+
+[[road_wheel]]
+part = "wheel_fl"
+wheel = 1
+
+[[road_wheel]]
+part = "wheel_mr"
+wheel = 2
+
+[[road_wheel]]
+part = "wheel_ml"
+wheel = 3
+
+[[road_wheel]]
+part = "wheel_rr"
+wheel = 4
+
+[[road_wheel]]
+part = "wheel_rl"
+wheel = 5
+
+# The tandem's rigid axles, each between its right and left hubs, rolling with the trailer frame.
+[[rigid_axle]]
+part = "axle_m"
+wheels = [2, 3]
+frame = 3
+
+[[rigid_axle]]
+part = "axle_r"
+wheels = [4, 5]
+frame = 3
+
+# The walking beams on their trunnions, hauler.toml's `[bogie] x` and `y` at the middle of `[wheels] mid_axle_z` and
+# `rear_axle_z`, in the trailer frame's body.
+[[beam]]
+part = "bogie_r"
+frame = 3
+at = [-0.62, -0.43, -0.5]
+axis = [1.0, 0.0, 0.0]
+angle = 0
+
+[[beam]]
+part = "bogie_l"
+frame = 3
+at = [0.62, -0.43, -0.5]
+axis = [1.0, 0.0, 0.0]
+angle = 1
+
+# The tip rams, a barrel on the bed's pin, a rod on the frame's and a sleeve half way, up the trailer frame's up.
+[[pinned_ram]]
+barrel = "tip_barrel_l"
+rod = "tip_rod_l"
+sleeve = "tip_sleeve_l"
+frame = 3
+up = "y"
+
+[[pinned_ram]]
+barrel = "tip_barrel_r"
+rod = "tip_rod_r"
+sleeve = "tip_sleeve_r"
+frame = 3
+up = "y"
+
+# The gate's chains, a link a segment of each rope, `kGateChainPitch` long, across the trailer frame's +x.
+[[chain]]
+part = "chain_link"
+lines = [0, 1]
+pitch = 0.1
+frame = 3
+across = "x"
+hide = 0

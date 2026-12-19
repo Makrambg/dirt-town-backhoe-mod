@@ -1,0 +1,19 @@
+# The game's excavator as a mod: two items, the excavator, its file crawler_excavator.toml, its render script
+# crawler_excavator_render.luau, its rig crawler_excavator_rig.toml, the game's track rig with the item's rows staged by
+# tools/mod_stage.py, and the game's model, far copy, walk surface and the recordings its voices play beside it; and its
+# digging bucket, a tool its coupler and the game's excavator's pin, its file bucket.toml, drawn by the same model with
+# every part but the bucket left out (notes/mods/record/2026-12-12-excavator-plan.md).
+
+format = 2
+id = "crawler_excavator"
+name = "Crawler excavator"
+author = "Dirt Town"
+version = 1
+
+[[item]]
+id = "crawler_excavator"
+file = "crawler_excavator.toml"
+
+[[item]]
+id = "crawler_excavator_bucket"
+file = "bucket.toml"

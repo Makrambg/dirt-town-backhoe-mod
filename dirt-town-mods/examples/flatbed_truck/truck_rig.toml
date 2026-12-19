@@ -1,0 +1,21 @@
+# The flatbed truck's rig (notes/truck.md's "The wheel order", notes/mods/format.md's "The model"): what of truck.mesh
+# the draw poses off the machine rather than at its bind. The item hands it the hubs, each axle's right wheel first and
+# the front axle first, as `Truck::draws` takes its `drawnWheel` 0 to 3: wheel_fr, wheel_fl, wheel_rr, wheel_rl, each
+# turned half round about its up by the row, the steer on the front pair the hub's. Written by hand from those lines,
+# as the hauler's rig was from Hauler::draws: the game's truck has no rig file, posing its parts in code.
+
+[[road_wheel]]
+part = "wheel_fr"
+wheel = 0
+
+[[road_wheel]]
+part = "wheel_fl"
+wheel = 1
+
+[[road_wheel]]
+part = "wheel_rr"
+wheel = 2
+
+[[road_wheel]]
+part = "wheel_rl"
+wheel = 3

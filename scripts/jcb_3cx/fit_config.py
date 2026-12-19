@@ -47,8 +47,18 @@ base=re.sub(r'(?m)^radius = .*','radius = 0.55',base,count=1)
 base=re.sub(r'(?m)^width = .*','width = 0.36',base,count=1)
 base=re.sub(r'(?m)^suspension_freq = .*','suspension_freq = 2.6',base,count=1)
 base=re.sub(r'(?m)^suspension_damping = .*','suspension_damping = 0.85',base,count=1)
-block('road_drive','drive',{'engine_torque':530, 'gear_ratios':'[3.9, 2.6, 1.5]',
-                            'reverse_ratios':'[-3.9]'})
+# The native range box scales both the top speed and the effective ratio.
+range_speeds = (1.5, 3.0, 4.5, 6.0)
+max_speed = max(range_speeds)
+range_shares = [speed / max_speed for speed in range_speeds]
+base_gear = 1.95
+# Shorter reverse gearing improves uphill pull with revs below rated at the speed limit.
+reverse_gear = -2.4
+# Keep first-range wheel torque at the v19 setting (530 Nm x 3.9).
+engine_torque = 344.5
+block('road_drive', 'drive', {'max_speed': max_speed,
+                              'engine_torque': engine_torque, 'gear_ratios': str([base_gear]),
+                              'reverse_ratios': str([reverse_gear]), 'range_box': 'true'})
 base=base.replace('# Front loader quick-coupler bracket (takes stock forks/buckets/plow + [hooks] mod attachments)',
                   '# Retain the native stock bucket as the default. The matching shovel is also available.')
 
@@ -126,6 +136,7 @@ def bucket_point(x,y,z):
 
 # Split each tooth along its original axis. The shell carries the steel
 # behind the cutting tip so the whole tooth cannot pass through uncut soil.
+# Let grains hit the shanks too so the teeth have no gap at the shell lip.
 tooth_angle = BUCKET_ZERO - 103
 tooth_x = (-.282, -.09, .09, .282)
 
@@ -156,7 +167,7 @@ moving_body('backhoe_bucket',
     f'{{ profile = {profile}, width = 0.70, thickness = 0.064, at = {bucket_point(0,1,-3)}, grains = true }}',
     *(f'{{ box = [0.029, {hy}, {hz}], at = [{x}, {y}, {z}], rot_deg = [56.432679,0,0], grains = true }}'
       for x in (-.323,.323) for hy,hz,y,z in cheek_panels),
-    *(tooth_section(x, -.025, .055, 'grains = false') for x in tooth_x))
+    *(tooth_section(x, -.025, .055, 'grains = true') for x in tooth_x))
 teeth = shape(*(tooth_section(
     x, .0525, .0275, 'grains = true, mouth = true, sharpness = 0.02, bevel = 0.025'
 ) for x in tooth_x))
@@ -269,8 +280,8 @@ block('ram','ram_backhoe_swing',{'joint':'"backhoe_swing"','inertia':4800,
                                 'rate_deg':30,'relief':22000,'rise_s':.32})
 # Apply relief earlier when the working joints are driven into a load.
 block('ram','ram_backhoe_boom',{'joint':'"backhoe_pitch"','inertia':5800,'rise_s':.20,'relief':72000})
-block('ram','ram_backhoe_stick',{'inertia':1200,'rise_s':.20,'relief':56000})
-block('ram','ram_backhoe_bucket',{'inertia':80,'rise_s':.14,'relief':42000})
+block('ram','ram_backhoe_stick',{'inertia':1200,'rise_s':.20,'relief':45000})
+block('ram','ram_backhoe_bucket',{'inertia':80,'rise_s':.14,'relief':32000})
 block('seat','cab',{'eye':'[0.0, 2.22, -0.70]', 'fov_deg':84})
 block('axle','front_axle',{'y':'0.55','z':'1.240','track':'1.884'})
 block('axle','rear_axle',{'y':'0.55','z':'-0.761','track':'1.776'})
@@ -278,10 +289,111 @@ block('ram','ram_loader_lift',{'hung_reach':'2.35', 'relief':80000})
 block('ram','ram_loader_tilt',{'joint':'"loader_tilt.curl"', 'relief':55000})
 block('control','boom_swing_ctl',{'ends':'["left", "right"]','key':'"Keypad 6 / Keypad 4"'})
 block('control','bucket_ctl',{'ends':'["curl", "dump"]','key':'"Keypad 3 / Keypad 9"'})
+
+base += f"""
+[[control]]
+name = "range"
+kind = "select"
+positions = {range_shares}
+start = 0
+
+[[control]]
+name = "speed_readout"
+label = "Speed readout"
+kind = "press"
+key = "F9"
+"""
+audio_config = """
+[[control]]
+name = "backhoe_mode"
+label = "Loader / Backhoe"
+kind = "toggle"
+key = "B"
+stick = "right button 4"
+
+[[control]]
+name = "tool_vertical"
+label = "Shared joystick up / down"
+kind = "axis"
+ends = ["lower", "raise"]
+stick = "right y"
+
+[[control]]
+name = "tool_horizontal"
+label = "Shared joystick left / right"
+kind = "axis"
+ends = ["curl / swing left", "dump / swing right"]
+stick = "right x"
+
+[[engine_voice]]
+name = "diesel_sound"
+engine = "diesel"
+gain = 0.242
+load_lift = 0.45
+cylinders = 4
+strokes = 4
+ignition = "compression"
+turbo = 0
+spool_s = 0.30
+fan = 0.45
+intake = 1.8
+intake_hz = 115
+samples = [
+  { file = "jcb_work.wav", rpm = 850 },
+  { file = "jcb_mid_soft.wav", rpm = 1500, at_rpm = 1400 },
+  { file = "jcb_high.wav", rpm = 2250, at_rpm = 1800 },
+]
+sample_gain = 0.24
+sample_load_db = 18
+sample_model = 0.65
+sample_stretch = 1.15
+start = { file = "loader_start.wav", gain = 1.0 }
+
+[[pump_voice]]
+pump = "hydraulics"
+whine = false
+relief = { file = "relief_valve_hiss.wav", gain = 1.0 }
+
+[[ram_voice]]
+ram = "ram_loader_lift"
+hydraulic_raise = "hydraulic_raise.wav"
+hydraulic_lower = "hydraulic_lower.wav"
+hydraulic_gain = 0.065
+
+[[klonk]]
+name = "steel_stops"
+files = [
+  "jcb_rev_release.wav", "jcb_rev_release.wav",
+  "jcb_launch_light.wav", "jcb_launch_light.wav",
+  "jcb_hydraulic_rev.wav", "jcb_hydraulic_rev.wav",
+  "jcb_hydraulic_rev.wav", "jcb_launch_heavy.wav",
+  "jcb_launch_heavy.wav", "jcb_launch_heavy.wav",
+  "excavator_klonk_8.wav", "excavator_klonk_8.wav", "excavator_klonk_7.wav",
+  "excavator_klonk_1.wav", "excavator_klonk_2.wav", "excavator_klonk_4.wav",
+]
+gain = 0.45
+pitch = 0.0
+spread = 0.0
+"""
+voices = tomllib.loads(audio_config)
+engine_voice = voices["engine_voice"][0]
+example_audio = repo / "dirt-town-mods/examples"
+klonk_files = voices["klonk"][0]["files"]
+for source_dir, files in (
+    (Path(__file__).with_name("audio"), [sample["file"] for sample in engine_voice["samples"]]
+        + [filename for filename in klonk_files if filename.startswith("jcb_")]),
+    (example_audio / "wheel_loader", [engine_voice["start"]["file"],
+        voices["pump_voice"][0]["relief"]["file"], voices["ram_voice"][0]["hydraulic_raise"],
+        voices["ram_voice"][0]["hydraulic_lower"]]),
+    (example_audio / "crawler_excavator", [filename for filename in klonk_files if not filename.startswith("jcb_")]),
+):
+    for filename in dict.fromkeys(files):
+        (stage / filename).write_bytes((source_dir / filename).read_bytes())
+base += audio_config
 (stage/'jcb_3cx.toml').write_text(base,encoding='utf-8')
 
 manifest=(stage/'mod.toml').read_text(encoding='utf-8')
-manifest=re.sub(r'(?m)^version = [0-9]+','version = 10',manifest)
+manifest=re.sub(r'(?m)^version = [0-9]+','version = 32',manifest)
 if 'id = "jcb_3cx_shovel"' not in manifest:
     manifest+='\n[[item]]\nid = "jcb_3cx_shovel"\nfile = "jcb_3cx_shovel.toml"\n'
 (stage/'mod.toml').write_text(manifest,encoding='utf-8')

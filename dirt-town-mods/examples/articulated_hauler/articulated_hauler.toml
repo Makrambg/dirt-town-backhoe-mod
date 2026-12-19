@@ -1,0 +1,622 @@
+# The game's articulated hauler, a 6x6 dump truck, as a mod item: its bodies, joints, wheels, walking beams, engine,
+# wheel drive, steer, roll spring, pump, tip ram, container, tailgate, seat, controls, hitch, recovery points, model,
+# lamps, warning light, exhaust, wipers, key fob, driver and voices, every figure the game's own hauler's
+# (data/machines/hauler.toml in the game's source). It drives on six wheels, the tandem's on walking beams; it steers by
+# its articulation, the trailer frame rolling on its spring; its bed tips on its ram at the Bed control, carries what is
+# poured into it, sells it at a site's sale and drops it past the chain tailgate, which the forward station may take off.
+# Its cab script, articulated_hauler_cab.luau, turns the cab's wheel, levers, pedals and needles. It is heard through
+# the mixer's own voices off its voice rows. It has no step script: everything it does is its rows' units.
+#
+# One frame for every position: the item's, +x the machine's left, +y up, +z forward, its origin at the tractor's
+# chassis box centre standing 1.25 m over flat ground. A body's `origin` is where its Jolt body's frame stands in it, the
+# game's hauler's own body frames: the trailer frame's chassis box centre, hinge_front_z - hinge_rear_z behind the
+# tractor's, and the bed's tip hinge, [bed] pivot on the trailer frame.
+
+name = "Articulated hauler"
+
+[scripts]
+cab = "articulated_hauler_cab.luau"   # cab(dt, fresh), on the one game whose eye is in its cab: the wheel, levers, pedals and needles
+
+# The figures the cab script reads as tune.<name>, each the game's hauler.toml [cab] key of its name but `gate_deg`, the
+# gear lever's marks either way of the gate's middle, which Hauler::draws states.
+[tune]
+wheel_ratio = { value = 12.0, min = 0.0, max = 30.0 }        # radians the wheel turns a radian of articulation
+lever_deg = { value = 20.0, min = 0.0, max = 45.0 }          # degrees the dump lever swings at full stroke, back raising
+gate_deg = { value = 14.0, min = 0.0, max = 45.0 }           # degrees the gear lever stands at its first and last range
+pedal_deg = { value = 16.0, min = 0.0, max = 40.0 }          # degrees the throttle and the brake go down at full press
+lever_s = { value = 0.08, min = 0.01, max = 0.5 }            # s a lever or a pedal takes to follow its input
+gauge_sweep_deg = { value = 270.0, min = 0.0, max = 360.0 }  # the dials' sweep from zero to full scale
+rev_full = { value = 2500.0, min = 1000.0, max = 4000.0 }    # rpm the rev counter reads at full scale
+speed_full_kmh = { value = 60.0, min = 10.0, max = 120.0 }   # km/h the speedometer reads at full scale
+gauge_s = { value = 0.15, min = 0.01, max = 1.0 }            # s a needle takes to follow its reading
+
+# The game's hauler.mesh, far copy, walk surface and rig, copies of data/machines' files. The asset's origin is the
+# ground under the hitch, [0, -1.249959, -1.75] in the item's frame, the stand height the wheels' figures give
+# (strutStandHeight, 1.24995899 m) under the tractor's origin and [body] hinge_front_z, its axes the item's. Its colours and lists are
+# hauler.toml's [body], [paint] and [mesh]; the tyres' colour is [wheels] color below. The rig's rows pose the two halves,
+# the bed, the gate, the wheels, the axles, the beams, the rams and the chains off what the item hands them by index: the
+# frames below, 0 the tractor at the ground under the hitch, 1 the trailer frame there, 2 the bed at its tip hinge, 3 the
+# trailer frame at its origin and 4 the gate (hauler_rig.toml's own list); the hubs, each axle's right wheel first; the
+# tandem's beams' turns; the gate's two chains; and whether the gate is taken off.
+[model]
+file = "hauler.mesh"
+rig = "hauler_rig.toml"
+walk = "hauler.walk.toml"
+coarse = "hauler.coarse"
+offset = [0.0, -1.249959, -1.75]
+frames = [
+  { body = "tractor", at = [0.0, -1.249959, -1.75] },
+  { body = "trailer_frame", at = [0.0, -1.249959, -1.75] },
+  { body = "bed" },
+  { body = "trailer_frame" },
+  { tailgate = "tailgate" },
+]
+inside = ["cab_"]
+lit = ["cab_needle", "cab_dial", "cab_tell_lights"]
+see = true
+color = [0.95, 0.72, 0.18]
+trim = [0.27, 0.29, 0.30]
+
+[model.paint]
+body = [0.95, 0.72, 0.18]
+bed = [0.95, 0.72, 0.18]
+rims = [0.95, 0.72, 0.18]
+frame = [0.16, 0.17, 0.19]
+mudguards = [0.16, 0.17, 0.19]
+
+# The tractor: its chassis box, the hull it bears on, with the nose's chamfer under its front, and the fitted boxes that
+# collide; its mass and inertia the chassis and cab boxes', centred at the axle's height.
+[[body]]
+name = "tractor"
+mass = 9000                                  # [body] mass_front
+center_of_mass = [0.0, -0.2613, 0.0]         # [wheels] axle_y, where Hauler::init centres it
+inertia_box = [
+  { box = [1.0, 0.45, 1.45], at = [0.0, 0.0, 0.0] },     # [body] front_half
+  { box = [0.75, 0.70, 0.85], at = [0.0, 1.10, -0.50] }, # [body] cab_half at cab_offset
+]
+damping = { linear = 0.0, angular = 0.2 }    # Hauler::init's
+hull = true
+nose = { run = 1.0, rise = 0.45 }            # [body] front_nose
+grains = true                                # every part of it, the nose's skin too (Hauler::grainParts)
+shape = [
+  { box = [1.0, 0.45, 1.45], at = [0.0, 0.0, 0.0] },                                   # [body] front_half
+  { box = [0.74, 0.62, 0.75], at = [0.0, 1.27, -0.56] },                               # [body] front_boxes
+  { box = [0.96, 0.18, 0.539], at = [0.0, 0.697, 0.734], rot_deg = [13.1, 0.0, 0.0] },
+  { box = [1.04, 0.105, 1.395], at = [0.0, 0.555, 0.095] },
+  { box = [1.43, 0.07, 0.685], at = [0.0, 0.55, -0.415] },
+  { box = [1.05, 0.765, 0.21], at = [0.0, 0.335, -1.52] },
+  { box = [0.47, 0.30, 0.085], at = [0.0, 0.0, -1.835] },
+]
+
+# The trailer frame, its origin its chassis box centre: hinge_front_z - hinge_rear_z = -4.275 behind the tractor's.
+[[body]]
+name = "trailer_frame"
+origin = [0.0, 0.0, -4.275]
+mass = 5500                                  # [body] mass_rear
+center_of_mass = [0.0, -0.2613, -4.275]      # [wheels] axle_y
+inertia_box = [{ box = [0.55, 0.40, 2.075], at = [0.0, 0.0, -4.275] }]   # [body] rear_half
+damping = { linear = 0.0, angular = 0.2 }
+hull = true
+nose = { run = 0.8, rise = 0.35 }            # [body] rear_nose
+shape = [
+  { box = [0.55, 0.40, 2.075], at = [0.0, 0.0, -4.275] },                              # [body] rear_half
+  { box = [0.50, 0.25, 0.2875], at = [0.0, 0.20, -1.9075] },                           # [body] rear_boxes
+  { box = [0.30, 0.25, 0.11], at = [0.0, 0.70, -1.84] },
+  { box = [1.32, 0.1525, 0.13], at = [0.0, 0.1125, -2.54] },
+  { box = [0.82, 0.31, 0.1625], at = [0.0, 0.31, -6.3375] },
+]
+
+# The bed, its origin the tip hinge, [bed] pivot [0, 0.55, -2.075] on the trailer frame: a body that bears on what it
+# lies on and cuts nothing, its plates the game's hopper's. Its heights and lengths are the [bed] figures over the
+# hinge: floor_y 0.10, knee_y 0.73, rail_y 1.01, front_z 3.58, chute_z -0.45, lip_z -1.20. Its mass and centre of mass
+# are its shapes', the tailgate's two plates among them, which the gate's turn rebuilds.
+[[body]]
+name = "bed"
+origin = [0.0, 0.55, -6.35]
+mass = 3000                                  # [bed] mass, the tailgate's 800 kg in it
+inertia = "shapes"
+bears = true
+grains = true
+shape = [{ hopper = { floor_half_width = 0.70, rail_half_width = 1.30, floor_y = 0.65, knee_y = 1.28, rail_y = 1.56, front_z = -2.77, chute_z = -6.80, lip_z = -7.55, lip_rise = 0.30, front_lean_deg = 11.7, thickness = 0.08 } }]
+
+# The hitch: turning free in roll to its stop and steered about the vertical on its motor, locked in pitch. The roll
+# first, the joint's x along forward, the steer its y.
+[[joint]]
+name = "hitch"
+kind = "articulation"
+parent = "tractor"
+child = "trailer_frame"
+at = [0.0, 0.0, -1.75]                       # [body] hinge_front_z
+axes = [
+  { name = "roll", axis = [0.0, 0.0, 1.0], min_deg = -15, max_deg = 15 },                       # [drive] roll_max_deg
+  { name = "steer", axis = [0.0, 1.0, 0.0], min_deg = -45, max_deg = 45, hz = 4.0, damping = 1.0 },  # [drive] steer_max_deg
+]
+
+# The steer, off a pump the engine turns: its target slews toward the stick's share of the stop while the engine runs
+# and holds where it stands otherwise, the Steer control's plus turning it left. Held, as the game's hauler's Steer is: the keys, the pad and the sticks turn one
+# angle the seat keeps where they let it go, returning by the player's Steering return.
+[[steer]]
+name = "steering"
+joint = "hitch.steer"
+engine = "engine"
+ask = "steer.value"
+held = true
+torque = 250000                              # [drive] steer_torque
+rate_deg = 34.3774677                        # [drive] steer_rate, 0.6 rad/s
+
+# The game's roll spring on the hitch's free roll, righting the tractor on its own axle's standing load.
+[[roll_spring]]
+name = "roll_spring"
+joint = "hitch.roll"
+body = "tractor"
+axle = "front_axle"
+k = 10.0                                     # [drive] roll_spring
+from_deg = 0.5                               # [drive] roll_spring_from_deg
+to_deg = 3                                   # [drive] roll_spring_to_deg
+max = 0.3                                    # [drive] roll_spring_max
+
+# The tip hinge about the trailer frame's -x, positive lifting the cab end, its stop at 0 the bed on the frame.
+[[joint]]
+name = "tip"
+kind = "hinge"
+parent = "trailer_frame"
+child = "bed"
+at = [0.0, 0.55, -6.35]                      # [bed] pivot
+axis = [-1.0, 0.0, 0.0]
+min_deg = 0
+max_deg = 56                                 # [bed] tip_max_deg
+
+# The tip rams off the pump, asked by the Arm control at the seat's Hydraulic speed. They are damped
+# on the bed's mass and its payload at the load point's reach, Hauler::driveRam's (3000 + payload) x 1.565^2: the empty
+# bed's in float as `inertia` and the payload's share added at `load`'s reach. Raising revs the engine as the game's does.
+[[ram]]
+name = "tip_ram"
+joint = "tip"
+pump = "pump"
+ask = "tip.value"
+rate_deg = 14.3239449                        # [bed] tip_rate, 0.25 rad/s
+force = 300000                               # [bed] tip_force
+lever = 1.5                                  # [bed] tip_lever
+inertia = 7347.675                           # [bed] mass x ((front_z + chute_z) / 2)^2
+load = { container = "bed", reach = 1.565 }  # (front_z + chute_z) / 2
+revs = { rise = 0.35, strain = 0.45 }        # [bed] tip_rev, tip_strain_rev
+
+# The bed's load record over its hopper, the game's hauler's: its box 1.02 m over the rails, the crown at repose of
+# gravel over the 1.30 m from rail to centre, and the load's weight at the centre of the box 0.5 m over them
+# (Hauler::loadHalf, loadPoint); a stone rings its plate, its load leaves over the lip once the tailgate below stands
+# open, or once the bed tips past 2 degrees with the gate taken off, and a selling point offers its seat a sale of it.
+[[container]]
+name = "bed"
+body = "bed"
+crown = 1.02
+load_rise = 0.5
+metal = true
+tip = "tip"
+sells = true
+
+# The game's [tailgate], each figure in the item's frame with the bed down and the gate shut: the gate on arms that turn
+# about `pivot` on the bed's sides, its inside from `foot` below the lip up to `bend` and over the sloped side ends to
+# `top`, and a chain a side from `chain_eye` on an arm's front end down to `chain_anchor` on the trailer frame,
+# `chain_slack` longer than the two stand apart, so tipping takes up the slack and then turns the gate up off the lip.
+# Each is [tailgate]'s plus the bed's origin [0, 0.55, -6.35], the anchor its plus the trailer frame's [0, 0, -4.275].
+# The forward station's order takes it off and puts it back, as the game's hauler's.
+[[tailgate]]
+name = "tailgate"
+container = "bed"
+pivot = [0.0, 1.295, -5.929]                 # [tailgate] pivot [0, 0.745, 0.421]
+foot = [0.0, 0.77, -7.55]                    # foot [0, 0.22, -1.20]
+bend = [0.0, 1.01, -7.55]                    # bend [0, 0.46, -1.20]
+top = [0.0, 1.65, -7.096]                    # top [0, 1.10, -0.746]
+half_width = 1.43
+thickness = 0.06
+open_deg = 2
+chain_eye = [1.52, 1.248, -5.209]            # chain_eye [1.52, 0.698, 1.141]
+chain_slack = 0.35
+chain_anchor = { body = "trailer_frame", at = [0.6525, 0.244, -4.77] }   # chain_anchor [0.6525, 0.244, -0.495]
+removable = true
+part = "tailgate"                            # the model's gate, whose walk surface hulls leave with it
+
+# The wheels' figures, the game's [wheels] and [soil] keys; its track and axle_y are the axles' own.
+[wheels]
+radius = 0.84
+width = 0.60
+mass = 400
+suspension_min = 0.0
+suspension_max = 0.20
+suspension_freq = 2.2
+suspension_damping = 0.6
+tyre_freq = 2.2                              # the tandem's tyres, and the front's strut tyre as drawn
+tyre_damping = 0.6
+rim_radius = 0.3175
+friction = 1.0
+wear = 4
+tyre_pressure = 300
+shear_gain = 1
+color = [0.16, 0.17, 0.18]
+rolling_resistance = 0.03                    # [soil] rolling_resistance
+compact_depth = 0.6                          # [soil] compact_depth
+
+# Each axle a mirrored pair, half `track` out, the right wheel first: the tractor's on struts, the tandem's two on tyres
+# at [bogie] hub_y. The tandem's z are the item frame's, [wheels] mid_axle_z and rear_axle_z on the trailer frame's
+# origin at -4.275.
+[[axle]]
+name = "front_axle"
+body = "tractor"
+z = -0.425                                   # [wheels] front_axle_z
+y = -0.2613                                  # [wheels] axle_y
+track = 2.18                                 # [wheels] track
+mount = "strut"
+
+[[axle]]
+name = "mid_axle"
+body = "trailer_frame"
+z = -3.87                                    # [wheels] mid_axle_z 0.405
+y = -0.4613                                  # [bogie] hub_y
+track = 2.18
+mount = "tyre"                               # [bogie] mount
+
+[[axle]]
+name = "rear_axle"
+body = "trailer_frame"
+z = -5.68                                    # [wheels] rear_axle_z -1.405
+y = -0.4613
+track = 2.18
+mount = "tyre"
+
+# The tandem's walking beams, a side, on their trunnions half way between the two axles.
+[[bogie]]
+name = "tandem"
+axles = ["mid_axle", "rear_axle"]
+pitch_max_deg = 20                           # [bogie] pitch_max_deg
+rate = 0.6                                   # [bogie] rate, rad/s
+
+# The seat in the tractor's cab, the game's [body] cab_seat, sprung by [cab] seat_hz, seat_damping and seat_travel, the
+# model's seat `cab_seat` riding it; the chase camera looks at the middle of the trailer frame half a metre up, as
+# Hauler::focus, its orbit resting by the drive set, blended to its fast pair by 12 m/s and 1.2 times the player's
+# distances, hauler.toml's [camera].
+[[seat]]
+name = "cab"
+body = "tractor"
+eye = [0.0, 1.50, -0.70]                     # [body] cab_seat
+spring = { hz = 1.6, damping = 0.35, travel = 0.03 }
+part = "cab_seat"
+fov_deg = 80                                 # [cab] fov_deg
+chase_focus = { body = "trailer_frame", at = [0.0, 0.5, -3.0125] }   # hinge_rear_z / 2 on the trailer frame
+chase_set = "drive"                          # [camera] set
+chase_speed_full = 12                        # [camera] speed_full
+chase_distance_scale = 1.2                   # [camera] distance_scale
+
+# The seat's controls: the pedals, the brake, which sets the parking brake pressed at a standstill, the parking brake's
+# own press for a scenario's handbrake, the speed range, the steer, the tip, the rear outlets' spool and the pin hitch's
+# press. Each binding and label the game's row's for the same lever (data/bindings.toml, src/app/bindings.cpp): the
+# brake the wheeled seats' Brake / handbrake, which latches the parking brake as the game's does, and the tip the
+# trucks' Arm, the game's hauler's bed lever.
+[[control]]
+name = "throttle"
+label = "Drive"
+kind = "axis"
+ends = ["reverse", "forward"]
+key = "W / S"
+pad = "RT / LT"
+stick = "-left y"
+
+[[control]]
+name = "steer"
+label = "Steer"
+kind = "axis"
+ends = ["right", "left"]
+key = "A / D"
+pad = "-LS x"
+stick = "-left x"
+
+[[control]]
+name = "brake"
+label = "Brake / handbrake"
+kind = "hold"
+key = "Space"
+pad = "d-pad left"
+stick = "left button 2"
+
+[[control]]
+name = "park"
+label = "Parking brake"
+kind = "hold"
+
+[[control]]
+name = "range"
+kind = "select"
+positions = [0.15, 0.3, 0.55, 1.0]           # [drive] ranges
+start = 3                                    # [drive] range_start
+
+[[control]]
+name = "tip"
+label = "Arm"
+kind = "axis"
+ends = ["lower", "raise"]
+key = "Down / Up"
+pad = "LB + RS y"
+stick = "right y"
+
+[[control]]
+name = "outlet"
+label = "Rear hydraulics"
+kind = "axis"
+ends = ["lower", "raise"]
+key = "O / I"
+
+[[control]]
+name = "attach"
+label = "Hitch"
+kind = "press"
+key = "T"
+pad = "B"
+
+[[engine]]
+name = "engine"
+seat = "cab"
+start_s = 0.45                               # [drive] start_s
+idle_rpm = 700                               # [drive] engine_min_rpm
+rated_rpm = 2100                             # [drive] engine_max_rpm
+power = 170000                               # [drive] power
+
+# The six wheels on one shaft, the game's [drive] keys; the engine's revs are its gears' readout.
+[[pump]]
+name = "pump"
+engine = "engine"
+
+[[wheel_drive]]
+name = "drive"
+engine = "engine"
+axles = ["front_axle", "mid_axle", "rear_axle"]
+throttle = "throttle.value"
+brake = "brake.value"
+park = "park.value"
+rimpull = 150000
+rise_s = 0.5
+brake_rise_s = 0.1
+climb_boost = 3.0
+top_speed = 14.0
+engine_brake = 0
+engine_drag = 35000
+engine_drag_speed = 2.0
+engine_drag_downshift = 0.45
+shuttle_brake = 0.70
+stall_rpm = 1500
+gear_ratios = [6.0, 3.4, 2.0, 1.1]
+reverse_ratios = [-1.1]
+differential_ratio = 25
+
+# The pin hitch on the trailer frame's tail, [tow] hitch [0, -0.25, -2.145] on the frame's origin at -4.275: a trailer's
+# eye couples to it on the Hitch press, takes what the game's hauler's pin takes, the wheeled crusher and the
+# screener with the truck's three, is worked off the Rear hydraulics and braked with the tandem whoever sits
+# (Hauler::preStep).
+[[hitch]]
+name = "pin"
+body = "trailer_frame"
+at = [0.0, -0.25, -6.42]
+ask_reach = 4.0                              # [tow] ask_reach
+keep_reach = 8.0                             # [tow] keep_reach
+couple = "attach.value"
+brake = "drive.brake"
+unseated = "brake"
+outlet = "outlet.value"
+takes = ["trailer", "bale_trailer", "forward_station", "wheeled_crusher", "screener"]
+
+# The game's three [[recovery]] points: the two front lugs under the tractor's nose, facing down and ahead, and the pin
+# hitch's jaw on the trailer frame at the hitch, facing its side's way.
+[[recovery]]
+body = "tractor"
+side = "front"
+at = [0.40, -0.5454, 1.223]
+through = [1.0, 0.0, 0.0]
+face = [0.0, -0.9615, 0.2747]
+drawn = false
+
+[[recovery]]
+body = "tractor"
+side = "front"
+at = [-0.40, -0.5454, 1.223]
+through = [1.0, 0.0, 0.0]
+face = [0.0, -0.9615, 0.2747]
+drawn = false
+
+[[recovery]]
+body = "trailer_frame"
+side = "rear"
+at = [0.0, -0.25, -6.42]
+through = [1.0, 0.0, 0.0]
+drawn = false
+
+# hauler.toml's [wipers], [[lamp]], [exhaust], [warning_light] and [[tell_tale]], each in its part's frame, the asset's
+# axes: the wipers wipe while it rains or paint is on the glass with someone in the seat; the headlights on the nose and
+# the roof's work lights, and the tail lamps on the trailer frame, burn by night while the seat is taken; the smoke leaves
+# the stack while the engine runs; the rotating light's lens on the cab roof; the parking brake's and the warning light's
+# lamps on the dash.
+[wipers]
+sweep_deg = 120
+period_s = 1.3
+
+[[lamp]]
+part = "front"
+at = [0.78, 1.46, 3.22]
+aim = [0.0, -0.10, 1.0]
+
+[[lamp]]
+part = "front"
+at = [-0.78, 1.46, 3.22]
+aim = [0.0, -0.10, 1.0]
+
+[[lamp]]
+part = "front"
+at = [0.34, 3.07, 1.97]
+aim = [0.0, -0.30, 1.0]
+
+[[lamp]]
+part = "front"
+at = [-0.34, 3.07, 1.97]
+aim = [0.0, -0.30, 1.0]
+
+[[lamp]]
+part = "rear"
+kind = "tail"
+at = [0.45, 1.36, -4.605]
+aim = [0.0, -0.15, -1.0]
+
+[[lamp]]
+part = "rear"
+kind = "tail"
+at = [-0.45, 1.36, -4.605]
+aim = [0.0, -0.15, -1.0]
+
+[exhaust]
+part = "front"
+at = [-0.45, 2.82, 0.17]
+aim = [0.0, 0.93, -0.37]
+
+[warning_light]
+part = "front"
+at = [-0.38, 3.22, 0.84]
+
+[[tell_tale]]
+part = "cab_tell_brake"
+when = "park_brake"
+
+[[tell_tale]]
+part = "cab_tell_beacon"
+when = "warning_light"
+
+# The ignition key's fob, [cab] key_length, key_damping and key_max_deg.
+[[key_fob]]
+part = "cab_key_fob"
+length = 0.045
+damping = 0.08
+max_deg = 100
+
+# The driver as Hauler::cabRig sits it: the left hand riding the wheel's spinner knob round, the right on the dump lever's
+# ball, the left foot on the floor and the right on the throttle, crossing to the brake while braking, lifted 5 cm over
+# the crossing; [cab] driver_clip and the owner's [cab.driver_turns].
+[[driver]]
+seat = "cab"
+clip = "Drive_Hauler"
+on = "cab_seat"
+hands = [{ part = "cab_wheel", mark = "knob", spinner = true, ball = true }, { part = "cab_lever_hoist", mark = "knob", ball = true }]
+feet = [{}, { part = "cab_pedal_accel", mark = "pad", cross = { part = "cab_pedal_brake", mark = "pad", lift = 0.05 } }]
+
+[driver.turns]
+LeftArm = [-7.86, -2.66, -3.26]
+LeftForeArm = [5.43, 18.83, 3.06]
+LeftHand = [-27.13, -15.65, -13.97]
+LeftHandThumb1 = [-1.12, 16.68, 13.96]
+LeftHandThumb2 = [-56.18, 3.48, -15.86]
+LeftHandThumb3 = [2.09, -15.00, -21.61]
+RightForeArm = [-7.35, 10.96, 3.06]
+RightHand = [18.09, -26.09, 7.58]
+RightHandThumb2 = [-30.50, -6.17, 4.67]
+RightHandThumb3 = [3.21, -3.80, 14.71]
+
+# Heard: the mixer's own voices, each row data/audio.toml's figures for the hauler under its keys there, [hauler],
+# [tools.hauler] and [horn.hauler], its WAVs copies of the game's own beside this file. Nothing of it is a script's: the
+# engine is heard at its drive's load, the tip's hydraulics and the bed's klonks off the tip, the jolt klonks off the two
+# halves, all as the game's hauler is heard.
+[[engine_voice]]
+name = "engine_voice"
+engine = "engine"
+gain = 0.179
+load_lift = 0.0
+cylinders = 6
+strokes = 4
+ignition = "compression"
+firing_order = [1, 5, 3, 6, 2, 4]
+runners_m = [1.00, 0.76, 0.50, 0.48, 0.74, 0.98]
+pipe_m = 1.9
+muffler_m = 0.9
+muffler_area = 7.0
+stack_m = 1.6
+packing_hz = 1000
+outlet_hz = 1000
+knock = 0.9
+block_modes_hz = [440, 780, 1260, 1950, 2950]
+valves = 1.0
+turbo = 1.0
+spool_s = 1.3
+fan = 1.0
+wander = 0.010
+samples = [{ file = "engine_hauler_1.wav", rpm = 644 }, { file = "engine_hauler_2.wav", rpm = 1512, at_rpm = 1150 }, { file = "engine_hauler_3.wav", rpm = 1604, at_rpm = 1400 }, { file = "engine_hauler_4.wav", rpm = 1909 }]
+sample_gain = 1.11
+sample_load_db = 3.0
+sample_stretch = 1.3
+start = { file = "hauler_start.wav", gain = 1.28 }   # [tools.hauler] start and start_gain, played whole in place of the starter
+
+# The tip ram at its relief valve, [hydraulic] relief at [tools.hauler]'s level and pitch, none named; the pump's ask is
+# not heard, the game's hauler having no pump whine but its bed's loops below.
+[[pump_voice]]
+pump = "pump"
+whine = false
+relief = { file = "relief_valve_hiss.wav" }
+
+# The bed's klonks onto its tip's stops and when another machine bangs it, the tip's lowering loop, the floor's plate and
+# the bed's own pours by material: [tools.hauler]'s bed_*, hydraulic_*, plate_*, land_full_kg_s and bed_sounds.
+[[bed_voice]]
+container = "bed"
+bed_down = ["haul_truck_hard_klonk_2.wav", "haul_truck_hard_klonk_1.wav", "bed_klonk.wav"]
+bed_up = ["haul_truck_soft_klonk.wav"]
+bed_down_gain = 0.4
+bed_from = 0.1
+bed_up_gain = 0.56
+hydraulic_lower = "hydraulic_lower.wav"
+hydraulic_gain = 0.04
+plate_gain = 0.471
+plate_hz = 90
+plate_top_hz = 4000
+plate_modes = 16
+plate_decay_s = 0.6
+plate_cover_m = 0.08
+land_full_kg_s = 150
+plate_delay_s = 0.45
+bed_sounds = { sand = "sand_bed", gravel = "rockmix_bed", moraine = "rockmix_bed", rusty_ore = "rockmix_bed", blue_ore_2 = "rockmix_bed", rusty_ore_2 = "rockmix_bed", quartz_gravel = "rockmix_bed" }
+klonk_pitch = 0.2
+bang_from = 0.2
+bang_hard = 1.5
+
+# The truck jolting on the ground under way and knocking into what stops it, off the tractor's and the trailer frame's
+# speeds as the game's hauler reads its two halves, landing standing, banged off its bed: [tools.hauler] jolt_*, crash_*,
+# land_* and land_rattle_s. Its knocks are its crashes, so it plays no [crashes] klonk.
+[[jolt_voice]]
+bodies = ["tractor", "trailer_frame"]
+jolt_klonks = ["hauler_klonk_1.wav", "hauler_klonk_3.wav", "hauler_klonk_4.wav", "hauler_klonk_5.wav", "hauler_klonk_2.wav"]
+jolt_gain = 1.5
+jolt_from = 0.236
+jolt_hard = 0.5
+crash_from = 1.2
+crash_hard = 2.0
+crash_gain = 0.8
+land_from = 0.4
+land_hard = 1.0
+land_rattle_s = 0.12
+
+# The driveline's whine and hiss, the air brake as the truck comes to rest with the pedal up and the parking brake's latch:
+# [tools.hauler] driveline_*, brake_hiss* and park_brake*; and its tyres on gravel, ground_gravel, ground_gravel_gain and
+# ground_speed, the recording 27.1 s and 2.6 MB, looped whole as the game's.
+[[drive_voice]]
+driveline_whine = 0.006
+driveline_hiss = 0.1
+driveline_hz = 1050
+driveline_speed = 8.0
+driveline_hiss_hz = 410
+driveline_coast = 1.0
+brake_hiss = "dump_truck_hiss.wav"
+brake_hiss_gain = 0.3
+brake_hiss_from = 2.0
+brake_hiss_pitch = 0.2
+park_brake = "dump_truck_hiss.wav"
+park_brake_gain = 0.3
+ground_gravel = "tyres_gravel.wav"
+ground_gravel_gain = 0.6
+ground_speed = 3.0
+
+# The horn on the game's Horn row from the seat, a press of it at least [horn] tap_s: [horn] take 1 and its release_s,
+# [horn.hauler] pitch.
+[[horn]]
+file = "horn_1.wav"
+release_s = 5.23
+pitch = 0.95

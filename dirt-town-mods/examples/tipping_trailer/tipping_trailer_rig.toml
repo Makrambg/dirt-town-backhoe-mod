@@ -1,0 +1,30 @@
+# The tipping trailer's rig: the four tyres posed at their hubs, each axle's right wheel first, at the hub's own basis
+# (`half_turn = false`) as `Trailer::draws` poses its `wheel_f*` and `wheel_r*`, since turned half round each tyre's
+# tread would stand mirrored; and the tip ram's six stages between its pin on the frame, [model] frames 0, and its pin on
+# the bed, frames 1, each 0.95 m long, the frame's up their up, as `Trailer::draws` spreads them.
+
+[[road_wheel]]
+part = "wheel_fr"
+wheel = 0
+half_turn = false
+
+[[road_wheel]]
+part = "wheel_fl"
+wheel = 1
+half_turn = false
+
+[[road_wheel]]
+part = "wheel_rr"
+wheel = 2
+half_turn = false
+
+[[road_wheel]]
+part = "wheel_rl"
+wheel = 3
+half_turn = false
+
+[[telescope]]
+parts = ["ram_stage0", "ram_stage1", "ram_stage2", "ram_stage3", "ram_stage4", "ram_stage5"]
+from = 0
+to = 1
+stage_len = 0.95

@@ -1,0 +1,713 @@
+# The game's large wheel loader, an articulated wheel loader, as a mod item: its two halves, articulation, wheels,
+# oscillating rear axle, engine, wheel drive, steer, arm, bracket, pump, rams, seat, controls, grade hold, pin hitch,
+# recovery point, model, lamps, warning light, exhaust, wipers, driver and voices, every figure the game's own large
+# loader's (data/machines/large_loader.toml in the game's source). It drives on four wheels on one shaft and steers by
+# its articulation, its rear axle rocking on its trunnion; it lifts its arm on its ram and curls its bracket, which its
+# step script holds level through a lift, the Z bar; its bracket pins, lets go and draws home the game's own loader
+# attachments, the bucket it starts with and whatever the station gives the game's large loader; it holds a grade on the
+# pinned bucket's lip by the game's loaders' servo, floats a pinned plow by the game's float valve and tows the game's
+# trailers on the pin hitch on its counterweight. Its cab script, wheel_loader_cab.luau, turns the wheel, levers, pedals
+# and needles, the seat facing between the halves and the driver's right hand crossing the levers it works. It is heard
+# through the mixer's own voices off its voice rows, its render script, wheel_loader_render.luau, striking the bucket's
+# clonks and wiggles and saying the engine's load.
+#
+# One frame for every position: the item's, +x the machine's left, +y up, +z forward, its origin at the rear half's box
+# centre, the rear half's own body frame, standing rideHeight over flat ground (1.3474 m). A body's `origin` is where its
+# Jolt body's frame stands in it, the game's loader's own body frames: the front half's box centre stands hinge_rear_z -
+# hinge_front_z = 2.2 m ahead of the rear's with the articulation straight, where Loader::init's spawnPose puts it.
+
+name = "Large wheel loader"
+
+[scripts]
+step = "wheel_loader.luau"                   # step(dt), on the game that simulates the loader: the Z bar and the float
+render = "wheel_loader_render.luau"          # render(dt), on every game that has it: the engine's heard load and the bucket's clonks and wiggles
+cab = "wheel_loader_cab.luau"                # cab(dt, fresh), on the game whose eye is in the cab: the wheel, the levers, the pedals and the needles
+
+# The figures the step script reads as tune.<name>, each with the span a tuning shelf would slide it over.
+[tune]
+float_at_stop_deg = { value = 1.0, min = 0.0, max = 5.0 }     # degrees over the lift's lower stop within which a plow switched to float is at it and floats (Loader::liftAtDownStop's degree)
+wheel_ratio = { value = 15.0, min = 0.0, max = 30.0 }         # [cab] wheel_ratio: radians the steering wheel turns a radian of articulation
+lever_deg = { value = 15.0, min = 0.0, max = 45.0 }           # [cab] lever_deg: degrees a servo lever swings at full stroke, back to raise and curl
+lever_s = { value = 0.08, min = 0.01, max = 0.5 }             # [cab] lever_s: s a lever or a pedal takes to follow its input
+pedal_deg = { value = 16.0, min = 0.0, max = 40.0 }           # [cab] pedal_deg: degrees the throttle and the brake go down at full press
+gauge_sweep_deg = { value = 270.0, min = 0.0, max = 360.0 }   # [cab] gauge_sweep_deg: the dials' sweep from zero to full scale
+rev_full = { value = 2500.0, min = 1000.0, max = 4000.0 }     # [cab] rev_full: rpm the rev counter reads at full scale
+speed_full_kmh = { value = 60.0, min = 10.0, max = 120.0 }    # [cab] speed_full_kmh: km/h the speedometer reads at full scale
+gauge_s = { value = 0.15, min = 0.01, max = 1.0 }             # [cab] gauge_s: s a needle takes to follow its reading
+klonk_from = { value = 0.9, min = 0.0, max = 3.0 }            # [tools.large_loader] bucket_clonk_from: a boom's or a tilt's jerk over its full lever's rate from which the bucket clonks or wiggles
+klonk_hard = { value = 1.5, min = 0.1, max = 5.0 }            # [tools.large_loader] bucket_clonk_hard: the jerk the hardest take plays at
+land_from = { value = 0.4, min = 0.0, max = 5.0 }             # [tools.large_loader] land_from: m/s the chassis loses landing while it stands from which the bucket clonks
+land_hard = { value = 1.5, min = 0.1, max = 10.0 }            # [tools.large_loader] land_hard: and at which it clonks hardest
+cut_grip = { value = 1.0, min = 0.1, max = 2.0 }              # [wheels] friction: the grip the bucket's cut is heard against, over the halves' and the arm's weight
+
+# The rear half, the root: its box gives the mass and inertia about its centre of mass at the axle pivot's height,
+# `rear_com_z` behind its centre, and its fitted boxes collide, as Loader::init's makeHalf builds it.
+[[body]]
+name = "rear"
+part = "rear"                                # the model's rear half, its frame the item's
+mass = 15280                                 # [body] mass_rear
+roll_mass = 15280                            # [body] mass_rear: Loader::preStep rolls each half on its own mass
+center_of_mass = [0.0, -0.2981, -1.353]      # [wheels] axle_y, [body] rear_com_z
+inertia_box = [1.21, 0.792, 2.145]           # [body] rear_half
+damping = { linear = 0.0, angular = 0.2 }    # makeHalf's
+hull = true
+grains = true                                # every part of it (Loader::grainParts)
+shape = [
+  { box = [0.66, 0.671, 1.135], at = [0.0, -0.121, 0.255] },                           # [body] rear_boxes
+  { box = [0.66, 0.554, 0.7415], at = [0.0, -0.004, -1.6215] },
+  { box = [0.66, 0.6, 1.179], at = [0.0, 0.612, -1.174], rot_deg = [-4.86, 0.0, 0.0] },
+  { box = [0.58, 0.115, 0.325], at = [0.0, -0.215, -2.485] },
+  { box = [0.58, 0.1381, 0.2036], at = [0.0, -0.3312, -2.4583], rot_deg = [33.07, 0.0, 0.0] },
+  { box = [1.38, 0.0581, 0.1679], at = [0.0, -0.2597, -2.5018], rot_deg = [33.07, 0.0, 0.0] },
+  { box = [1.38, 0.1065, 0.1964], at = [0.0, -0.2935, -2.1964] },
+  { box = [0.36, 0.1785, 0.385], at = [1.02, -0.0085, -2.335] },
+  { box = [0.36, 0.1785, 0.385], at = [-1.02, -0.0085, -2.335] },
+  { box = [0.36, 0.05, 0.45], at = [1.02, 0.86, -0.6] },
+  { box = [0.36, 0.05, 0.45], at = [-1.02, 0.86, -0.6] },
+  { box = [0.8, 0.815, 0.655], at = [0.0, 1.365, 0.605] },
+]
+
+# The front half, its origin its box centre 2.2 m ahead of the rear's; its fitted boxes' places are the game's in the
+# front half's frame plus that 2.2.
+[[body]]
+name = "front"
+part = "front"
+origin = [0.0, 0.0, 2.2]                     # [body] hinge_rear_z - hinge_front_z
+mass = 6390                                  # [body] mass_front
+roll_mass = 6390                             # [body] mass_front, not the arm, bracket and tool hanging from it
+center_of_mass = [0.0, -0.2981, 2.2]         # [wheels] axle_y, at the half's centre
+inertia_box = [1.1, 0.605, 1.045]            # [body] front_half
+damping = { linear = 0.0, angular = 0.2 }
+hull = true
+grains = true
+shape = [
+  { box = [0.65, 0.1775, 1.025], at = [0.0, -0.4275, 1.825] },                         # [body] front_boxes
+  { box = [0.65, 0.235, 0.35], at = [0.0, -0.015, 1.15] },
+  { box = [0.68, 0.7, 0.16], at = [0.0, 0.45, 1.66] },
+  { box = [0.65, 0.2, 0.728], at = [0.0, 0.074, 2.194], rot_deg = [45.0, 0.0, 0.0] },
+  { box = [0.65, 0.21, 0.205], at = [0.0, -0.04, 2.025] },
+  { box = [0.365, 0.06, 0.175], at = [1.085, 0.66, 2.325] },
+  { box = [0.365, 0.06, 0.175], at = [-1.085, 0.66, 2.325] },
+  { box = [0.365, 0.05, 0.549], at = [1.085, 0.133, 1.892], rot_deg = [-56.89, 0.0, 0.0] },
+  { box = [0.365, 0.05, 0.549], at = [-1.085, 0.133, 1.892], rot_deg = [-56.89, 0.0, 0.0] },
+]
+
+# The lift arm, Loader::buildTools' box (Physics::addCarriedBox): 0.3 x 0.4 m over the arm's length, its origin, centre of
+# mass and box at its middle with the lift at 0, the arm level forward, `[arm] length` / 2 ahead of `[arm] pivot`, which
+# stands at the front half's -0.4099 m, 1.7901 m in the item's frame. Its mass and inertia are the box's, stated so the
+# inertia floor leaves its 50.6 kg m2 about its length as the game's; it meets no ground, never sleeps and takes the tool
+# passes, friction 0.6 and Jolt's damping, as addCarriedBox makes it.
+[[body]]
+name = "arm"
+part = "arm"
+drawn = "joint"                              # drawn off the lift's angle on the front half, as Loader::meshDraws turns it
+origin = [0.0, 0.9989, 3.3603805]            # [arm] pivot + length / 2
+mass = 2430                                  # [arm] mass
+center_of_mass = [0.0, 0.9989, 3.3603805]
+inertia_box = [0.15, 0.20, 1.5702805]        # buildTools' box, half [arm] length
+sleeps = false
+solver = { velocity_steps = 40, position_steps = 8 }   # kToolVelocitySteps, kToolPositionSteps
+shape = [
+  { box = [0.15, 0.20, 1.5702805], at = [0.0, 0.9989, 3.3603805], ground = false },
+]
+
+# The bracket, Loader::buildTools' (Physics::addCarriedParts of `[bracket] boxes`): its origin the coupler pin at the arm's
+# end, `[arm] pivot` + `length` ahead with the lift and the attitude at 0, the front half's attitude, where couplerFrame
+# stands it; its boxes the game's in that frame. Its centre of mass and inertia are its shapes', which the inertia floor's
+# 25 kg m2 leaves as Jolt makes them; it meets no ground, never sleeps, takes the tool passes and Jolt's friction and
+# damping, as addCarriedParts makes it. Each box is a plate as the halves' are, its convex radius the half of its thinnest
+# side or Jolt's default, where addCarriedParts rounds every box at 0.02 m.
+[[body]]
+name = "bracket"
+part = "coupler"
+drawn = "joint"                              # drawn off the lift and the attitude, as Loader::meshDraws draws the coupler at couplerRot and couplerPivot
+origin = [0.0, 0.9989, 4.930661]             # [arm] pivot + (0, 0, length)
+mass = 625                                   # [bracket] mass
+inertia = "shapes"
+friction = 0.2                               # Jolt's default, which addCarriedParts leaves
+sleeps = false
+solver = { velocity_steps = 40, position_steps = 8 }   # kToolVelocitySteps, kToolPositionSteps
+shape = [
+  { box = [0.055, 0.3883, 0.1568], at = [0.396, 1.1321, 4.994561], rot_deg = [-0.92, 0.0, 0.0], ground = false },    # [bracket] boxes
+  { box = [0.055, 0.3883, 0.1568], at = [-0.396, 1.1321, 4.994561], rot_deg = [-0.92, 0.0, 0.0], ground = false },
+  { box = [0.341, 0.088, 0.044], at = [0.0, 1.4158, 5.099661], rot_deg = [-0.92, 0.0, 0.0], ground = false },
+  { box = [0.341, 0.1106, 0.0561], at = [0.0, 0.9112, 5.110961], rot_deg = [-0.92, 0.0, 0.0], ground = false },
+  { box = [0.022, 0.1045, 0.11], at = [0.0825, 1.5064, 5.008061], rot_deg = [-0.92, 0.0, 0.0], ground = false },
+  { box = [0.022, 0.1045, 0.11], at = [-0.0825, 1.5064, 5.008061], rot_deg = [-0.92, 0.0, 0.0], ground = false },
+  { box = [0.055, 0.0935, 0.0935], at = [0.506, 0.9997, 4.935361], rot_deg = [-0.92, 0.0, 0.0], ground = false },
+  { box = [0.055, 0.0935, 0.0935], at = [-0.506, 0.9997, 4.935361], rot_deg = [-0.92, 0.0, 0.0], ground = false },
+  { box = [0.55, 0.0341, 0.0341], at = [0.0, 1.5342, 5.101361], rot_deg = [-0.92, 0.0, 0.0], ground = false },
+]
+
+# The articulation: yaw alone, its roll locked, both halves leaning together, the roll the rear axle's; its steer limited
+# to the stop on its motor. The roll first, the joint's x along forward. The steer turns about -y: the joint is made
+# child first, the front half its first body where Loader::init makes the rear its first, and about +y the same target
+# turned the front half the other way, the input's plus to the rear's left where the game's turns
+# it to the right.
+[[joint]]
+name = "hitch"
+kind = "articulation"
+parent = "rear"
+child = "front"
+at = [0.0, 0.0, 0.88]                        # [body] hinge_rear_z
+axes = [
+  { name = "roll", axis = [0.0, 0.0, 1.0], min_deg = 0, max_deg = 0 },                         # locked, as Loader::init's
+  { name = "steer", axis = [0.0, -1.0, 0.0], min_deg = -40, max_deg = 40, hz = 4.0, damping = 1.0 },  # [drive] steer_max_deg, Loader::init's motor
+]
+
+# The lift: the arm on the front half at `[arm] pivot`, about -x so a raise is positive and 0 the arm level forward, where
+# the game's stops are measured from. Built and respawned at half the lower stop, as Loader::resetJoints stands it.
+[[joint]]
+name = "lift"
+kind = "hinge"
+parent = "front"
+child = "arm"
+at = [0.0, 0.9989, 1.7901]                   # [arm] pivot
+axis = [-1.0, 0.0, 0.0]
+min_deg = -41.075                            # [arm] lift_min_deg
+max_deg = 43.925                             # [arm] lift_max_deg
+start_deg = -20.5375                         # lift_min_deg / 2
+
+# The bracket on the arm at the coupler pin: its level turn about +x, the lift's back, set each tick by the step script to
+# the lift ram's stroke, so the curl about -x is the attitude in the front half's frame, Loader's `tiltAngle`, positive
+# curled back, between the game's stops. Built and respawned at the lift's start with the attitude 0, as
+# Loader::resetJoints stands it. The Z bar is the script's: with it stopped the level keeps its last value and the bracket
+# turns with the arm. The curl's rod is read with the level taken out at the value the script set (`rod = "set"`), as
+# Loader::driveRams rebuilds it through the lift ram's stroke, and the joint stops the curl at the tilt hinge's limits,
+# tilt_min_deg - lift_max_deg to tilt_max_deg - lift_min_deg in the arm's frame (`hard_stops`, Loader::makeTiltHinge).
+# While a plow is pinned, which keeps a shut curl, the class stands the level at the lift's measured angle whatever the
+# script set, the game's plow held through the arm's actual angle, which a floated arm has and the ram's stroke does not.
+[[joint]]
+name = "bracket_mount"
+kind = "gimbal"
+parent = "arm"
+child = "bracket"
+at = [0.0, 0.9989, 4.930661]                 # [arm] pivot + (0, 0, length)
+axes = [
+  { name = "level", axis = [1.0, 0.0, 0.0], set = true, reads = "lift", rod = "set" },
+  { name = "curl", axis = [-1.0, 0.0, 0.0], min_deg = -55, max_deg = 45, hard_stops = true },   # [arm] tilt_min_deg, tilt_max_deg
+]
+
+# The lift ram, Loader::driveRams': rated at `lift_force` at the arm's length, at `lift_rate` (0.395 rad/s) times the
+# seat's Hydraulic speed off the Arm control, revving the engine on a raise by `lift_rev` and more by `lift_strain_rev`
+# at its rating, and following the arm also with its lever at rest, so an arm overloaded past its rating gives way and
+# stays where it was pushed. Its spring is damped on the empty arm, `mass` length^2 / 3, and on what the bracket pins,
+# the tool's mass and its load, at length^2. Its float position is the game's loader's: once the step script floats it,
+# the motor off and `float_force` lifting the arm, the rise damped at `float_damping` and the fall free.
+[[ram]]
+name = "lift_ram"
+joint = "lift"
+pump = "pump"
+ask = "lift.value"
+rate_deg = 22.631834                         # [arm] lift_rate, 0.395 rad/s
+force = 278600                               # [arm] lift_force
+lever = 3.140561                             # [arm] length
+inertia = 7989.1304                          # [arm] mass x length^2 / 3
+revs = { rise = 0.35, strain = 0.45 }        # [arm] lift_rev, lift_strain_rev
+hung_reach = 3.140561                        # [arm] length
+yields = true
+float_carry = 23600                          # [arm] float_force
+float_damping = 83400                        # [arm] float_damping
+
+# The curl ram, Loader::driveRams' tilt: rated at `tilt_force` at `tilt_lever`, at `tilt_rate` (0.94 rad/s) times the
+# seat's Hydraulic speed off the Bucket control, following the bracket also with its lever at rest as the lift does, and
+# damped at the game's `tilt_damping` over critical on the empty bracket, its mass at 0.6 m, and on the pinned tool's mass
+# and its load at 0.6 m as the game's bucket. A pinned plow keeps a shut curl, the class's rule off the tool: carried at
+# `lever` with no load, and following the bracket only while the lever is worked.
+[[ram]]
+name = "tilt_ram"
+joint = "bracket_mount.curl"
+pump = "pump"
+ask = "tilt.value"
+rate_deg = 53.858032                         # [arm] tilt_rate, 0.94 rad/s
+force = 343700                               # [arm] tilt_force
+lever = 1.8                                  # [arm] tilt_lever
+inertia = 225.0000153                        # [bracket] mass x 0.36, in float
+damping = 8.0                                # [arm] tilt_damping
+hung_reach = 0.6                             # driveRams' 0.6 m of the bucket about the pin
+yields = true
+
+# The steer, off the engine: its target slews toward the stick's share of the stop while the engine runs and holds where
+# it stands otherwise, the Steer control's plus turning it left. Held, as the game's loader's Steer is: the keys, the pad
+# and the sticks turn one angle the seat keeps where they let it go, returning by the player's Steering return.
+[[steer]]
+name = "steering"
+joint = "hitch.steer"
+engine = "engine"
+ask = "steer.value"
+held = true
+torque = 245000                              # [drive] steer_torque
+rate_deg = 51.5662016                        # [drive] steer_rate, 0.9 rad/s
+
+# The wheels' figures, the game's [wheels] and [soil] keys; its track and hub height are the axles' own.
+[wheels]
+radius = 0.9229                              # [wheels] radius
+width = 0.66                                 # [wheels] width
+tyre_freq = 2.5                              # [wheels] tyre_freq
+tyre_damping = 0.6                           # [wheels] tyre_damping
+rim_radius = 0.3175                          # [wheels] rim_radius
+friction = 1.0                               # [wheels] friction
+wear = 4                                     # [wheels] wear
+keyed = 1.0                                  # [wheels] keyed
+tyre_pressure = 300                          # [wheels] tyre_pressure
+shear_gain = 1                               # [wheels] shear_gain
+color = [0.16, 0.17, 0.18]                   # [wheels] color
+rolling_resistance = 0.03                    # [soil] rolling_resistance
+compact_depth = 0.6                          # [soil] compact_depth
+
+# Each axle a mirrored pair, half `track` out, the right wheel first, the hubs fixed to their half, the tyres' give their
+# own: the front axle first, so the front pair are wheels 0 and 1 as the game's, then the rear.
+[[axle]]
+name = "front_axle"
+body = "front"
+z = 2.64                                     # [wheels] front_axle_z 0.44 on the front half's origin
+y = -0.4642                                  # [wheels] hub_y
+track = 2.266                                # [wheels] track
+mount = "tyre"                               # [wheels] mount
+
+# The rear axle oscillates, rigid between its tyres, on a fore-aft pin over its hubs, as the game's: it turns to its stop
+# by the moment its tyres' forces put about the pin, past the trunnion's friction, and a righting spring holds a rolled
+# frame's roll on a bank.
+[[axle]]
+name = "rear_axle"
+body = "rear"
+z = -0.88                                    # [wheels] rear_axle_z
+y = -0.4642                                  # [wheels] hub_y
+track = 2.266                                # [wheels] track
+mount = "tyre"                               # [wheels] mount
+oscillate = { pivot_y = -0.2981, roll_max_deg = 13, roll_rate = 1.0, roll_friction = 0.03, roll_spring = 10.0, roll_spring_from_deg = 8, roll_spring_to_deg = 15 }   # [wheels] axle_y, [drive] roll_max_deg, roll_rate, roll_friction, roll_spring, roll_spring_from_deg, roll_spring_to_deg
+
+# The seat in the rear half's cab, the game's [body] cab_seat, sprung by [cab] seat_hz, seat_damping and seat_travel, the
+# model's seat sliding with it; it faces halfway between the halves' headings, as Loader::seat, so the driver faces the
+# bucket through a turn, and the cab view's follow turns toward the middle of the pinned bucket's inside, as
+# Loader::cabFollow; the chase camera looks at the articulation's pin a metre up, as Loader::focus, and heads by the front
+# half, as Loader::toolForward.
+[[seat]]
+name = "cab"
+body = "rear"
+eye = [0.0, 1.753, 0.4935]                   # [body] cab_seat
+spring = { hz = 1.6, damping = 0.35, travel = 0.03 }   # [cab] seat_hz, seat_damping, seat_travel
+part = "cab_seat"
+fov_deg = 80                                 # [cab] fov_deg
+face_between = "front"
+tool_forward = "front"
+cab_follow = [0.0, 0.44, 0.7285]             # [bucket] wall_height / 2, depth / 2
+chase_focus = { body = "rear", at = [0.0, 1.0, 0.88] }  # [body] hinge_rear_z, a metre up
+float = "float"                              # the seat's Float, the pinned plow's: the toggle the seat card's FLOAT line shows and the wheel's Float flips
+
+# The seat's travel controls: the pedals, the brake, which sets the parking brake pressed at a standstill, the parking
+# brake's own press for a scenario's handbrake, the speed range and the steer. Each binding and label the game's row's
+# for the same lever (data/bindings.toml, src/app/bindings.cpp): Drive the loaders' row, whose cells are the trucks',
+# and the brake the wheeled seats' Brake / handbrake, which latches the parking brake as the game's does.
+[[control]]
+name = "throttle"
+label = "Drive"
+kind = "axis"
+ends = ["reverse", "forward"]
+key = "W / S"
+pad = "RT / LT"
+stick = "-left y"
+
+[[control]]
+name = "steer"
+label = "Steer"
+kind = "axis"
+ends = ["right", "left"]
+key = "A / D"
+pad = "-LS x"
+stick = "-left x"
+
+[[control]]
+name = "brake"
+label = "Brake / handbrake"
+kind = "hold"
+key = "Space"
+pad = "d-pad left"
+stick = "left button 2"
+
+[[control]]
+name = "park"
+label = "Parking brake"
+kind = "hold"
+
+[[control]]
+name = "range"
+kind = "select"
+positions = [0.15, 0.3, 0.55, 1.0]           # [drive] ranges
+start = 3                                    # [drive] range_start
+
+# The lift lever, the loaders' Arm row's cells (data/bindings.toml's `loader.lift`).
+[[control]]
+name = "lift"
+label = "Arm"
+kind = "axis"
+ends = ["lower", "raise"]
+key = "Down / Up"
+pad = "LB + RS y"
+stick = "right y"
+
+# The curl lever, the loaders' Bucket row's cells (data/bindings.toml's `loader.curl`, but its `key_alt`, which a control
+# has no key for).
+[[control]]
+name = "tilt"
+label = "Bucket"
+kind = "axis"
+ends = ["dump", "curl"]
+key = "Left / Right"
+pad = "LB + -RS x"
+stick = "-right x"
+
+# The attachment lock, the game's Attachment lock press (data/bindings.toml's `machines.implement_lock`), its rise the
+# bracket's lock switch's press: a press as the game's row is, so the pad, which binds it nothing as it binds the game's
+# nothing, reaches it on the wheel and the lock's caption names the wheel's button.
+[[control]]
+name = "lock"
+label = "Attachment lock"
+kind = "press"
+key = "Y"
+
+# The attachment lever, the game's row of that label (`machines.slew`), which works a pinned plow's angle, a flipper's
+# flaps and the forks' tines.
+[[control]]
+name = "slew"
+label = "Attachment lever"
+kind = "axis"
+key = "E / Q"
+pad = "d-pad up / d-pad down"
+stick = "right button 1 / left button 1"
+
+# Float, the game's Float row's cells (data/bindings.toml's `machines.float`): latched, read by the step script, which
+# floats the lift; it reads 0 while nothing that floats is pinned, as the game's loader floats the plow alone.
+[[control]]
+name = "float"
+label = "Float"
+kind = "toggle"
+key = "N"
+pad = "A"
+stick = "right button 4"
+
+# The pin hitch's two, as the hauler and truck items': the rear outlets' spool a coupled tipper works off, the game's
+# hidden Rear hydraulics row's keys, and the wheeled seats' Hitch press (`machines.attachment`), on which the game's
+# large loader couples or sets down a trailer, beside the Attachment lock the bracket is worked on.
+[[control]]
+name = "outlet"
+label = "Rear hydraulics"
+kind = "axis"
+ends = ["lower", "raise"]
+key = "O / I"
+
+[[control]]
+name = "attach"
+label = "Hitch"
+kind = "press"
+key = "T"
+pad = "B"
+
+# The attachment bracket (Loader's `pins`): the coupler body, its hook shaft, the game's reaches and draw time, the curl ram
+# whose stroke is the attitude what it pins is worked at and which turns the bracket to an attachment being drawn home,
+# and the lift, which lets the arm down to `release_lift_deg` while nothing is pinned, the shaft dropping out of the
+# hooks of an attachment standing on the ground, to its own `lift_min_deg` with one pinned, and with the plow pinned lets a
+# floated arm fall to `plow_float_min_deg` past the ram's stop. It takes what the game's
+# large loader takes from the station, each named by its source (World::attachmentFits' large loader pairs), and the
+# station's card ticks its regular bucket for a new one, as the game's large loader's card does.
+[bracket]
+body = "bracket"
+bar = [0.0, 1.5342, 5.101161]                # [bracket] bar on the coupler pin, [arm] pivot + (0, 0, length)
+curl = "tilt_ram"
+release = { joint = "lift", min_deg = -50.1, float_min_deg = -45.3 }   # [bracket] release_lift_deg, [attachments] plow_float_min_deg
+lock = "lock.value"
+slew = "slew.value"
+lock_reach = 0.3                             # [bracket] lock_reach
+assist_s = 0.5                               # [bracket] assist_s
+ask_reach = 4.0                              # [bracket] ask_reach
+keep_reach = 8.0                             # [bracket] keep_reach
+takes = [
+  "bucket",                                  # attachmentFits: the wheel loader bucket, the large loader's regular one
+  "large_bucket",                            # attachmentFits: the large loader's regular bucket
+  "loader_planing_bucket",                   # attachmentFits: the large loader's planing bucket
+  "loader_rock_bucket",                      # attachmentFits: the large loader's rock bucket
+  "plow",                                    # attachmentFits: the angle plow, the removed medium loader's
+  "flipper",                                 # attachmentFits: the flipper bucket
+  "forks",                                   # attachmentFits: the pallet forks, the removed medium loader's
+  "jib",                                     # attachmentFits: the jib, the removed medium loader's
+]
+start = "large_bucket"                       # the station's tool for a new one, the large loader's row's "bucket" (startToolItem)
+
+# The grade hold, the game's loaders' (Loader::preStep's): the World's on the edge of what the bracket pins, the bucket's
+# or the flipper's lip, none with the plow, the forks, the jib or nothing pinned, its take at the bucket's bottom; the
+# seat's Hold grade and Hold offset rows, no Tilt lock and no readout, as the game's large loader. Its servo is the game's
+# own law off this row: the lift driven to keep the edge on the held surface through the hand's curl and the machine's
+# own ride, and the curl slowed only as far as the lift cannot cancel it, at the game's [arm] figures. Taking it lets the
+# Float toggle go, as the game's seat drops its float.
+[[grade_hold]]
+name = "hold"
+edge = "pinned"
+engine = "engine"
+releases = "float"
+step = 0.02                                  # [arm] hold_step
+offset_max = 3.0                             # [arm] hold_offset_max
+servo = { drives = "lift_ram", slows = "tilt_ram", gain = 5, release = 0.1, ride = 0.5, tip_deg = 10 }   # [arm] hold_gain, hold_release, hold_ride, hold_tip_deg
+
+[[engine]]
+name = "engine"
+seat = "cab"
+start_s = 0.45                               # [drive] start_s
+idle_rpm = 800                               # [drive] engine_min_rpm
+rated_rpm = 2000                             # [drive] engine_max_rpm
+power = 194000                               # [drive] power
+
+[[pump]]
+name = "pump"
+engine = "engine"
+
+# The four wheels on one shaft, the game's [drive] keys; the engine's revs are its gears' readout.
+[[wheel_drive]]
+name = "drive"
+engine = "engine"
+axles = ["front_axle", "rear_axle"]
+throttle = "throttle.value"
+brake = "brake.value"
+park = "park.value"
+rimpull = 243000                             # [drive] rimpull
+rise_s = 0.5                                 # [drive] rise_s
+brake_rise_s = 0.1                           # [drive] brake_rise_s
+climb_boost = 3.0                            # [drive] climb_boost
+top_speed = 14.0                             # [drive] top_speed
+engine_brake = 0                             # [drive] engine_brake
+engine_drag = 62500                          # [drive] engine_drag
+engine_drag_speed = 2.0                      # [drive] engine_drag_speed
+engine_drag_downshift = 0.45                 # [drive] engine_drag_downshift
+shuttle_brake = 1.0                          # [drive] shuttle_brake
+stall_rpm = 1500                             # [drive] stall_rpm
+gear_ratios = [6.75, 3.37, 1.81, 1.1]        # [drive] gear_ratios
+reverse_ratios = [-1.1]                      # [drive] reverse_ratios
+differential_ratio = 25                      # [drive] differential_ratio
+
+# The pin hitch on the counterweight, the game's [tow]: a trailer's eye couples to it on the Hitch press, it takes
+# all five that the game's large loader's pin takes (World::hitches), a tipper's ram works off the Rear hydraulics, and the
+# trailer is braked with the rear wheels' brake whoever sits, the wheel drive's (Loader::preStep's `wheels[2].brake`).
+[[hitch]]
+name = "pin"
+body = "rear"
+at = [0.0, -0.2695, -2.9612]                 # [tow] hitch
+ask_reach = 4.0                              # [tow] ask_reach
+keep_reach = 8.0                             # [tow] keep_reach
+couple = "attach.value"
+brake = "drive.brake"
+unseated = "brake"
+outlet = "outlet.value"
+takes = ["trailer", "bale_trailer", "forward_station", "wheeled_crusher", "screener"]
+
+# The game's one [[recovery]] point, the hitch pin's jaw on the counterweight, a hook passing across it and its eye the
+# model's (the owner, 2026-11-11). The front's hook points are what the bracket pins, the attachment's own.
+[[recovery]]
+body = "rear"
+side = "rear"
+at = [0.0, -0.2695, -2.9612]
+through = [1.0, 0.0, 0.0]
+drawn = false
+
+# The game's large loader's model, its far copy and walk surface, copies of data/machines' files, its frame the item's:
+# the rear half's box centre at the origin, +x left, +y up, +z forward. The rig poses what the game's Loader::meshDraws
+# poses off the machine (wheel_loader_rig.toml); the walk surface numbers the game's bodies, front, rear, arm and
+# coupler (Loader::bodies). The colours are the game's [body] and [paint], the bracket's grey its [bracket] ear_color,
+# and the bucket in the model is the attachment's, which draws itself.
+[model]
+file = "large_loader.mesh"
+rig = "wheel_loader_rig.toml"
+walk = "large_loader.walk.toml"
+walk_bodies = ["front", "rear", "arm", "bracket"]
+coarse = "large_loader.coarse"
+frames = [
+  { body = "front" },
+  { body = "rear" },
+]
+inside = ["cab_"]                            # [mesh] inside
+lit = ["cab_needle"]                         # [mesh] lit
+see = true                                   # a cab with an inside, its glass seen through
+leave_out = ["bucket"]                       # Loader's attachmentPart: what the bracket pins draws itself
+color = [0.898, 0.655, 0.216]                # [body] color
+trim = [0.27, 0.29, 0.30]                    # [body] trim
+
+[model.paint]
+body = [0.898, 0.655, 0.216]
+rims = [0.898, 0.655, 0.216]
+arm = [0.27, 0.29, 0.30]
+bucket = [0.27, 0.29, 0.30]
+fenders = [0.16, 0.17, 0.19]
+
+[model.part_color]
+coupler = [0.48, 0.50, 0.52]                 # [bracket] ear_color
+
+# The game's [warning_light], [wipers], [[lamp]] and [exhaust], each in its part's frame, the rear half's.
+[warning_light]
+part = "rear"
+at = [0.655, 2.223, 0.0535]
+
+[wipers]
+sweep_deg = 55
+period_s = 1.3
+
+[[lamp]]
+part = "rear"
+at = [0.35, 2.184, 1.1335]
+aim = [0.0, -0.30, 1.0]
+
+[[lamp]]
+part = "rear"
+at = [-0.35, 2.184, 1.1335]
+aim = [0.0, -0.30, 1.0]
+
+[[lamp]]
+part = "rear"
+at = [0.655, 1.983, 1.106]
+aim = [0.0, -0.30, 1.0]
+
+[[lamp]]
+part = "rear"
+at = [-0.655, 1.983, 1.106]
+aim = [0.0, -0.30, 1.0]
+
+[[lamp]]
+kind = "backup"
+part = "rear"
+at = [0.393, 0.797, -2.425]
+aim = [0.0, -0.30, -1.0]
+
+[[lamp]]
+kind = "backup"
+part = "rear"
+at = [-0.393, 0.797, -2.425]
+aim = [0.0, -0.30, -1.0]
+
+[[lamp]]
+kind = "tail"
+part = "rear"
+at = [1.24, 0.063, -2.788]
+aim = [0.0, -0.15, -1.0]
+
+[[lamp]]
+kind = "tail"
+part = "rear"
+at = [-1.24, 0.063, -2.788]
+aim = [0.0, -0.15, -1.0]
+
+[exhaust]
+part = "rear"
+at = [0.0, 2.24, -1.48]
+aim = [0.0, 0.3, -1.0]
+
+# The driver in the seat, the game's large loader's (Loader::cabRig): the left hand on the steering wheel's spinner knob,
+# the right on the servo lever being worked, crossing between the three levers' balls lifted 6 cm, the left foot on the
+# floor and the right on the throttle, crossing to the brake. The arms and thumbs are [cab.driver_turns]; the clip is the
+# game's default Drive, posed on the lift lever's ball.
+[[driver]]
+seat = "cab"
+clip = "Drive"
+on = "cab_seat"
+hands = [
+  { part = "cab_wheel", mark = "knob", spinner = true, ball = true },
+  { mark = "knob", ball = true, lift = 0.06, levers = [
+    { part = "cab_lever_lift", ask = "lift.value", ram = "lift_ram" },
+    { part = "cab_lever_tilt", ask = "tilt.value", ram = "tilt_ram" },
+    { part = "cab_lever_aux", ask = "slew.value" },
+  ] },
+]
+feet = [{}, { part = "cab_pedal_throttle", mark = "pad", cross = { part = "cab_pedal_brake", mark = "pad", lift = 0.05 } }]
+
+[driver.turns]
+LeftArm = [-9.69, -3.29, -4.28]
+LeftForeArm = [19.71, 6.02, 3.74]
+LeftHand = [-39.03, 8.92, 17.93]
+LeftHandThumb1 = [-13.84, 28.27, 16.70]
+LeftHandThumb2 = [-30.13, -25.83, -8.62]
+LeftHandThumb3 = [4.47, -24.05, -25.66]
+RightHandThumb2 = [-50.00, 3.29, 7.69]
+RightHandThumb3 = [-16.09, -7.20, 18.25]
+
+# Heard: the mixer's own voices, each row data/audio.toml's figures for the large loader under its own keys, its WAVs
+# copies of the game's own beside this file. How hard the engine is heard to work
+# and when the bucket clonks and wiggles are wheel_loader_render.luau's (Voice:load, Voice:hit, Voice:wiggle, Voice:land).
+# The game's large loader plays the medium loader's engine table, having none of its own.
+[[engine_voice]]
+name = "engine_voice"
+engine = "engine"                            # heard at the engine's revs and state; at the load wheel_loader_render.luau sets
+gain = 0.242                                 # [medium_loader], the 5.7 L six's model and loops
+load_lift = 0.55
+cylinders = 6
+strokes = 4
+ignition = "compression"
+firing_order = [1, 5, 3, 6, 2, 4]
+runners_m = [0.70, 0.52, 0.34, 0.32, 0.50, 0.68]
+pipe_m = 1.1
+muffler_m = 0.55
+muffler_area = 5.0
+stack_m = 0.9
+packing_hz = 1400
+outlet_hz = 1450
+knock = 1.0
+block_modes_hz = [600, 1050, 1700, 2600, 3900]
+valves = 1.0
+turbo = 1.1
+spool_s = 0.7
+fan = 1.3
+wander = 0.012
+samples = [{ file = "engine_medium_loader_1.wav", rpm = 651 }, { file = "engine_medium_loader_2.wav", rpm = 747 }, { file = "engine_medium_loader_3.wav", rpm = 1125 }, { file = "engine_medium_loader_4.wav", rpm = 1834 }]
+sample_gain = 0.71
+sample_load_db = 3.0
+start = { file = "loader_start.wav", gain = 1.0 }   # [tools.large_loader] start and start_gain, played whole in place of the starter
+
+# The rams at their relief valve, [hydraulic] relief at [tools.large_loader]'s level and pitch; the pump's ask is not
+# heard, the game's loader having no pump whine but its boom's loops below.
+[[pump_voice]]
+pump = "pump"
+whine = false
+relief = { file = "relief_valve_hiss.wav", gain = 1.53, pitch = 1.1 }   # [tools.large_loader] relief_gain and relief_pitch
+
+# The boom's hydraulics while it goes up and while it comes down, by the lift's rate over its full lever's, and a pinned
+# flipper's flaps by theirs: [tools.large_loader] hydraulic_raise, hydraulic_lower and hydraulic_gain.
+[[ram_voice]]
+ram = "lift_ram"
+hydraulic_raise = "hydraulic_raise.wav"
+hydraulic_lower = "hydraulic_lower.wav"
+hydraulic_gain = 0.04
+
+# The pinned bucket's clonks off the boom's jerks and its wiggles off the tilt's, its slams onto the ground, its clonks
+# when another machine bangs it and when the loader lands standing, and its rattle on the bounce, all of what the bracket
+# pins and none with the plow, the forks or nothing on: [tools.large_loader] bucket_clonks, bucket_clonk_gain and _pitch,
+# bucket_wiggles and their gain and pitch, bucket_slams and theirs, bucket_hit_from and _hard, bang_from and _hard, and
+# land_rattle_s.
+[[klonk]]
+name = "klonk"
+pinned = true
+files = ["bucket_clonking_1.wav", "bucket_clonking_2.wav", "bucket_clonking_3.wav", "bucket_clonking_4.wav", "bucket_clonking_5.wav", "bucket_clonking_6.wav"]
+gain = 0.35
+pitch = 0.2
+rattle_s = 0.12
+wiggles = ["bucket_wiggle_1.wav", "bucket_wiggle_2.wav", "bucket_wiggle_3.wav", "bucket_wiggle_4.wav"]
+wiggle_gain = 0.35
+wiggle_pitch = 0.2
+slams = ["bucket_clonking_1.wav", "bucket_slam_3.wav", "bucket_clonking_2.wav", "bucket_slam_1.wav", "bucket_slam_2.wav"]
+slam_gain = 1.0
+slam_pitch = 0.2
+hit_from = 0.4
+hit_hard = 1.2
+bang_from = 0.2
+bang_hard = 1.5
+
+# The parking brake's latch and the tyres on gravel: [tools.large_loader] park_brake, park_brake_gain, ground_gravel,
+# ground_gravel_gain and ground_speed, the recording 27.1 s and 2.6 MB, looped whole as the game's; its driveline and air
+# brake the mixer's defaults, as the game's large loader states none.
+[[drive_voice]]
+park_brake = "dump_truck_hiss.wav"
+park_brake_gain = 0.3
+ground_gravel = "tyres_gravel.wav"
+ground_gravel_gain = 0.6
+ground_speed = 3.0
+
+# The horn on the game's Horn row from the seat, a press of it at least [horn] tap_s: [horn] take 1 and its release_s,
+# [horn.large_loader] pitch.
+[[horn]]
+file = "horn_1.wav"
+release_s = 5.23
+pitch = 1.0

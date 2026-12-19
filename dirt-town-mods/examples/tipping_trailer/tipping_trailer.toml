@@ -1,0 +1,203 @@
+# The game's tipping trailer, a 1990s Nordic tandem-axle farm tipper of the 8 t class, as a mod item, every figure the
+# game's own (data/machines/tipping_trailer.toml and trailers.toml in the game's source): its frame on four tyres on a
+# walking beam each side, coupled by any pin hitch, the game's carriers' and every [[hitch]] item's, braked by its
+# carrier while coupled and by its parking brake set down, standing on its jack, whose leg its crank winds and which
+# winds itself up once coupled; its box tipped back over its rear hinge by a ram the carrier's rear outlets work, holding
+# where it stands set down, and its tailgate latched shut until the box tips and then hanging free, so the load pours out
+# under it. It has no script: everything it does is its rows'.
+#
+# One frame for every position: the item's, the game trailer's own, +x the left, +y up, +z toward the drawbar, its
+# origin on the ground under the tandem's midpoint, level and empty.
+
+name = "Tipping trailer"
+
+# The game's tipping_trailer.mesh, far copy and walk surface, copies of data/machines' files, and the item's own rig,
+# which poses the four tyres at their hubs and the tip ram's six stages between its pins, the two frames below. The
+# asset's origin and axes are the item's. Its colours are trailers.toml's [body]; the tyres' colour is [wheels] color
+# below. The frame, the bed and the tailgate are drawn by the model's parts of their names, their boxes hidden, and the
+# jack's leg by `jack_leg`, slid down by the leg ([drawbar] leg_part); the walk surface's hulls stand on the three bodies
+# in that order.
+[model]
+file = "tipping_trailer.mesh"
+rig = "tipping_trailer_rig.toml"
+coarse = "tipping_trailer.coarse"
+walk = "tipping_trailer.walk.toml"
+frames = [
+  { body = "frame", at = [0.0, 0.45, 2.55] },   # the ram's pin on a crossmember between the drawbar's arms
+  { body = "bed", at = [0.0, 1.40, 2.62] },     # the ram's pin on the headboard's face
+]
+color = [0.86, 0.05, 0.04]
+trim = [0.09, 0.09, 0.11]
+
+[[body]]
+name = "frame"
+part = "frame"
+mass = 1300                                # [frame] mass
+center_of_mass = [0.0, 0.70, 0.40]         # [frame] center_of_mass
+friction = 0.6                             # Trailer::init's
+damping = { linear = 0.05, angular = 0.2 }
+roll_mass = 2000                           # [frame] mass and [bed] mass, which the tyres roll with the load
+shape = [
+  { box = [0.55, 0.10, 2.05], at = [0.0, 0.72, 0.30] },   # [frame] rails_half at rails_at
+]
+
+# The box, its origin its tip hinge, [bed] hinge: a body of floor, sides and headboard, the game's bed plates, its rear
+# end the tailgate's. Its plates stand on a heap it tips onto and take no push from the grains, as the game's, every one
+# of them meeting the grains, and wear the body's coat, as the game draws them. Each plate's place is the game's in the
+# bed's frame, [bed] floor_y, top_y, half_width, front_z, rear_z and thickness, plus the hinge.
+[[body]]
+name = "bed"
+part = "bed"
+origin = [0.0, 0.86, -1.70]                # [bed] hinge
+mass = 700                                 # [bed] mass
+cut = { sharpness = 0.02, push = false }   # [bed] sharpness
+tool_coat = false
+grains = true
+shape = [
+  { box = [1.09, 0.02, 2.14], at = [0.0, 0.90, 0.45] },    # the floor
+  { box = [0.02, 0.30, 2.10], at = [-1.07, 1.22, 0.45] },  # the right side
+  { box = [0.02, 0.30, 2.10], at = [1.07, 1.22, 0.45] },   # the left side
+  { box = [1.09, 0.30, 0.02], at = [0.0, 1.22, 2.57] },    # the headboard
+]
+
+# The tailgate, its origin its hinge at the top of the box's end, [tailgate] hinge: one plate from there down to the
+# floor, the game's, its inertia the plate's as Jolt makes it from the game's shape, stated so no floor raises it.
+[[body]]
+name = "tailgate"
+part = "tailgate"
+origin = [0.0, 1.54, -1.69]                # [tailgate] hinge
+mass = 60                                  # [tailgate] mass
+inertia = [1.93, 22.058, 23.972]           # 60 kg over the plate, m (hy^2 + hz^2) / 3 about x
+cut = { sharpness = 0.02, push = false }
+tool_coat = false
+grains = true
+shape = [
+  { box = [1.05, 0.31, 0.02], at = [0.0, 1.23, -1.67] },
+]
+
+# The tip hinge about the frame's -x, positive lifting the front, its stop at 0 the box on the frame.
+[[joint]]
+name = "tip"
+kind = "hinge"
+parent = "frame"
+child = "bed"
+at = [0.0, 0.86, -1.70]                    # [bed] hinge
+axis = [-1.0, 0.0, 0.0]
+min_deg = 0
+max_deg = 50                               # [bed] tip_max_deg
+
+# The tailgate's hinge about the box's +x, positive opening its foot back, shut at its stop at 0 and swinging to its
+# open stop once the container's gate lets it go.
+[[joint]]
+name = "gate"
+kind = "hinge"
+parent = "bed"
+child = "tailgate"
+at = [0.0, 1.54, -1.69]                    # [tailgate] hinge
+axis = [1.0, 0.0, 0.0]
+min_deg = 0
+max_deg = 100                              # [tailgate] open_max_deg
+
+# The tip ram, which the [drawbar]'s outlets name: worked by the rear outlets' spool of the carrier the drawbar is coupled
+# to and holding where it stands set down, rated to lift the box's 8 t struck full and stalling past some 11 t; its
+# spring damped on the box's mass and its load at the box's middle, 2.15 m ahead of the hinge.
+[[ram]]
+name = "tip_ram"
+joint = "tip"
+rate_deg = 3.5                             # [bed] tip_rate_deg, the whole tip in some 14 s
+relief = 250000                            # [bed] tip_torque, N m at the hinge
+inertia = 3235.75                          # [bed] mass, 700 kg, at 2.15 m
+load = { container = "bed", reach = 2.15 }
+
+# The load record, the game's plain box: its inside in the item's frame, [bed]'s, the load's weight and momentum at its
+# middle. Its lip, the tailgate's end, pours only while the gate stands open: the tailgate is latched shut while the box
+# stands under 2 degrees of tip, [tailgate] latch_deg, and hangs free past that, and the lip pours once it swings 2
+# degrees open.
+[[container]]
+name = "bed"
+body = "bed"
+tip = "tip"
+box = { half_width = 1.05, floor_y = 0.92, top_y = 1.52, front_z = 2.55, rear_z = -1.65 }
+gate = { joint = "gate", latch_deg = 2, open_deg = 2 }
+
+# The drawbar, [frame]'s keys of the game's file: the eye on a carrier's pin when coupled, how far off it may stand and
+# still couple, the rates it is drawn on at, its turn on the pin, the drawbar's box and the jack's foot, laid in the
+# frame's shape after the rails, and the leg's travel and rate, all on the root, the frame; the game's [wheels]
+# brake_torque, each tyre's brake, which the carrier's pedal works while coupled and the parking brake set down; the
+# ram its carrier's rear outlets work; and the model's inner leg, drawn slid down by the leg.
+[drawbar]
+eye = [0.0, 0.55, 4.05]
+reach = 0.3
+reach_y = 0.5
+draw_rate = 0.5
+yaw_max_deg = 75
+pitch_max_deg = 30
+roll_max_deg = 20
+drawbar_half = [0.08, 0.06, 0.85]
+drawbar_at = [0.0, 0.62, 3.20]
+jack_half = [0.10, 0.03, 0.10]
+jack_at = [0.0, 0.33, 3.55]
+leg_travel = 0.85
+leg_rate = 0.10
+brake_torque = 3000
+outlets = "tip_ram"
+leg_part = "jack_leg"
+
+# The tyres, the game's file's [wheels] sizes on trailers.toml's [wheels] and [soil]: four flotation tyres, none driven,
+# all braked at the drawbar's brake_torque.
+[wheels]
+radius = 0.43
+width = 0.40
+rim_radius = 0.20
+mass = 60
+tyre_freq = 2.0
+tyre_damping = 0.5
+friction = 1.0
+wear = 3
+tyre_pressure = 120
+shear_gain = 5
+color = [0.10, 0.10, 0.11]
+rolling_resistance = 0.03
+compact_depth = 0.6
+
+# The tandem, [wheels] axle_z and hub_y, each axle a mirrored pair half `track` out, the right wheel first, on a walking
+# beam each side.
+[[axle]]
+name = "front_axle"
+body = "frame"
+z = 0.50
+y = 0.43
+track = 1.75
+mount = "tyre"
+
+[[axle]]
+name = "rear_axle"
+body = "frame"
+z = -0.50
+y = 0.43
+track = 1.75
+mount = "tyre"
+
+[[bogie]]
+name = "tandem"
+axles = ["front_axle", "rear_axle"]
+pitch_max_deg = 20                         # [wheels] bogie_max_deg
+rate = 0.6                                 # [wheels] bogie_rate, rad/s
+
+# The eyes a chain or a line hooks on, the game's [[recovery]]: the drawbar's eye, which the model draws, and a pair on
+# the frame's tail.
+[[recovery]]
+body = "frame"
+side = "front"
+at = [0.0, 0.55, 4.05]
+drawn = false
+
+[[recovery]]
+body = "frame"
+side = "rear"
+at = [0.5, 0.72, -1.93]
+
+[[recovery]]
+body = "frame"
+side = "rear"
+at = [-0.5, 0.72, -1.93]

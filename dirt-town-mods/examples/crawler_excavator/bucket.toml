@@ -1,0 +1,94 @@
+# The game's excavator's digging bucket, `excavator_bucket`, as a mod item: a tool every S70 quick coupler pins, the game's
+# excavator's and an item's [coupler] alike, built of one body with the game's mass and centre of mass, the plates, cheeks
+# and teeth of its shell, every figure the game's own (data/machines/excavator.toml in the game's source, its [bucket]
+# table, through bucketParts), drawn by the bucket of the game's model. It hangs in the coupler's seats by its two S pins,
+# stands let go, is drawn home and locked, and digs: its [bucket] is the game bucket's load record. It is built and pinned
+# as the game's, and meets the soil and the grains by an item's rule, its boxes turning about its centre of mass, under
+# which it fills about a third more than the game's bucket does (notes/mods/machine.md's "Part velocities").
+#
+# One frame for every position: the bucket body's own, the game's (Excavator::pinToBucket), +x the machine's left as it
+# hangs, +y out of the mouth, +z toward the teeth, its origin in line with the S pins' frame at the teeth's level.
+
+name = "Digging bucket"
+
+# The bucket, ExcavatorBucket::init's tool body: its mass the game's, its centre of mass where the game's puts it (its
+# boxes' middle drawn 145 kg of 800 toward the pins' middle, [bucket] bracket_mass), a cutting body at the game's
+# sharpness. Every box meets the grains; the S pins after them, laid by [s_pins], are Jolt's alone.
+[[body]]
+name = "bucket"
+part = "bucket"                              # the model's bucket, drawn where the body stands as ExcavatorBucket::draws draws it
+mass = 800                                   # [bucket] mass
+center_of_mass = [0.0, -0.7485721, 0.6608903]
+cut = { sharpness = 0.03 }                   # [bucket] sharpness
+shape = [
+  # the shell plates from the heel over the back to the lip, `shellParts`' five
+  { box = [0.658, 0.04, 0.3412038], at = [0, -0.62715, 0.14125], rot_deg = [66.80141, 0, 0], grains = true },
+  { box = [0.658, 0.04, 0.25999755], at = [0, -1.0789, 0.39335], rot_deg = [52.6561, 0, 0], grains = true },
+  { box = [0.658, 0.04, 0.18791714], at = [0, -1.28495, 0.67139995], rot_deg = [12.156975, 0, 0], grains = true },
+  { box = [0.658, 0.04, 0.20969015], at = [0, -1.2258501, 0.9597], rot_deg = [-32.130634, 0, 0], grains = true },
+  { box = [0.658, 0.04, 0.58552873], at = [0, -0.655759, 1.3629266], rot_deg = [-61.592846, 0, 0], grains = true },
+  # the lip plate's chisel, its last 0.12 m (`[bucket] lip_bevel`) at the plates' sharpness
+  { box = [0.658, 0.04, 0.099999994], at = [0, -0.052775323, 1.689056], rot_deg = [-61.592846, 0, 0], grains = true, sharpness = 0.03, bevel = 0.12 },
+  # the rear rim plate either side of the coupler, which the ground does not meet
+  { box = [0.095249996, 0.04, 0.27973366], at = [-0.56275, -0.12995002, -0.07183573], rot_deg = [66.80141, 0, 0], grains = true, ground = false },
+  { box = [0.095249996, 0.04, 0.27973366], at = [0.56275, -0.12995002, -0.07183573], rot_deg = [66.80141, 0, 0], grains = true, ground = false },
+  # the cheeks, four a side
+  { box = [0.02, 0.52819014, 0.33334997], at = [-0.638, -0.76567036, 0.76275], grains = true },
+  { box = [0.02, 0.25575525, 0.5876], at = [-0.638, -0.61555314, 1.1473342], rot_deg = [-60, 0, 0], grains = true },
+  { box = [0.02, 0.22239585, 0.55370003], at = [-0.638, -0.71563125, 0.4542374], rot_deg = [60, 0, 0], grains = true },
+  { box = [0.02, 0.1234297, 0.31866], at = [-0.638, -0.12294635, 1.39555], rot_deg = [-30, 0, 0], grains = true },
+  { box = [0.02, 0.52819014, 0.33334997], at = [0.638, -0.76567036, 0.76275], grains = true },
+  { box = [0.02, 0.25575525, 0.5876], at = [0.638, -0.61555314, 1.1473342], rot_deg = [-60, 0, 0], grains = true },
+  { box = [0.02, 0.22239585, 0.55370003], at = [0.638, -0.71563125, 0.4542374], rot_deg = [60, 0, 0], grains = true },
+  { box = [0.02, 0.1234297, 0.31866], at = [0.638, -0.12294635, 1.39555], rot_deg = [-30, 0, 0], grains = true },
+  # the five teeth, `[bucket] tooth_*`
+  { box = [0.02825, 0.01695, 0.113], at = [-0.5424, 0.11552096, 1.7415398], rot_deg = [-61.592846, 0, 0], grains = true, sharpness = 0.01, bevel = 0.1, cut_margin = 0.12 },
+  { box = [0.02825, 0.01695, 0.113], at = [-0.2712, 0.11552096, 1.7415398], rot_deg = [-61.592846, 0, 0], grains = true, sharpness = 0.01, bevel = 0.1, cut_margin = 0.12 },
+  { box = [0.02825, 0.01695, 0.113], at = [0, 0.11552096, 1.7415398], rot_deg = [-61.592846, 0, 0], grains = true, sharpness = 0.01, bevel = 0.1, cut_margin = 0.12 },
+  { box = [0.02825, 0.01695, 0.113], at = [0.2712, 0.11552096, 1.7415398], rot_deg = [-61.592846, 0, 0], grains = true, sharpness = 0.01, bevel = 0.1, cut_margin = 0.12 },
+  { box = [0.02825, 0.01695, 0.113], at = [0.5424, 0.11552096, 1.7415398], rot_deg = [-61.592846, 0, 0], grains = true, sharpness = 0.01, bevel = 0.1, cut_margin = 0.12 },
+]
+
+# The S pins, the S70 standard's (notes/excavator.md's "The bucket on the coupler"): [bucket] pins carried into the body's
+# frame, the seat end's first, which the coupler's seats take and its lock holds; their boxes and the two eyes on them
+# are the reader's.
+[s_pins]
+pins = [[0.0, -0.429739, -0.133792], [0.0, -1.0908, 0.016814]]
+
+# The load record the World keeps for the game's bucket (World::addExcavatorBucket): the cut read's span the cheeks'
+# half width, the teeth's reach and the floor's depth, then the load box read off the shell, [bucket]'s figures.
+[bucket]
+half_width = 0.6985                          # [bucket] width / 2
+depth = 1.7176                               # lip_z
+wall_height = 0.9605                         # -floor_y
+heap = 0.25
+load_half_width = 0.6328
+floor_y = -0.9605
+back_z = 0.0678
+lip_z = 1.7176
+guard_back = [-0.0226, -0.452]
+guard_front = [0.0678, -0.226]
+strike_lip = [1.7176, 0.0]
+
+# The game's excavator's model, the same copy the crawler_excavator item draws, every part but the bucket left out (the
+# base's, which carries every other part, the bucket the one drawn on a body): turned and moved so the bucket's part,
+# bound on the coupler 2.83 degrees open of it, stands in the body's frame as the game draws it, at the pin frame
+# (Excavator::pinToBucket) a half turn about z and the teeth's level off the body.
+[model]
+file = "excavator.mesh"
+coarse = "excavator.coarse"                  # the excavator's far copy, of the same .mesh: what is left out is left out of it too
+rot_deg = [2.8313038, 0.0, 180.0]
+offset = [-0.2232, 1.1577992, -9.906134]
+leave_out = ["base"]
+color = [0.88, 0.62, 0.10]                   # [body] color
+trim = [0.33, 0.34, 0.37]                    # [body] trim
+
+[model.paint]
+house = [0.88, 0.62, 0.10]
+hood = [0.33, 0.34, 0.37]
+counterweight = [0.33, 0.34, 0.37]
+arm = [0.33, 0.34, 0.37]
+thumb = [0.33, 0.34, 0.37]
+bucket = [0.33, 0.34, 0.37]
+undercarriage = [0.33, 0.34, 0.37]
+track_wheels = [0.33, 0.34, 0.37]

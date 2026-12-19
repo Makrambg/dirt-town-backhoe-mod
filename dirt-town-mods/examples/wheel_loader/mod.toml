@@ -1,0 +1,18 @@
+# The game's large wheel loader as a mod: two items, the loader, its file wheel_loader.toml, the game's own model, walk
+# surface, far copy, picture and recordings beside it, its own rig, and its three scripts; and its regular bucket, an
+# attachment its bracket and the game's loader's pin, its file bucket.toml, drawn by the same model with every part but
+# the bucket left out.
+
+format = 2
+id = "wheel_loader"
+name = "Large wheel loader"
+author = "Dirt Town"
+version = 1
+
+[[item]]
+id = "wheel_loader"
+file = "wheel_loader.toml"
+
+[[item]]
+id = "wheel_loader_bucket"
+file = "bucket.toml"

@@ -1,0 +1,511 @@
+# The game's flatbed truck, the Dodge W-series 4x4 pickup, as a mod item: its body, wheels, axles, engine, road drive,
+# seat, passenger seat, controls, pin hitch, winch, deck, recovery points, tow rings, model, lamps, warning light,
+# warning lamps, wipers, exhaust, shoulder belts, driver and voices, every figure the game's own truck's
+# (data/machines/truck.toml in the game's source). It drives on four wheels on struts, the road drive steering the front
+# pair and driving all four through its gears; the handbrake latches its parking brake; it pulls a trailer on its pin,
+# winds its winch on the front bumper, carries a riderless dirt bike on its deck and gives a passenger the bench's other
+# half. The driver's hands turn the steering wheel on its rim and the right throws the column selector. Its cab script,
+# flatbed_truck_cab.luau, turns the pedals and needles. It is heard through the mixer's own voices off its voice rows. It
+# has no step script: everything it does is its rows' units.
+#
+# One frame for every position: the item's, +x the machine's left, +y up, +z forward, its origin at the chassis box's
+# centre, the game truck's own body frame, standing 0.91 m over flat ground.
+
+name = "Flatbed truck"
+
+[scripts]
+cab = "flatbed_truck_cab.luau"   # cab(dt, fresh), on the one game whose eye is in its cab: the pedals and needles
+
+# The figures the cab script reads as tune.<name>: the game's truck.toml [cab] key of its name.
+[tune]
+pedal_deg = { value = 12.0, min = 0.0, max = 40.0 }           # degrees the brake and the throttle go down at full press
+lever_s = { value = 0.08, min = 0.01, max = 0.5 }             # s a pedal takes to follow its input
+gauge_sweep_deg = { value = 270.0, min = 0.0, max = 360.0 }   # the dials' sweep from zero to full scale
+speed_full_kmh = { value = 145.0, min = 10.0, max = 200.0 }   # km/h the speedometer reads at full scale
+rev_full = { value = 4500.0, min = 1000.0, max = 8000.0 }     # rpm the rev counter reads at full scale
+gauge_s = { value = 0.15, min = 0.01, max = 1.0 }             # s a needle takes to follow its reading
+
+# The game's truck.mesh, far copy and walk surface, copies of data/machines' files, and the item's own rig, which poses
+# the four wheels at their hubs. The asset's origin, the ground under the wheelbase's middle, is [body] mesh_offset in the
+# item's frame, the truck's body frame, its axes the item's. Its colours and lists are truck.toml's [body], [paint] and
+# [mesh]; the tyres' colour is [wheels] color below. The chassis is drawn by the model's `body` part, its boxes hidden.
+[model]
+file = "truck.mesh"
+rig = "truck_rig.toml"
+walk = "truck.walk.toml"
+coarse = "truck.coarse"
+offset = [0.0, -0.91, 0.26]                  # [body] mesh_offset
+inside = ["cab_belt", "cab_needle", "cab_pedal", "cab_shifter", "cab_wheel"]
+lit = ["cab_needle", "cab_dial", "cab_tell_lights"]
+color = [0.62, 0.16, 0.13]
+trim = [0.50, 0.52, 0.55]
+
+[model.paint]
+cab = [0.902, 0.145, 0.118]
+hood = [0.902, 0.145, 0.118]
+front_fenders = [0.902, 0.145, 0.118]
+stripe = [1.0, 0.758, 0.203]
+bed = [0.206, 0.235, 0.293]
+rack = [0.206, 0.235, 0.293]
+bumpers = [0.206, 0.235, 0.293]
+rear_fenders = [0.206, 0.235, 0.293]
+rims = [0.171, 0.208, 0.252]
+hub_caps = [0.971, 0.045, 0.04]
+
+# The chassis: the frame and deck box, the hull it bears on with the nose's chamfer under its front, the cab and the
+# bonnet; its mass and inertia the three boxes' together, centred over the wheelbase's middle, as Truck::init takes them.
+[[body]]
+name = "chassis"
+part = "body"
+mass = 2600                                  # [body] mass
+center_of_mass = [0.0, -0.31, 0.26]          # [body] center_of_mass
+inertia_box = [
+  { box = [1.0, 0.29, 2.80], at = [0.0, 0.0, 0.0] },     # [body] chassis_half
+  { box = [0.95, 0.46, 0.64], at = [0.0, 0.75, 0.76] },  # [body] cab_half at cab_offset
+  { box = [0.93, 0.215, 0.60], at = [0.0, 0.505, 2.0] }, # [body] hood_half at hood_offset
+]
+damping = { linear = 0.05, angular = 0.2 }   # Truck::init's
+hull = true
+nose = { run = 0.85, rise = 0.45 }           # [body] front_nose
+grains = true                                # every part of it, the nose's skin too (Truck::grainParts)
+shape = [
+  { box = [1.0, 0.29, 2.80], at = [0.0, 0.0, 0.0] },     # [body] chassis_half
+  { box = [0.95, 0.46, 0.64], at = [0.0, 0.75, 0.76] },  # [body] cab_half at cab_offset
+  { box = [0.93, 0.215, 0.60], at = [0.0, 0.505, 2.0] }, # [body] hood_half at hood_offset
+]
+
+[wheels]
+radius = 0.49
+width = 0.31                                 # one tyre; the rear dually is the model's and is not simulated
+mass = 90
+suspension_min = 0.05
+suspension_max = 0.304
+suspension_freq = 1.4
+suspension_damping = 0.4
+tyre_freq = 3.3                              # the strut's tyre as drawn
+friction = 1.0
+longitudinal_friction = 0.5
+lateral_friction = 0.5
+slide_shear = 1.0
+wear = 2
+tyre_pressure = 200
+shear_gain = 5
+color = [0.13, 0.13, 0.14]
+rolling_resistance = 0.025                   # [soil] rolling_resistance
+compact_depth = 0.6                          # [soil] compact_depth
+
+# Each axle a mirrored pair on struts under the chassis, half `track` out, the right wheel first, the front first.
+[[axle]]
+name = "front_axle"
+body = "chassis"
+z = 1.9235                                   # [wheels] front_axle_z
+y = -0.243                                   # [wheels] axle_y
+track = 1.67                                 # [wheels] track
+mount = "strut"
+
+[[axle]]
+name = "rear_axle"
+body = "chassis"
+z = -1.4035                                  # [wheels] rear_axle_z
+y = -0.243
+track = 1.67
+mount = "strut"
+
+# The driver's seat, the game's [body] cab_seat, on the bench, the model's `cab_seat`, which has no spring to ride
+# ([cab] seat_travel = 0): a spring of no travel names the part the driver sits on and slides nothing, at [cab]'s
+# seat_hz and seat_damping. The chase camera looks at the chassis half a metre up, as Truck::focus, its orbit resting by
+# the drive set and blended to its fast pair by 25 m/s, truck.toml's [camera].
+[[seat]]
+name = "cab"
+body = "chassis"
+eye = [0.42, 0.92, 0.62]                     # [body] cab_seat
+spring = { hz = 1.6, damping = 0.35, travel = 0.0 }
+part = "cab_seat"
+fov_deg = 80                                 # [cab] fov_deg
+chase_focus = { body = "chassis", at = [0.0, 0.5, 0.0] }
+chase_set = "drive"                          # [camera] set
+chase_speed_full = 25                        # [camera] speed_full
+
+# The bench's other half, where a walker rides along, its rider resting the right arm on the door's window sill.
+[[passenger_seat]]
+body = "chassis"
+at = [-0.45, 0.20, 0.80]                     # [body] passenger_seats
+sill = true                                  # [body] sill_seat = 0
+
+# The seat's controls, each binding and label the game's row's for the same lever (data/bindings.toml,
+# src/app/bindings.cpp): the pedal the trucks' Drive, the steer the Steer row's straight in, not held, and the wheeled
+# seats' Brake / handbrake the handbrake, which latches the parking brake, as the game truck's seat sends its Brake key.
+# The service brake is the seat's reverse assist's alone, the pedal held against the roll.
+[[control]]
+name = "throttle"
+label = "Drive"
+kind = "axis"
+ends = ["reverse", "forward"]
+key = "W / S"
+pad = "RT / LT"
+stick = ["-left y", "pedals x / pedals y"]
+
+[[control]]
+name = "steer"
+label = "Steer"
+kind = "axis"
+ends = ["right", "left"]
+key = "A / D"
+pad = "-LS x"
+stick = ["-left x", "-wheel x"]
+
+[[control]]
+name = "handbrake"
+label = "Brake / handbrake"
+kind = "hold"
+key = "Space"
+pad = "d-pad left"
+stick = "left button 2"
+
+# The pin hitch's two, as the hauler item's: the rear outlets' spool a coupled tipper works off, the game's hidden Rear
+# hydraulics row's keys, and the wheeled seats' Hitch press, which couples or sets down a trailer.
+[[control]]
+name = "outlet"
+label = "Rear hydraulics"
+kind = "axis"
+ends = ["lower", "raise"]
+key = "O / I"
+
+[[control]]
+name = "attach"
+label = "Hitch"
+kind = "press"
+key = "T"
+pad = "B"
+
+# The winch drum's lever, the game's Winch row's (machines.winch): in on X, out on Z, no pad or stick cell, as the game's.
+[[control]]
+name = "winch"
+label = "Winch"
+kind = "axis"
+ends = ["out", "in"]
+key = "X / Z"
+
+[[engine]]
+name = "engine"
+seat = "cab"
+start_s = 1.4                                # [drive] start_s
+idle_rpm = 700                               # [drive] engine_min_rpm
+rated_rpm = 4500                             # [drive] engine_max_rpm
+
+# The game's road drive whole: the front axle steered and on the shaft with the rear, through the box of gears chosen
+# off the hull's speed, every figure the game's [drive] key of the same name.
+[[road_drive]]
+name = "drive"
+engine = "engine"
+axles = ["front_axle", "rear_axle"]
+throttle = "throttle.value"
+park = "handbrake.value"
+steer = "steer.value"
+engine_torque = 650
+gear_ratios = [4.0, 2.4, 1.5]
+reverse_ratios = [-4.0]
+differential_ratio = 5.5
+four_wheel_drive = true
+limited_slip = 1.4
+steer_max_deg = 35
+steer_rate = 2.0
+brake_torque = 5000
+max_speed = 28
+torque_curve = [0.8, 1.0, 0.8]
+torque_peak_at = 0.66
+shift_up_frac = 0.95
+shift_down_idle = 1.5
+engine_inertia = 0.6
+
+# The pin in the rear receiver, [tow] hitch on the chassis box's centre: a trailer's eye couples to it on the Hitch
+# press, it takes what the game truck's pin takes, and the trailer is braked with the rear axle whoever sits
+# (Truck::preStep), the road drive's brake.
+[[hitch]]
+name = "pin"
+body = "chassis"
+at = [0.0, -0.34, -3.09]                     # [tow] hitch
+ask_reach = 4.0                              # [tow] ask_reach
+keep_reach = 8.0                             # [tow] keep_reach
+couple = "attach.value"
+brake = "drive.brake"
+unseated = "brake"
+outlet = "outlet.value"
+takes = ["trailer", "bale_trailer", "forward_station"]
+
+# The winch on the front bumper, every figure the game truck's [winch]: its fairlead and the remote's hook in the item's
+# frame, the chassis's, as the game's are in its body's.
+[winch]
+mount = [0.0, -0.025, 2.875]
+rated = 73000
+rate = 0.48
+free_rate = 2.7
+slack_n = 2000
+spool_n = 30
+max_length = 25
+rope_radius = 0.0125
+rope_kg_m = 1.0
+rope_kn = 3600
+remote_mount = [1.00, 0.55, 0.18]
+home_m = 0.12
+home_ease_s = 0.3
+lever = "winch.value"
+
+# The driver on the bench in the game truck's clip (Truck::cabRig): both hands on the steering wheel's rim hand over hand
+# from its grip marks, the right throwing the column selector between drive and reverse, the left foot where the clip has
+# it and the right on the throttle, crossing to the brake when braking. The wheel, the selector and the pedals are roots of
+# the model and the bench's `cab_seat` hangs from `body`, which stands at the asset's origin unturned, so they stand in
+# one frame. The selector's figures are truck.toml's [cab] shift_* keys.
+[[driver]]
+seat = "cab"
+clip = "Drive_Truck"
+on = "cab_seat"
+hands = [{ part = "cab_wheel", mark = "grip_l" }, { part = "cab_wheel", mark = "grip_r", shift = { part = "cab_shifter", reach_s = 0.25, throw_s = 0.3, sweep_deg = 16, pull_deg = 6, lift = 0.04 } }]
+feet = [{}, { part = "cab_pedal_throttle", mark = "pad", cross = { part = "cab_pedal_brake", mark = "pad", lift = 0.05 } }]
+
+# The rim, every figure truck.toml's [cab] key of its name: the wheel turned with the road drive's steer, trailing it at
+# the most degrees a second the hands crank, and the hands' cycle; turning right, the left hand pushes from 10 o'clock
+# over the top to about 4 and the right pulls in short strokes from 2 to half past 3.
+[driver.rim]
+wheel_ratio = 5.3
+wheel_rate_deg = 365
+hand_over_deg = 120
+hand_down_deg = 105
+hand_gap_deg = 30
+hand_move_s = 0.22
+hand_home_s = 0.5
+hand_rest_open = 0.6
+hand_fast_from = 200
+hand_fast_at = 365
+hand_down_fast_deg = 150
+hand_move_fast_s = 0.14
+hand_lift_over = 0.06
+hand_lift_under = 0.02
+hand_open = 0.8
+hand_elbow = 0.6
+
+# The shoulder belts, each from its anchor on the pillar into the bench's crease, held at both ends by the mesh's `_hinge`
+# mark and swung about the line between them by the cab's motion, every figure truck.toml's [cab] belt_* key.
+[[key_fob]]
+part = "cab_belt_l"
+length = 0.08                                # [cab] belt_length
+damping = 0.15                               # [cab] belt_damping
+max_deg = 35                                 # [cab] belt_max_deg
+
+[[key_fob]]
+part = "cab_belt_r"
+length = 0.08
+damping = 0.15
+max_deg = 35
+
+# The deck, the game's [bed]: a riderless dirt bike standing on the chassis is loosened as its load.
+[deck]
+body = "chassis"                             # [bed] cargo
+
+# The game's seven [[recovery]] points, each `model = false` there, drawn = false here: the front tow rings' bows, the
+# frame rails' outer faces between the axles, the pin hitch and the rear tow rings' bows, each ring the model's part that
+# hangs on its pin there, as truck.toml's `ring` names it.
+[[recovery]]
+body = "chassis"
+side = "front"
+at = [0.42, -0.186, 2.79]
+drawn = false
+ring = "tow_ring_l"
+
+[[recovery]]
+body = "chassis"
+side = "front"
+at = [-0.42, -0.186, 2.79]
+drawn = false
+ring = "tow_ring_r"
+
+[[recovery]]
+body = "chassis"
+side = "left"
+at = [0.47, -0.19, -0.44]
+drawn = false
+
+[[recovery]]
+body = "chassis"
+side = "right"
+at = [-0.47, -0.19, -0.44]
+drawn = false
+
+[[recovery]]
+body = "chassis"
+side = "rear"
+at = [0.0, -0.34, -3.09]
+drawn = false
+
+[[recovery]]
+body = "chassis"
+side = "rear"
+at = [0.42, -0.296, -2.92]
+drawn = false
+ring = "tow_ring_back_l"
+
+[[recovery]]
+body = "chassis"
+side = "rear"
+at = [-0.42, -0.296, -2.92]
+drawn = false
+ring = "tow_ring_back_r"
+
+# The tow rings on their pins, truck.toml's [rings]: each turns only about its pin, hung by gravity alone and swung by the
+# truck's braking, turning and bumps, and a chain hooked on one pulls its bow toward the chain's other end.
+[rings]
+length = 0.09
+damping = 0.12
+max_deg = 170
+tug = 10
+
+# truck.toml's [wipers], [[lamp]], [warning_light], [[tell_tale]] and [exhaust], each in its part's frame, the asset's
+# axes: the wipers wipe while it rains or paint is on the glass with someone in the seat; the headlights, the fog lamps,
+# the roof's spot lamps and its five amber clearance lamps, and the tail lamps on the bed's back, burn by night while the
+# seat is taken; the rotating light's lens on the cab roof; the parking brake's and the warning light's lamps in the
+# cluster; the smoke leaves the tailpipe while the engine runs.
+[wipers]
+sweep_deg = 118
+period_s = 1.3
+
+[[lamp]]
+part = "body"
+at = [0.665, 1.335, 2.276]
+aim = [0.0, -0.10, 1.0]
+
+[[lamp]]
+part = "body"
+at = [-0.665, 1.335, 2.276]
+aim = [0.0, -0.10, 1.0]
+
+[[lamp]]
+part = "body"
+at = [0.66, 0.835, 2.56]
+aim = [0.0, -0.15, 1.0]
+
+[[lamp]]
+part = "body"
+at = [-0.66, 0.835, 2.56]
+aim = [0.0, -0.15, 1.0]
+
+[[lamp]]
+part = "body"
+at = [0.42, 2.22, 0.841]
+aim = [0.0, -0.15, 1.0]
+
+[[lamp]]
+part = "body"
+at = [-0.42, 2.22, 0.841]
+aim = [0.0, -0.15, 1.0]
+
+[[lamp]]
+part = "body"
+kind = "marker"
+at = [-0.63, 2.112, 0.81]
+aim = [0.0, 0.0, 1.0]
+
+[[lamp]]
+part = "body"
+kind = "marker"
+at = [-0.2, 2.112, 0.81]
+aim = [0.0, 0.0, 1.0]
+
+[[lamp]]
+part = "body"
+kind = "marker"
+at = [0.0, 2.112, 0.81]
+aim = [0.0, 0.0, 1.0]
+
+[[lamp]]
+part = "body"
+kind = "marker"
+at = [0.2, 2.112, 0.81]
+aim = [0.0, 0.0, 1.0]
+
+[[lamp]]
+part = "body"
+kind = "marker"
+at = [0.63, 2.112, 0.81]
+aim = [0.0, 0.0, 1.0]
+
+[[lamp]]
+part = "body"
+kind = "tail"
+at = [0.84, 1.14, -3.115]
+aim = [0.0, -0.15, -1.0]
+
+[[lamp]]
+part = "body"
+kind = "tail"
+at = [-0.84, 1.14, -3.115]
+aim = [0.0, -0.15, -1.0]
+
+[warning_light]
+part = "body"
+at = [0.0, 2.235, 0.23]
+
+[[tell_tale]]
+part = "cab_tell_brake"
+when = "park_brake"
+
+[[tell_tale]]
+part = "cab_tell_beacon"
+when = "warning_light"
+
+[exhaust]
+part = "body"
+at = [-0.29, 0.46, -3.16]
+aim = [0.0, -0.22, -0.98]
+
+# Heard: the mixer's own voices, each row data/audio.toml's figures for the truck under its keys there, [truck],
+# [tools.truck] and [horn.truck], its WAVs copies of the game's own beside this file. Nothing of it is a script's: the
+# engine is heard at its road drive's load, the tractive force over its rimpull, as the game's truck is heard.
+[[engine_voice]]
+name = "engine_voice"
+engine = "engine"
+gain = 0.295
+cab_fan = 0.0
+load_lift = 0.0
+cylinders = 8
+strokes = 4
+ignition = "spark"
+idle_charge = 0.25
+firing_order = [1, 8, 4, 3, 6, 5, 7, 2]
+runners_m = [0.50, 0.70, 0.45, 0.65, 0.40, 0.60, 0.50, 0.70]
+runner_loss_db = 10.0
+pipe_m = 2.2
+muffler_m = 0.6
+muffler_area = 6.0
+stack_m = 1.2
+packing_hz = 1100
+outlet_hz = 2000
+knock = 0.35
+block_modes_hz = [480, 860, 1350, 2050, 3100]
+valves = 0.8
+turbo = 0.0
+fan = 0.8
+intake = 1.0
+intake_hz = 95
+wander = 0.02
+samples = [{ file = "engine_truck_1.wav", rpm = 833 }, { file = "engine_truck_2.wav", rpm = 992, at_rpm = 878 }, { file = "engine_truck_3.wav", rpm = 1275, at_rpm = 1198 }, { file = "engine_truck_4.wav", rpm = 1673, at_rpm = 1648 }, { file = "engine_truck_5.wav", rpm = 1986, at_rpm = 2002 }, { file = "engine_truck_6.wav", rpm = 2204, at_rpm = 2249 }, { file = "engine_truck_7.wav", rpm = 2372, at_rpm = 2439 }, { file = "engine_truck_8.wav", rpm = 2868, at_rpm = 3000 }]
+sample_gain = 0.53
+sample_load_db = 8.0
+sample_model = 1.33
+start = { file = "truck_start.wav", gain = 0.74, fade_s = 0.5 }   # [tools.truck] start, start_gain and start_fade_s
+
+# The parking brake's latch set and released, the remote's click as the game's, and the tyres on gravel, looped whole:
+# [tools.truck] park_brake, park_brake_gain, ground_gravel, ground_gravel_gain and ground_speed. No driveline or air
+# brake, which the game's truck states none of.
+[[drive_voice]]
+park_brake = "detonator_click.wav"
+park_brake_gain = 0.15
+ground_gravel = "tyres_gravel.wav"
+ground_gravel_gain = 0.6
+ground_speed = 3.0
+
+# The horn on the game's Horn row from the seat, a press of it at least [horn] tap_s: [horn] take 2 and its release_s,
+# [horn.truck] pitch.
+[[horn]]
+file = "horn_2.wav"
+release_s = 3.71
+pitch = 0.935

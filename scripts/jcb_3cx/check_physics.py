@@ -36,7 +36,11 @@ def axle_loads(attached):
     mass = sum(m for m,_ in masses)
     y,z = [sum(m*p[i] for m,p in masses)/mass for i in (1,2)]
     drive = item['road_drive'][0]
-    force = drive['engine_torque']*drive['gear_ratios'][0]*drive['differential_ratio']/item['wheels']['radius']
+    first_gear = drive['gear_ratios'][0]
+    if drive.get('range_box'):
+        ranges, = (control for control in item['control'] if control['kind'] == 'select')
+        first_gear /= min(ranges['positions'])
+    force = drive['engine_torque']*first_gear*drive['differential_ratio']/item['wheels']['radius']
     rear,front = sorted(a['z'] for a in item['axle'])
     static = (z-rear)/(front-rear)
     launch = static-force*y/(mass*9.81*(front-rear))
@@ -65,8 +69,19 @@ def contact():
         # Tip centres measured from component 54 of the source model.
         _,dy,dz = rotate((0,0,s['box'][2]),0,radians(s['rot_deg'][0]))
         assert dist((s['at'][1]+dy,s['at'][2]+dz),bucket_frame((0,1.869,-2.75))[1:]) < .006
-    shanks = [s for s in shell['shape'] if s.get('grains') is False]
+    shell_profile, = [s for s in shell['shape'] if 'profile' in s]
+    shanks = [s for s in shell['shape'] if s.get('rot_deg') == teeth['shape'][0]['rot_deg']]
     assert len(shanks) == len(teeth['shape'])
+    lip_y, lip_z = [at + end for at,end in zip(shell_profile['at'][1:],shell_profile['profile'][-1])]
+    for shank,tip in zip(shanks,teeth['shape']):
+        assert shank['grains'] and tip['grains']
+        assert shank['at'][0] == tip['at'][0] and shank['rot_deg'] == tip['rot_deg']
+        angle = radians(shank['rot_deg'][0])
+        base_y,base_z = shank['at'][1:]
+        lip_along = -(lip_y-base_y)*sin(angle)+(lip_z-base_z)*cos(angle)
+        lip_across = (lip_y-base_y)*cos(angle)+(lip_z-base_z)*sin(angle)
+        assert abs(lip_along) < shank['box'][2] and abs(lip_across) < shank['box'][1]
+        assert dist(shank['at'],tip['at']) < shank['box'][2]+tip['box'][2]
     for angle in range(10,196):
         heel,edge = [min(lowest(s,radians(angle-BUCKET_ZERO)) for s in b['shape']) for b in (shell,teeth)]
         assert heel - edge <= .052  # Includes clearance at the passive tooth hinge.

@@ -1,0 +1,554 @@
+# The game's crawler dozer, a D5 LGP, as a mod item: its bodies, joints, rams, tracks, engine, drive, seat, controls,
+# filter, grade hold, hitch, recovery points, model, lamps, wipers, exhaust, key fob, driver, screens and voices, every
+# figure the game's own dozer's (data/machines/dozer.toml in the game's source). It drives: its belts off the travel
+# stick's mix or a scenario's levers; its rams draw on the pump at the blade controls' asks, its blade is the World's
+# blade record and its grade hold the World's. Its step script, crawler_dozer.luau, is the hold's servo, float and the
+# blade's level turn from the lift ram's command (the Z bar). Its cab script, crawler_dozer_cab.luau, turns the cab's
+# levers, pedals and needle; the tablet's screen and the two light bars show the hold's readout. It is heard through
+# the mixer's own voices off its voice rows, its render script, crawler_dozer_render.luau, telling them how hard the
+# engine works and when the blade klonks.
+#
+# One frame for every position: the item's, +x the machine's left, +y up, +z forward, its origin at the hull's centre at
+# rest, 0.98 m over flat ground on its tracks. A body's `origin` is where its Jolt body's frame stands in it, the game's
+# dozer's own body frames, which the walk surface's hulls are stated in.
+
+name = "Crawler dozer"
+
+[scripts]
+step = "crawler_dozer.luau"            # step(dt), on the game that simulates the dozer: the hold's servo, float and the Z bar
+cab = "crawler_dozer_cab.luau"         # cab(dt, fresh), on the one game whose eye is in its cab: the levers, pedals and needle
+render = "crawler_dozer_render.luau"   # render(dt), on every game that has it: the engine's heard load and the blade's klonks
+
+# The figures the scripts read as tune.<name>, each with the span a tuning shelf would slide it over.
+[tune]
+hold_gain = { value = 10.0, min = 0.0, max = 50.0 }           # of a full lever the hold asks per metre the edge stands off its held height: full rate at 0.1 m ([arm] hold_gain)
+hold_release = { value = 0.1, min = 0.0, max = 0.5 }          # share of a full lever a lift, or a tilt with the tilt locked, must pass to let the hold go ([arm] hold_release)
+float_at_stop_deg = { value = 1.0, min = 0.0, max = 5.0 }     # degrees over the lift's lower stop within which a blade switched to float is at it and floats (Dozer::liftAtDownStop's degree)
+lever_deg = { value = 18.0, min = 0.0, max = 45.0 }           # degrees the tiller and the blade stick tip at a full lever, each way ([cab] lever_deg)
+pedal_deg = { value = 14.0, min = 0.0, max = 40.0 }           # degrees the decelerator and the brake go down at full press ([cab] pedal_deg)
+lever_s = { value = 0.08, min = 0.01, max = 0.5 }             # s a stick or a pedal takes to follow its input, so a key's step reads as a hand's ([cab] lever_s)
+gauge_s = { value = 0.15, min = 0.01, max = 1.0 }             # s the needle takes to follow its reading ([cab] gauge_s)
+rev_full = { value = 2500.0, min = 1000.0, max = 4000.0 }     # rpm the dial reads at full scale, over the governor's 2200 ([cab] rev_full)
+gauge_sweep_deg = { value = 270.0, min = 90.0, max = 330.0 }  # the dial's sweep from zero to full scale ([cab] gauge_sweep_deg)
+klonk_from = { value = 0.5, min = 0.0, max = 2.0 }            # a ram's rate lost over three ticks, of its full lever's rate, from which the blade klonks ([tools.dozer] bucket_clonk_from)
+klonk_hard = { value = 1.2, min = 0.1, max = 3.0 }            # and the loss it klonks hardest at ([tools.dozer] bucket_clonk_hard)
+land_from = { value = 0.4, min = 0.0, max = 3.0 }             # m/s the standing chassis loses in a tenth of a second landing from which it klonks ([tools.dozer] land_from)
+land_hard = { value = 1.5, min = 0.1, max = 5.0 }             # and at which it klonks hardest ([tools.dozer] land_hard)
+cut_grip = { value = 1.0, min = 0.1, max = 3.0 }              # the tracks' grip the cut is heard against, over the hull's weight: the engine works whole at a cut of weight times grip ([wheels] friction)
+
+# The game's own model, walk surface, far copy and rig, copies of its files beside this one. The asset is the dozer's,
+# +x forward, +y left and +z up, its origin where the game's [mesh] offset stands it; the rig file is the game's as it
+# is, its shoes, track wheels, cylinders and hoses. The cab's inside and its lit gauge are the game's [mesh] inside and
+# lit; the colours are its [body] color and trim, [wheels] color and [paint].
+[model]
+file = "dozer.mesh"
+walk = "dozer.walk.toml"
+coarse = "dozer.coarse"
+rig = "dozer_rig.toml"
+axes = ["forward", "left", "up"]
+offset = [0.0, -0.98, 1.558]
+inside = ["cab_blade", "cab_console", "cab_dash", "cab_fittings", "cab_gaskets", "cab_headliner", "cab_key", "cab_needle", "cab_overhead", "cab_pedal", "cab_pillar", "cab_seat", "cab_storage", "cab_tiller"]
+lit = ["cab_needle"]
+color = [0.88, 0.62, 0.10]
+trim = [0.33, 0.34, 0.37]
+station_color = [0.16, 0.16, 0.17]
+
+[model.paint]
+hood = [0.88, 0.62, 0.10]
+cab = [0.88, 0.62, 0.10]
+fenders = [0.88, 0.62, 0.10]
+roof = [0.88, 0.62, 0.10]
+rear = [0.88, 0.62, 0.10]
+track_frames = [0.88, 0.62, 0.10]
+push_frame = [0.88, 0.62, 0.10]
+blade = [0.88, 0.62, 0.10]
+track_wheels = [0.88, 0.62, 0.10]
+
+[[body]]
+name = "hull"
+part = "d5_body"
+mass = 16714
+center_of_mass = [0.0, -0.48, 0.0]     # [body] com_y
+inertia_box = [0.90, 0.50, 1.80]       # [body] base_half: mass and inertia of this box, the shapes collide alone
+friction = 0.6
+damping = { linear = 0.05, angular = 0.3 }   # Dozer::init
+hull = true
+shape = [
+  { box = [0.90, 0.135, 1.80], at = [0.0, -0.365, 0.0], grains = true },
+  { box = [0.60, 0.405, 1.675], at = [0.0, 0.175, 0.025], grains = true },
+  { box = [0.55, 0.27, 0.78], at = [0.0, 0.85, 0.91], grains = true },
+  { box = [0.52, 0.16, 0.76], at = [0.0, 1.114, 0.914], rot_deg = [11.31, 0, 0], grains = true },
+  { box = [0.77, 0.82, 0.625], at = [0.0, 1.40, -1.025], grains = true },
+  { box = [0.66, 0.82, 0.15], at = [0.0, 1.40, -0.25], grains = true },
+  { box = [0.52, 0.82, 0.115], at = [0.0, 1.40, 0.015], grains = true },
+  { box = [0.80, 0.17, 0.175], at = [0.0, 2.05, -1.825], grains = true },
+  { box = [0.115, 0.28, 0.65], at = [0.885, 0.95, -1.15], grains = true },
+  { box = [0.115, 0.28, 0.65], at = [-0.885, 0.95, -1.15], grains = true },
+  { box = [0.25, 0.195, 0.20], at = [0.85, 0.815, -0.50], grains = true },
+  { box = [0.25, 0.195, 0.20], at = [-0.85, 0.815, -0.50], grains = true },
+  { box = [0.95, 0.28, 0.19], at = [0.0, 0.64, -1.84], grains = true },
+  { box = [0.30, 0.30, 0.19], at = [0.0, 0.06, -1.84], grains = true },
+]
+
+[[body]]
+name = "push_frame"
+origin = [0.0, -0.44, 1.818]           # the beam's middle, where Dozer::buildTools stands the push frame: [arm] pivot + length / 2
+part = "d5_frame"
+mass = 1200                            # [arm] mass
+center_of_mass = [0.0, -0.44, 1.818]   # the beam's middle, [arm] pivot + length / 2
+# Dozer::buildTools' beam, 0.4 x 0.4 m over the 2.04 m arm, scaled to the mass, plus mass x [tracks] x^2 = 1,399.68 on
+# yaw and roll: 432.16, 432.16 + 1,399.68 and 32 + 1,399.68.
+inertia = [432.16, 1831.84, 1431.68]
+friction = 0.6
+sleeps = false
+solver = { velocity_steps = 40, position_steps = 8 }   # kToolVelocitySteps, kToolPositionSteps
+# [arm] frame_boxes about [arm] pivot. None meets the static ground: the carried layer.
+shape = [
+  { box = [0.125, 0.15, 0.875], at = [0.705, -0.42, 1.523], ground = false, grains = true },
+  { box = [0.125, 0.15, 0.875], at = [-0.705, -0.42, 1.523], ground = false, grains = true },
+  { box = [0.70, 0.14, 0.20], at = [0.0, -0.43, 2.598], ground = false, grains = true },
+  { box = [0.16, 0.40, 0.24], at = [0.66, 0.11, 1.588], ground = false, grains = true },
+  { box = [0.16, 0.40, 0.24], at = [-0.66, 0.11, 1.588], ground = false, grains = true },
+]
+
+[[body]]
+name = "blade"
+origin = [0.0, -0.42, 2.838]           # the blade pivot, where Dozer::buildTools stands the plate: [arm] pivot + (0, 0, length) + end_offset
+part = "d5_blade"
+mass = 1256                            # [blade] mass
+inertia = "shapes"                     # no center_of_mass either: the panels' own, as Physics::addToolBody takes it
+# It cuts at [blade] sharpness, and its face is the World's blade record (its cut book, dust and cut depth): [blade]
+# width, height and thickness, standing at the blade pivot as the dozer's record does.
+cut = { sharpness = 0.02, face = { width = 4.08, height = 1.263, thickness = 0.10, at = [0.0, -0.42, 2.838] } }
+# [blade] profile, width and thickness about the blade pivot, [arm] pivot + (0, 0, length) + end_offset.
+shape = [
+  { profile = [[-0.46, 0.47], [-0.28, 0.31], [0.04, 0.18], [0.38, 0.17], [0.74, 0.24]], width = 4.08, thickness = 0.10, at = [0.0, -0.42, 2.838], grains = true },
+]
+
+[[joint]]
+name = "lift"
+kind = "hinge"
+parent = "hull"
+child = "push_frame"
+at = [0.0, -0.44, 0.798]
+axis = [-1.0, 0.0, 0.0]
+min_deg = -16
+max_deg = 25
+
+[[joint]]
+name = "blade_mount"
+kind = "gimbal"
+parent = "push_frame"
+child = "blade"
+at = [0.0, -0.42, 2.838]
+axes = [
+  { name = "level", axis = [1.0, 0.0, 0.0], set = true, reads = "lift" },
+  { name = "angle", axis = [0.0, 1.0, 0.0], min_deg = -24, max_deg = 24, part = "d5_yaw" },   # the angle frame the tilt cylinder's base rides
+  { name = "tilt", axis = [0.0, 0.0, -1.0], min_deg = -8.5, max_deg = 8.5 },
+  { name = "pitch", axis = [-1.0, 0.0, 0.0], min_deg = -6, max_deg = 6 },
+]
+
+# Rates are the game's rad/s in degrees, 0.5 and 0.4; inertias Dozer::driveRams' formulas. Each draws on the pump at
+# its blade control's ask, times the seat's Hydraulic speed; a step's Ram:ask would take the row's place for that tick.
+[[ram]]
+name = "lift_ram"
+joint = "lift"
+pump = "pump"
+ask = "blade_lift.value"
+rate_deg = 28.6478897
+force = 180000                         # [arm] lift_force
+lever = 2.04                           # [arm] length
+inertia = 6891.6096                    # armMass L^2 / 3 + bladeMass L^2
+float_relief = 5000                    # N m, [arm] float_force: the valve's float position, which crawler_dozer.luau puts it in
+
+[[ram]]
+name = "angle_ram"
+joint = "blade_mount.angle"
+pump = "pump"
+ask = "blade_angle.value"
+rate_deg = 28.6478897                  # no relief: a hold, never a stall
+inertia = 5226.9696                    # bladeMass width^2 / 4
+
+[[ram]]
+name = "tilt_ram"
+joint = "blade_mount.tilt"
+pump = "pump"
+ask = "blade_tilt.value"
+rate_deg = 22.9183118
+force = 120000
+lever = 1.7
+inertia = 3629.84                      # bladeMass tilt_lever^2
+
+[[ram]]
+name = "pitch_ram"
+joint = "blade_mount.pitch"
+pump = "pump"
+ask = "blade_pitch.value"
+rate_deg = 28.6478897
+force = 140000
+lever = 0.8
+inertia = 803.84                       # bladeMass pitch_lever^2
+
+# The two belts under the hull, the root, the left at x and the right mirrored at -x, every figure once.
+[[track_pair]]
+name = "tracks"
+x = 1.08
+axle_y = -0.58
+stations = 8
+spacing = 0.445142857
+radius = 0.4
+width = 0.84
+seat = 0.002
+friction = 1.0
+keyed = 1.0
+shear_gain = 1
+wear = 3
+flat_length = 0.445142857
+longitudinal_friction = 2.25
+lateral_friction = 1.0
+rolling_resistance = 0.05
+compact_depth = 0.6
+
+# data/machines/dozer.toml's [drive] figures under the units' keys. The engine governs its own revs, at the range
+# select's position and up with the belts' push, the drive's output, as the game's dozer's governor does.
+[[engine]]
+name = "engine"
+seat = "cab"
+start_s = 0.83
+idle_rpm = 800
+rated_rpm = 2200
+power = 150000
+governor = { range = "range.position", range_rpm = [1300, 1800, 1800], load_rpm = 500, demand = "drive.push", demand_free = 0.3, demand_full = 0.75 }
+
+[[pump]]
+name = "pump"
+engine = "engine"
+
+[[hydrostatic_drive]]
+name = "drive"
+engine = "engine"
+tracks = "tracks"
+left = "travel.left"
+right = "travel.right"
+brake = "brake.value"
+range = { share = "range.value" }
+rimpull = 390000
+top_speed = 2.6
+stroke_s = 0.52
+brake_rise_s = 0.1
+pivot_speed = 0.44
+turn_speed = 0.28
+load_sense = 1.0
+
+# The seat's controls each take an item channel, in this order; the travel stick's two are mixed into the belts' levers
+# by `travel` on the player's bands, and `range` is the game's range rows.
+# The eye rides the sprung seat on the cab's heave, [cab] seat_hz, seat_damping and seat_travel, the model's seat slid
+# with it; the cab view is [cab] fov_deg's; the chase camera looks 1 m over the blade pivot (Dozer::focus).
+[[seat]]
+name = "cab"
+body = "hull"
+eye = [0.0, 1.81, -1.02]
+spring = { hz = 1.6, damping = 0.35, travel = 0.03 }
+part = "cab_seat_sprung"
+fov_deg = 80
+chase_focus = { body = "blade", at = [0.0, -0.42, 2.838], up = 1.0 }
+float = "float"                        # the seat's Float: the toggle the seat card's FLOAT line shows and the wheel's Float flips
+
+[[control]]
+name = "throttle"
+label = "Throttle"
+kind = "axis"
+ends = ["reverse", "forward"]
+key = "W / S"
+pad = "-LS y"
+stick = "-left y"
+
+[[control]]
+name = "steer"
+label = "Steer"
+kind = "axis"
+ends = ["left", "right"]
+key = "D / A"
+pad = "LS x"
+stick = "left x"
+
+[[control]]
+name = "brake"
+label = "Brake"
+kind = "hold"
+
+[[control]]
+name = "range"
+kind = "select"
+positions = [0.4, 0.7, 1.0]
+start = 2
+
+[[control]]
+name = "blade_lift"
+label = "Blade lift"
+kind = "axis"
+ends = ["lower", "raise"]
+key = "Down / Up"
+pad = "LB + RS y"
+stick = "right y"
+
+[[control]]
+name = "blade_tilt"
+label = "Blade tilt"
+kind = "axis"
+ends = ["tilt right", "tilt left"]
+key = "Left / Right"
+pad = "LB + -RS x"
+stick = "-right x"
+
+[[control]]
+name = "blade_angle"
+label = "Blade angle"
+kind = "axis"
+ends = ["right end back", "left end back"]
+key = "E / Q"
+pad = "d-pad left / d-pad right"
+stick = "right hat right / right hat left"
+
+[[control]]
+name = "blade_pitch"
+label = "Blade pitch"
+kind = "axis"
+ends = ["pitch forward", "pitch back"]
+key = "Z / X"
+pad = "d-pad down / d-pad up"
+stick = "right hat up / right hat down"
+
+[[control]]
+name = "horn"
+label = "Horn"
+kind = "hold"
+key = "M"
+
+[[control]]
+name = "attach"
+label = "Hitch"
+kind = "press"
+key = "T"
+
+[[filter]]
+name = "travel"
+throttle = "throttle.value"
+steer = "steer.value"
+
+[[control]]
+name = "float"
+label = "Float"
+kind = "toggle"
+key = "N"
+pad = "B"
+stick = "right button 4"
+
+# The grade hold: the World's on the blade's edge, the grade sticks, the seat's grade rows and the AUTO line; its servo is
+# crawler_dozer.luau's. [arm] hold_step and hold_offset_max; the gain and the release are the [tune] entries the script reads.
+[[grade_hold]]
+name = "hold"
+body = "hull"                          # the machine whose pitch and roll its readout reads
+edge = { body = "blade", across = [1.0, 0.0, 0.0], width = 4.08 }   # the lowest corner of the blade's shapes across their middle, the edge along its +x
+engine = "engine"                      # engaged only while the engine runs
+tilt_lock = true                       # Tilt lock switches the tilt between the hand's and the held cross grade's
+releases = "float"                     # taking the hold lets the float toggle go
+step = 0.02                            # [arm] hold_step
+offset_max = 3.0                       # [arm] hold_offset_max
+
+# The pin hitch at the drawbar's end, data/machines/dozer.toml's [tow]: a trailer's eye couples to it on the attach
+# control's press, and is braked with the belts while the seat is taken, whole while it is empty (Dozer::preStep).
+[[hitch]]
+name = "hitch"
+body = "hull"
+at = [0.0, -0.18, -2.342]
+ask_reach = 4.0
+keep_reach = 8.0
+couple = "attach.value"
+brake = "drive.brake"
+
+# The game's three [[recovery]] points: the lifting eyes on the blade's end plates, its unit 2 at [2.015, 0.8, 0.17]
+# in the blade's frame plus the blade pivot, and the hitch pin, each a hook passing across and its eye the model's.
+[[recovery]]
+body = "blade"
+side = "front"
+at = [2.015, 0.38, 3.008]
+through = [1.0, 0.0, 0.0]
+drawn = false
+
+[[recovery]]
+body = "blade"
+side = "front"
+at = [-2.015, 0.38, 3.008]
+through = [1.0, 0.0, 0.0]
+drawn = false
+
+[[recovery]]
+body = "hull"
+side = "rear"
+at = [0.0, -0.18, -2.342]
+through = [1.0, 0.0, 0.0]
+drawn = false
+
+# data/machines/dozer.toml's [wipers], [[lamp]] and [exhaust]: the wipers are the model's parts named wiper, which wipe
+# while it rains or paint is on the glass with someone in the seat; each lamp in its part's frame, the asset's axes,
+# burning by night while the seat is taken; the smoke leaves the stack's mouth while the engine runs.
+[wipers]
+sweep_deg = 93
+period_s = 1.3
+
+[[lamp]]
+part = "d5_body_geo"
+at = [-1.354, 0.41, 3.035]
+aim = [1.0, 0.0, -0.40]
+
+[[lamp]]
+part = "d5_body_geo"
+at = [-1.354, -0.41, 3.035]
+aim = [1.0, 0.0, -0.40]
+
+[[lamp]]
+kind = "backup"
+part = "ext_rear_work_light_left"
+at = [-3.741, 0.57, 2.96]
+aim = [-1.0, 0.0, -0.40]
+
+[[lamp]]
+kind = "backup"
+part = "ext_rear_work_light_right"
+at = [-3.741, -0.57, 2.96]
+aim = [-1.0, 0.0, -0.40]
+
+[[lamp]]
+kind = "tail"
+part = "ext_taillight_left"
+at = [-3.537, 0.83, 1.78]
+aim = [-1.0, 0.0, -0.15]
+
+[[lamp]]
+kind = "tail"
+part = "ext_taillight_right"
+at = [-3.537, -0.83, 1.78]
+aim = [-1.0, 0.0, -0.15]
+
+[exhaust]
+part = "ext_exhaust"
+at = [-0.90, -0.27, 3.03]
+aim = [0.0, -0.7, 0.7]
+
+# The ignition key's fob, swung by the cab's motion as the game swings every cab's ([cab] key_length, key_damping and
+# key_max_deg), and the driver the World draws in the seat for the cab view, whose head the eye stands at: the game's
+# clip, the left hand on the tiller and the right on the blade stick, the left foot on the decelerator and the right on
+# the brake, each on the part as crawler_dozer_cab.luau last turned it.
+[[key_fob]]
+part = "cab_key_fob"
+length = 0.045
+damping = 0.08
+max_deg = 100
+
+[[driver]]
+seat = "cab"
+clip = "Drive_Dozer"
+on = "cab_seat_sprung"
+hands = [{ part = "cab_tiller", mark = "grip" }, { part = "cab_blade_stick", mark = "grip" }]
+feet = [{ part = "cab_pedal_decel", mark = "pad" }, { part = "cab_pedal_brake", mark = "pad" }]
+
+# The grade tablet on the dash and a light bar on each front pillar, data/machines/dozer.toml's [indicators]: the page
+# laid off the rev needle's pivot and axis as the game lays the dozer's, riding the dash console's draw item, its rev
+# dial the engine's revs over the cab's rev_full eased on its gauge_s; each bar in the screen's frame, the left the
+# edge's left end and the right its right, mirrored across the screen.
+[[screen]]
+name = "grade_screen"
+anchor = "cab_dash"
+needle = "cab_needle_rev"
+from_needle = [-0.105, 0.072, 0.0035]  # [indicators] screen_from_needle
+half = [0.146, 0.096]                  # [indicators] screen_half
+hold = "hold"
+rev = "engine.rpm"
+rev_full = 2500                        # [cab] rev_full
+gauge_s = 0.15                         # [cab] gauge_s
+
+[[light_bar]]
+screen = "grade_screen"
+hold = "hold"
+end = "left"
+at = [-0.40, 0.33, -0.10]              # [indicators] bar_at, across to the driver's left
+turn_deg = 20                          # [indicators] bar_turn_deg, turned in toward the seat
+height = 0.28
+width = 0.05
+step = 0.05
+
+[[light_bar]]
+screen = "grade_screen"
+hold = "hold"
+end = "right"
+at = [0.40, 0.33, -0.10]
+turn_deg = -20
+height = 0.28
+width = 0.05
+step = 0.05
+
+# Heard: the mixer's own voices, each row data/audio.toml's figures for the dozer under its own keys, its WAVs copies of
+# the game's own beside this file. How hard the engine is heard to work and when the blade klonks are crawler_dozer_render.luau's (Voice:load, Voice:hit, Voice:land).
+[[engine_voice]]
+name = "engine_voice"
+engine = "engine"                      # heard at the engine's revs and state; at the load crawler_dozer_render.luau sets, its own drive load where none is set
+gain = 0.25                            # [dozer], the Cat C7.1's model and loops
+load_lift = 0.45
+cylinders = 6
+pipe_m = 1.4
+muffler_m = 0.7
+stack_m = 1.1
+knock = 1.0
+block_modes_hz = [520, 910, 1480, 2250, 3400]
+valves = 1.0
+turbo = 1.0
+spool_s = 1.0
+fan = 1.0
+wander = 0.012
+samples = [{ file = "engine_dozer_1.wav", rpm = 850 }, { file = "engine_dozer_2.wav", rpm = 966, at_rpm = 1300 }, { file = "engine_dozer_3.wav", rpm = 982, at_rpm = 1800 }, { file = "engine_dozer_4.wav", rpm = 1238 }]
+sample_gain = 1.38
+sample_load_db = 3.0
+start = { file = "dozer_start.wav", gain = 1.6, fade_s = 0.3 }   # [tools.dozer] start, start_gain and start_fade_s, played whole in place of the starter
+
+[[pump_voice]]
+pump = "pump"                          # its whine off the pump's ask and its relief off its stall, [hydraulic]'s figures
+relief = { file = "relief_valve_hiss.wav", gain = 2.9, pitch = 0.8 }   # [hydraulic] relief; [tools.dozer] relief_gain and relief_pitch
+
+# The belts' hits a link of travel, [rolling] clank_link_m, every crawler's, and the beds by speed: [tracks.dozer].
+[[track_voice]]
+speeds = { left = "drive.left_speed", right = "drive.right_speed" }
+hits = ["track_hit_1.wav", "track_hit_2.wav", "track_hit_3.wav", "track_hit_4.wav", "track_hit_5.wav", "track_hit_6.wav", "track_hit_7.wav", "track_hit_8.wav", "track_hit_9.wav", "track_hit_10.wav", "track_hit_11.wav", "track_hit_12.wav", "track_hit_13.wav", "track_hit_14.wav", "track_hit_15.wav", "track_hit_16.wav", "track_hit_17.wav", "track_hit_18.wav", "track_hit_19.wav", "track_hit_20.wav", "track_hit_21.wav", "track_hit_22.wav", "track_hit_23.wav", "track_hit_24.wav"]
+beds = [{ file = "track_bed_1.wav", speed = 0.5 }, { file = "track_bed_2.wav", speed = 1.0 }, { file = "track_bed_3.wav", speed = 1.6 }, { file = "track_bed_4.wav", speed = 2.4 }]
+hit_gain = 1.0
+bed_gain = 2.0
+bed_stretch = 1.25
+full_speed = 1.5
+pick_spread = 0.35
+pitch_spread = 0.075
+level_spread_db = 2.0
+asphalt_hz = 20000
+dirt_hz = 5000
+grass_hz = 4500
+gravel_hz = 8000
+mud_hz = 2500
+snow_hz = 3000
+asphalt_gain = 2.0
+gravel_gain = 1.4
+
+# The blade klonking on its pins: [tools.dozer] bucket_clonks, softest first, bucket_clonk_gain and bucket_clonk_pitch,
+# and land_rattle_s, the rattle a landing's klonk is followed by.
+[[klonk]]
+name = "klonk"
+files = ["dozer_klonk_1.wav", "dozer_klonk_2.wav", "dozer_klonk_3.wav", "dozer_klonk_7.wav", "dozer_klonk_5.wav", "dozer_klonk_6.wav", "dozer_klonk_4.wav"]
+gain = 1.5
+pitch = 0.2
+rattle_s = 0.12
+
+# The horn while the horn control is held, a press of it at least [horn] tap_s: [horn] take 2 and its release_s,
+# [horn.dozer] pitch.
+[[horn]]
+control = "horn"
+file = "horn_2.wav"
+release_s = 3.71
+pitch = 0.954

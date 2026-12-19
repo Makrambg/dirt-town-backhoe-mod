@@ -126,10 +126,10 @@ shape = [
   { box = [0.029, 0.256562, 0.0415], at = [0.323, 0.9938365, -2.6992743], rot_deg = [56.432679,0,0], grains = true },
   { box = [0.029, 0.20333, 0.033], at = [0.323, 0.9463424, -2.672279], rot_deg = [56.432679,0,0], grains = true },
   { box = [0.029, 0.153167, 0.0245], at = [0.323, 0.9181802, -2.6468968], rot_deg = [56.432679,0,0], grains = true },
-  { box = [0.034, 0.025, 0.055], at = [-0.282, 1.5583884, -2.5385804], rot_deg = [-83, 0.0, 0.0], grains = false },
-  { box = [0.034, 0.025, 0.055], at = [-0.09, 1.5583884, -2.5385804], rot_deg = [-83, 0.0, 0.0], grains = false },
-  { box = [0.034, 0.025, 0.055], at = [0.09, 1.5583884, -2.5385804], rot_deg = [-83, 0.0, 0.0], grains = false },
-  { box = [0.034, 0.025, 0.055], at = [0.282, 1.5583884, -2.5385804], rot_deg = [-83, 0.0, 0.0], grains = false },
+  { box = [0.034, 0.025, 0.055], at = [-0.282, 1.5583884, -2.5385804], rot_deg = [-83, 0.0, 0.0], grains = true },
+  { box = [0.034, 0.025, 0.055], at = [-0.09, 1.5583884, -2.5385804], rot_deg = [-83, 0.0, 0.0], grains = true },
+  { box = [0.034, 0.025, 0.055], at = [0.09, 1.5583884, -2.5385804], rot_deg = [-83, 0.0, 0.0], grains = true },
+  { box = [0.034, 0.025, 0.055], at = [0.282, 1.5583884, -2.5385804], rot_deg = [-83, 0.0, 0.0], grains = true },
 ]
 
 [[body]]
@@ -341,6 +341,7 @@ mount = "strut"
 
 [[road_drive]]
 name = "drive"
+range_box = true
 engine = "diesel"
 axles = ["front_axle", "rear_axle"]
 throttle = "throttle.value"
@@ -352,10 +353,10 @@ limited_slip = 1.4
 steer_max_deg = 35
 steer_rate = 2.0
 brake_torque = 8000
-max_speed = 12.0
-engine_torque = 530
-gear_ratios = [3.9, 2.6, 1.5]
-reverse_ratios = [-3.9]
+max_speed = 6.0
+engine_torque = 344.5
+gear_ratios = [1.95]
+reverse_ratios = [-2.4]
 differential_ratio = 8.0
 shift_up_frac = 0.90
 engine_inertia = 0.8
@@ -506,7 +507,7 @@ joint = "backhoe_stick_j"
 pump = "hydraulics"
 ask = "stick_ctl.value"
 rate_deg = 38
-relief = 56000
+relief = 45000
 
 [[ram]]
 name = "ram_dipper_extension"
@@ -525,7 +526,7 @@ joint = "backhoe_bucket_j"
 pump = "hydraulics"
 ask = "bucket_ctl.value"
 rate_deg = 55
-relief = 42000
+relief = 32000
 
 [[ram]]
 name = "ram_stabilizer_l"
@@ -552,3 +553,86 @@ at = [0.0, 0.85, 1.45]
 body = "chassis"
 side = "rear"
 at = [0.0, 0.75, -1.65]
+
+[[control]]
+name = "range"
+kind = "select"
+positions = [0.25, 0.5, 0.75, 1.0]
+start = 0
+
+[[control]]
+name = "speed_readout"
+label = "Speed readout"
+kind = "press"
+key = "F9"
+
+[[control]]
+name = "backhoe_mode"
+label = "Loader / Backhoe"
+kind = "toggle"
+key = "B"
+stick = "right button 4"
+
+[[control]]
+name = "tool_vertical"
+label = "Shared joystick up / down"
+kind = "axis"
+ends = ["lower", "raise"]
+stick = "right y"
+
+[[control]]
+name = "tool_horizontal"
+label = "Shared joystick left / right"
+kind = "axis"
+ends = ["curl / swing left", "dump / swing right"]
+stick = "right x"
+
+[[engine_voice]]
+name = "diesel_sound"
+engine = "diesel"
+gain = 0.242
+load_lift = 0.45
+cylinders = 4
+strokes = 4
+ignition = "compression"
+turbo = 0
+spool_s = 0.30
+fan = 0.45
+intake = 1.8
+intake_hz = 115
+samples = [
+  { file = "jcb_work.wav", rpm = 850 },
+  { file = "jcb_mid_soft.wav", rpm = 1500, at_rpm = 1400 },
+  { file = "jcb_high.wav", rpm = 2250, at_rpm = 1800 },
+]
+sample_gain = 0.24
+sample_load_db = 18
+sample_model = 0.65
+sample_stretch = 1.15
+start = { file = "loader_start.wav", gain = 1.0 }
+
+[[pump_voice]]
+pump = "hydraulics"
+whine = false
+relief = { file = "relief_valve_hiss.wav", gain = 1.0 }
+
+[[ram_voice]]
+ram = "ram_loader_lift"
+hydraulic_raise = "hydraulic_raise.wav"
+hydraulic_lower = "hydraulic_lower.wav"
+hydraulic_gain = 0.065
+
+[[klonk]]
+name = "steel_stops"
+files = [
+  "jcb_rev_release.wav", "jcb_rev_release.wav",
+  "jcb_launch_light.wav", "jcb_launch_light.wav",
+  "jcb_hydraulic_rev.wav", "jcb_hydraulic_rev.wav",
+  "jcb_hydraulic_rev.wav", "jcb_launch_heavy.wav",
+  "jcb_launch_heavy.wav", "jcb_launch_heavy.wav",
+  "excavator_klonk_8.wav", "excavator_klonk_8.wav", "excavator_klonk_7.wav",
+  "excavator_klonk_1.wav", "excavator_klonk_2.wav", "excavator_klonk_4.wav",
+]
+gain = 0.45
+pitch = 0.0
+spread = 0.0

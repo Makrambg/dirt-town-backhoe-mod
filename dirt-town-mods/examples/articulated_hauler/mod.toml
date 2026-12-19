@@ -1,0 +1,12 @@
+# The game's articulated hauler as a mod: one item, its file articulated_hauler.toml, the game's own model, walk
+# surface, far copy, rig, picture and recordings beside it, and its cab script.
+
+format = 2
+id = "articulated_hauler"
+name = "Articulated hauler"
+author = "Dirt Town"
+version = 1
+
+[[item]]
+id = "articulated_hauler"
+file = "articulated_hauler.toml"
